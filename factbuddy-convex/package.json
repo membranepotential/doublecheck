@@ -29,6 +29,7 @@
 		"vite": "^7.0.4"
 	},
 	"dependencies": {
+		"@alexanderolsen/libsamplerate-js": "^2.1.2",
 		"convex": "^1.27.0",
 		"convex-svelte": "^0.0.11"
 	}

@@ -1,45 +1,10 @@
 <script lang="ts">
 	import { useConvexClient, useQuery } from 'convex-svelte';
-	import { onDestroy, onMount } from 'svelte';
+	import { onMount } from 'svelte';
+
+	import { connectAudioSocket } from '$lib/audio.js';
 	import { api } from '../convex/_generated/api.js';
 	import type { Id } from '../convex/_generated/dataModel.js';
-
-	function getMicrophone() {
-		return window.navigator.mediaDevices.getUserMedia({ video: false, audio: true });
-	}
-
-	function connectToAudioSocket(url: string) {
-		console.log('Connecting to WebSocket at', url);
-
-		const socket = new WebSocket(url);
-		socket.binaryType = 'arraybuffer';
-
-		socket.onopen = () => {
-			console.log('WebSocket connection established');
-
-			getMicrophone()
-				.then((stream) => {
-					console.log('Microphone access granted');
-				})
-				.catch((err) => {
-					console.error('Error accessing microphone:', err);
-				});
-		};
-
-		socket.onmessage = (event) => {
-			console.log('Received message:', event.data);
-		};
-
-		socket.onerror = (error) => {
-			console.error('WebSocket error:', error);
-		};
-
-		socket.onclose = () => {
-			console.log('WebSocket connection closed');
-		};
-
-		return socket;
-	}
 
 	let sessionId = $state<Id<'sessions'>>();
 
@@ -52,9 +17,9 @@
 	$effect(() => {
 		if (query && !query.isLoading && query.data) {
 			console.log(query.data);
-			const socket = connectToAudioSocket(query.data.websocket);
+			const socket = connectAudioSocket(query.data.websocket);
 			return () => {
-				socket.close();
+				socket.disconnect();
 			};
 		}
 	});
