@@ -13,7 +13,8 @@ import type {
   FilterApi,
   FunctionReference,
 } from "convex/server";
-import type * as tasks from "../tasks.js";
+import type * as session from "../session.js";
+import type * as transcribe from "../transcribe.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -24,7 +25,8 @@ import type * as tasks from "../tasks.js";
  * ```
  */
 declare const fullApi: ApiFromModules<{
-  tasks: typeof tasks;
+  session: typeof session;
+  transcribe: typeof transcribe;
 }>;
 export declare const api: FilterApi<
   typeof fullApi,

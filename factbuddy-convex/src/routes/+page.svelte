@@ -1,21 +1,35 @@
 <script lang="ts">
-	import { useQuery } from 'convex-svelte';
-	import { api } from '../convex/_generated/api.js';
+  import { useConvexClient, useQuery } from 'convex-svelte';
+  import { onMount } from 'svelte';
+  import { api } from '../convex/_generated/api.js';
+  import type { Id } from '../convex/_generated/dataModel.js';
 
-	const query = useQuery(api.tasks.get, {});
+  let sessionId = $state<Id<"sessions">>();
+  
+  onMount(async () => {
+    const client = useConvexClient();
+    sessionId = await client.action(api.session.create, {});
+  });
+
+  const query = $derived(sessionId ? useQuery(api.session.get, {session: sessionId}) : null);
+  $inspect(query);
+
 </script>
 
-{#if query.isLoading}
-	Loading...
-{:else if query.error}
-	failed to load: {query.error.toString()}
+{#if query === null || query.isLoading}
+	Launching session...
+{:else if (query.error)}
+  <p class="error">Error: {query.error.message}</p>
 {:else}
 	<ul>
-		{#each query.data as task}
+		{#each Object.entries(query.data?.topics ?? {}) as [topic, statements]}
 			<li>
-				{task.isCompleted ? '☑' : '☐'}
-				<span>{task.text}</span>
-				<span>assigned by {task.assigner}</span>
+				<strong>{topic}</strong>
+        <ul>
+          {#each statements as statement}
+            <li>{statement}</li>
+          {/each}
+        </ul>
 			</li>
 		{/each}
 	</ul>
