@@ -14,11 +14,14 @@ function concatCaptions(captions: Array<{ text: string }>): string {
 export const sessionWorker = workflow.define({
 	args: { session: v.id('sessions') },
 	handler: async (step, { session }): Promise<void> => {
+		let cursor = 0;
 		while (await step.runQuery(internal.session.isRunning, { session })) {
-			const cursor = await step.runQuery(internal.session.getCursor, { session });
-			const captions = await step.runQuery(internal.caption.list, { session, cursor });
-			const text = concatCaptions(captions);
+			const captions = await step.runQuery(internal.caption.list, { session, after: cursor });
+			if (!captions) {
+				continue;
+			}
 
+			const text = concatCaptions(captions);
 			if (!text) {
 				continue;
 			}
@@ -28,10 +31,7 @@ export const sessionWorker = workflow.define({
 			// console.log('Extracted statements:', statements);
 
 			if (statements) {
-				await step.runMutation(internal.session.updateCursor, {
-					session,
-					cursor: { after: captions[captions.length - 1].end }
-				});
+				cursor = captions[captions.length - 1].end;
 
 				await Promise.all(
 					statements.map(({ _id, claim }) =>

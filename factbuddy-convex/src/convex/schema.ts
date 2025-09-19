@@ -2,6 +2,15 @@ import { vWorkflowId } from '@convex-dev/workflow';
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
+export const captionSchema = {
+	session: v.id('sessions'),
+	id: v.string(),
+	final: v.boolean(),
+	start: v.number(),
+	end: v.number(),
+	text: v.string()
+};
+
 export default defineSchema({
 	sessions: defineTable({
 		state: v.union(v.literal('running'), v.literal('stopped')),
@@ -9,8 +18,7 @@ export default defineSchema({
 			id: v.string(),
 			websocket: v.string()
 		}),
-		worker: v.optional(vWorkflowId),
-		cursor: v.object({ after: v.number() })
+		worker: v.optional(vWorkflowId)
 	}),
 	statements: defineTable({
 		session: v.id('sessions'),
@@ -35,10 +43,7 @@ export default defineSchema({
 			})
 		)
 	}).index('by_session', ['session']),
-	captions: defineTable({
-		session: v.id('sessions'),
-		start: v.number(),
-		end: v.number(),
-		text: v.string()
-	}).index('by_session', ['session', 'start'])
+	captions: defineTable(captionSchema)
+		.index('by_session', ['session', 'start'])
+		.index('by_utterance', ['session', 'id'])
 });

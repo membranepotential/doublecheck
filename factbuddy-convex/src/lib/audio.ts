@@ -3,8 +3,8 @@ import type { Id } from '../convex/_generated/dataModel';
 import { useConvexClient } from 'convex-svelte';
 import { api } from '../convex/_generated/api';
 
-const AUDIO_FILE = null;
-// const AUDIO_FILE = '/audio-example.mp3';
+// const AUDIO_FILE = null;
+const AUDIO_FILE = '/audio-example.mp3';
 
 type AudioSetup = {
 	audioContext: AudioContext;
@@ -93,31 +93,33 @@ export function connectAudioSocket(session: Id<'sessions'>, url: string) {
 
 	console.log('Connecting to WebSocket at', url);
 	const socket = new WebSocket(url);
-	socket.binaryType = 'arraybuffer';
-
-	socket.onopen = () => {
+	socket.onopen = async () => {
 		console.log('WebSocket connection established');
-		(AUDIO_FILE ? setupAudioFile(AUDIO_FILE, socket) : setupMicrophone(socket))
-			.then((s) => {
-				setup = s;
-				console.log('Started streaming to WebSocket');
-			})
-			.catch((err) => {
-				console.error('Error during audio setup:', err);
-			});
+		try {
+			if (AUDIO_FILE) {
+				setup = await setupAudioFile(AUDIO_FILE, socket);
+			} else {
+				setup = await setupMicrophone(socket);
+			}
+			console.log('Started streaming to WebSocket');
+		} catch (err) {
+			console.error('Error during audio setup:', err);
+		}
 	};
 
 	socket.onmessage = (event) => {
 		const message = JSON.parse(event.data);
-		if (message.type == 'transcript' && message.data.is_final) {
-			console.log('Received message:', message);
+		if (message.type == 'transcript') {
+			console.debug('Received message:', message);
 			const caption = {
 				session,
+				id: message.data.id,
+				final: message.data.is_final,
 				text: message.data.utterance.text,
 				start: message.data.utterance.start,
 				end: message.data.utterance.end
 			};
-			client.mutation(api.caption.add, caption);
+			client.mutation(api.caption.upsert, caption);
 		}
 	};
 

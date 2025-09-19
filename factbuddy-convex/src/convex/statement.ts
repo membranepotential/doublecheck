@@ -56,11 +56,11 @@ async function runClaimExtraction(text: string, topics?: Set<string>) {
 		role: 'user',
 		content: [{ type: 'text', text: `${topicsString}${text}` }]
 	};
-	console.log('Running claim extraction with prompt:', prompt);
+	console.debug('Running claim extraction with prompt:', prompt);
 
 	// @ts-ignore
 	return await anthropic.messages.create({
-		model: 'claude-sonnet-4-20250514',
+		model: 'claude-3-5-haiku-latest',
 		max_tokens: 8192,
 		temperature: 0,
 		system: SYSTEM_PROMPT,

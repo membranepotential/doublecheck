@@ -1,24 +1,41 @@
 import { v } from 'convex/values';
-import { internal } from './_generated/api';
 import { Doc } from './_generated/dataModel';
 import { internalAction, internalQuery, mutation } from './_generated/server';
 
+import { captionSchema } from './schema';
+
 export const add = mutation({
-	args: { session: v.id('sessions'), start: v.number(), end: v.number(), text: v.string() },
+	args: captionSchema,
 	handler: async (ctx, caption) => {
 		await ctx.db.insert('captions', caption);
+	}
+});
+
+export const upsert = mutation({
+	args: captionSchema,
+	handler: async (ctx, caption) => {
+		const captionResult = await ctx.db
+			.query('captions')
+			.withIndex('by_utterance', (q) => q.eq('session', caption.session).eq('id', caption.id))
+			.first();
+
+		if (!captionResult) {
+			await ctx.db.insert('captions', caption);
+		} else {
+			await ctx.db.replace(captionResult._id, caption);
+		}
 	}
 });
 
 export const list = internalQuery({
 	args: {
 		session: v.id('sessions'),
-		cursor: v.object({ after: v.number() })
+		after: v.number()
 	},
-	handler: async (ctx, { session, cursor }): Promise<Array<Doc<'captions'>>> => {
+	handler: async (ctx, { session, after }): Promise<Array<Doc<'captions'>>> => {
 		return await ctx.db
 			.query('captions')
-			.withIndex('by_session', (q) => q.eq('session', session).gte('start', cursor.after))
+			.withIndex('by_session', (q) => q.eq('session', session).gte('start', after))
 			.order('asc')
 			.collect();
 	}
@@ -37,10 +54,6 @@ export const startTranscription = internalAction({
 			body: JSON.stringify({
 				endpointing: 0.05,
 				maximum_duration_without_endpointing: 5,
-				language_config: {
-					languages: ['en'],
-					code_switching: false
-				},
 				pre_processing: {
 					audio_enhancer: false,
 					speech_threshold: 0.8

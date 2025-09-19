@@ -1,7 +1,7 @@
 import { v } from 'convex/values';
-import { internal, api } from './_generated/api';
-import { Doc, Id } from './_generated/dataModel';
-import { action, internalMutation, internalQuery, mutation, query } from './_generated/server';
+import { api, internal } from './_generated/api';
+import { Id } from './_generated/dataModel';
+import { action, internalMutation, internalQuery, query } from './_generated/server';
 
 import { vWorkflowId } from '@convex-dev/workflow';
 import { workflow } from './pipeline';
@@ -26,8 +26,7 @@ export const saveSession = internalMutation({
 	handler: async (ctx, { transcription }) => {
 		const session = await ctx.db.insert('sessions', {
 			state: 'running',
-			transcription,
-			cursor: { after: 0 }
+			transcription
 		});
 		return session;
 	}
@@ -43,13 +42,6 @@ export const update = internalMutation({
 	},
 	handler: async (ctx, { id, ...updates }) => {
 		return await ctx.db.patch(id, updates);
-	}
-});
-
-export const updateCursor = internalMutation({
-	args: { session: v.id('sessions'), cursor: v.object({ after: v.number() }) },
-	handler: async (ctx, { session, cursor }) => {
-		await ctx.db.patch(session, { cursor });
 	}
 });
 
@@ -110,17 +102,6 @@ export const view = query({
 			.collect();
 
 		return { ...session, statements };
-	}
-});
-
-export const getCursor = internalQuery({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, { session }) => {
-		const sess = await ctx.db.get(session);
-		if (!sess) {
-			throw new Error('Session not found');
-		}
-		return sess.cursor;
 	}
 });
 
