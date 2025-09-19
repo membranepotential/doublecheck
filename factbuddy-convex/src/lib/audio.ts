@@ -3,8 +3,8 @@ import type { Id } from '../convex/_generated/dataModel';
 import { useConvexClient } from 'convex-svelte';
 import { api } from '../convex/_generated/api';
 
-// const AUDIO_FILE = null;
-const AUDIO_FILE = '/audio-example.mp3';
+const AUDIO_FILE = null;
+// const AUDIO_FILE = '/audio-example.mp3';
 
 type AudioSetup = {
 	audioContext: AudioContext;
@@ -100,7 +100,6 @@ export function connectAudioSocket(session: Id<'sessions'>, url: string) {
 		(AUDIO_FILE ? setupAudioFile(AUDIO_FILE, socket) : setupMicrophone(socket))
 			.then((s) => {
 				setup = s;
-
 				console.log('Started streaming to WebSocket');
 			})
 			.catch((err) => {

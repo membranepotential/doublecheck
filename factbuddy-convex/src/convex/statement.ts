@@ -151,3 +151,21 @@ export const extract = internalAction({
 		return docs;
 	}
 });
+
+export const updateCheck = internalMutation({
+	args: {
+		statement: v.id('statements'),
+		factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
+		conclusion: v.string(),
+		sources: v.array(
+			v.object({
+				url: v.string(),
+				summary: v.string(),
+				corroboration: v.union(v.literal('confirms'), v.literal('refutes'), v.literal('uncertain'))
+			})
+		)
+	},
+	handler: async (ctx, { statement, ...check }) => {
+		await ctx.db.patch(statement, { check });
+	}
+});

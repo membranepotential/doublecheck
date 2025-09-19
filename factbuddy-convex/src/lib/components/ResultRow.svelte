@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Doc } from '../../convex/_generated/dataModel.js';
 
-	type ResultStatus = 'processing' | 'corroborated' | 'refuted' | 'conflicting';
+	type ResultStatus = 'processing' | 'confirmed' | 'refuted' | 'conflicting';
 
 	interface Props {
 		statement: Doc<'statements'>;
@@ -17,8 +17,8 @@
 			iconClass: '',
 			backgroundShape: ''
 		},
-		corroborated: {
-			label: 'Corroborated',
+		confirmed: {
+			label: 'Confirmed',
 			badgeClass: 'bg-green-600/20 rounded-none p-2 h-8 text-green-400 border border-green-600/30',
 			iconClass: '',
 			backgroundShape: ''
@@ -44,7 +44,7 @@
 		!statement?.check
 			? 'processing'
 			: statement.check.factual === 'confirmed'
-				? 'corroborated'
+				? 'confirmed'
 				: statement.check.factual === 'refuted'
 					? 'refuted'
 					: statement.check.factual === 'uncertain'
@@ -141,7 +141,7 @@
 					<div
 						class="inline-flex items-center gap-2 pr-3 py-1.5 rounded-full text-md font-regular font-afacad {config.badgeClass}"
 					>
-						{#if status === 'corroborated'}
+						{#if status === 'confirmed'}
 							<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
 								<path
 									fill-rule="evenodd"

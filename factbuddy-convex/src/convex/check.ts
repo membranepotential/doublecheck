@@ -1,6 +1,6 @@
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
-import { internalAction, internalMutation } from './_generated/server';
+import { internalAction } from './_generated/server';
 
 import Anthropic from '@anthropic-ai/sdk';
 import { Doc } from './_generated/dataModel';
@@ -10,19 +10,9 @@ const anthropic = new Anthropic();
 const SYSTEM_PROMPT =
 	'You are a fact checker. You search the web for sources to confirm or refute a given statement. Write a short summary for each source and a general conclusion in less than 200 words. \n\nCall the FactCheckingResult tool with the result. \n\nThink carefully and select the most relevant sources.';
 
-interface FactCheckingResult {
-	factual: 'confirmed' | 'refuted' | 'uncertain';
-	conclusion: string;
-	sources: Array<{
-		url: string;
-		summary: string;
-		corroboration: 'confirms' | 'refutes' | 'uncertain';
-	}>;
-}
-
 const FactCheckingResultSchema = {
 	type: 'object',
-	required: ['factual', 'conclusion', 'sources', 'summary'],
+	required: ['factual', 'conclusion', 'sources'],
 	properties: {
 		factual: {
 			type: 'string',
@@ -71,7 +61,7 @@ async function runFactCheck(claim: string) {
 	return await anthropic.beta.messages.create({
 		model: 'claude-sonnet-4-20250514',
 		max_tokens: 20000,
-		temperature: 1,
+		temperature: 1, // Must be 1 for thinking
 		system: SYSTEM_PROMPT,
 		messages: [prompt],
 		tools: [
@@ -94,7 +84,7 @@ async function runFactCheck(claim: string) {
 	});
 }
 
-function collectFactCheckingResult(response: any): FactCheckingResult | null {
+function collectFactCheckingResult(response: any) {
 	for (const msg of response.content) {
 		if (msg.type === 'tool_use' && msg.name === 'FactCheckingResult') {
 			const { factual, conclusion, sources } = msg.input || {};
@@ -106,28 +96,10 @@ function collectFactCheckingResult(response: any): FactCheckingResult | null {
 	return null;
 }
 
-export async function checkFactualClaim(claim: string): Promise<FactCheckingResult | null> {
+export async function checkFactualClaim(claim: string) {
 	const response = await runFactCheck(claim);
 	return collectFactCheckingResult(response);
 }
-
-export const update = internalMutation({
-	args: {
-		statement: v.id('statements'),
-		factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
-		conclusion: v.string(),
-		sources: v.array(
-			v.object({
-				url: v.string(),
-				summary: v.string(),
-				corroboration: v.union(v.literal('confirms'), v.literal('refutes'), v.literal('uncertain'))
-			})
-		)
-	},
-	handler: async (ctx, { statement, ...check }) => {
-		await ctx.db.patch(statement, { check });
-	}
-});
 
 export const check = internalAction({
 	args: { statement: v.id('statements'), claim: v.string() },
@@ -140,6 +112,6 @@ export const check = internalAction({
 		}
 
 		console.log('Fact checking result:', result);
-		return await ctx.runMutation(internal.check.update, { statement, ...result });
+		return await ctx.runMutation(internal.statement.updateCheck, { statement, ...result });
 	}
 });
