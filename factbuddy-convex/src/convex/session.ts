@@ -3,33 +3,44 @@ import { internal } from './_generated/api';
 import { Doc, Id } from './_generated/dataModel';
 import { action, internalMutation, internalQuery, mutation, query } from './_generated/server';
 
+import { vWorkflowId } from '@convex-dev/workflow';
+import { workflow } from './pipeline';
+
+export const create = action({
+	handler: async (ctx): Promise<Id<'sessions'>> => {
+		const websocket = await ctx.runAction(internal.caption.startTranscription);
+		const session = await ctx.runMutation(internal.session.saveSession, { websocket });
+
+		const worker = await workflow.start(ctx, internal.pipeline.sessionWorker, { session });
+		await ctx.runMutation(internal.session.updateWorker, { session, worker });
+
+		return session;
+	}
+});
+
 export const saveSession = internalMutation({
 	args: { websocket: v.string() },
 	handler: async (ctx, { websocket }) => {
 		const session = await ctx.db.insert('sessions', {
 			state: 'running',
 			websocket,
-			cursor: { after: 0, pos: 0 }
+			cursor: { after: 0 }
 		});
 		return session;
 	}
 });
 
 export const updateCursor = internalMutation({
-	args: { session: v.id('sessions'), cursor: v.object({ after: v.number(), pos: v.number() }) },
+	args: { session: v.id('sessions'), cursor: v.object({ after: v.number() }) },
 	handler: async (ctx, { session, cursor }) => {
 		await ctx.db.patch(session, { cursor });
 	}
 });
 
-// Create a new session
-export const create = action({
-	handler: async (ctx) => {
-		const websocket = await ctx.runAction(internal.transcribe.create);
-		const session: Id<'sessions'> = await ctx.runMutation(internal.session.saveSession, {
-			websocket
-		});
-		return session;
+export const updateWorker = internalMutation({
+	args: { session: v.id('sessions'), worker: vWorkflowId },
+	handler: async (ctx, { session, worker }) => {
+		return ctx.db.patch(session, { worker });
 	}
 });
 
@@ -82,5 +93,13 @@ export const getCursor = internalQuery({
 			throw new Error('Session not found');
 		}
 		return sess.cursor;
+	}
+});
+
+export const isRunning = internalQuery({
+	args: { session: v.id('sessions') },
+	handler: async (ctx, { session }) => {
+		const sess = await ctx.db.get(session);
+		return sess && sess.state === 'running';
 	}
 });

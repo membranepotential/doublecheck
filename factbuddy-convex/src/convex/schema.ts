@@ -1,3 +1,4 @@
+import { vWorkflowId } from '@convex-dev/workflow';
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
@@ -5,13 +6,14 @@ export default defineSchema({
 	sessions: defineTable({
 		state: v.union(v.literal('running'), v.literal('stopped')),
 		websocket: v.string(),
-		// Points to the timestamp and text offset of the first unprocessed caption
-		cursor: v.object({ after: v.number(), pos: v.number() })
+		worker: v.optional(vWorkflowId),
+		cursor: v.object({ after: v.number() })
 	}),
 	statements: defineTable({
 		session: v.id('sessions'),
 		topic: v.string(),
-		text: v.string(),
+		claim: v.string(),
+		counter: v.string(),
 		check: v.optional(
 			v.object({
 				factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),

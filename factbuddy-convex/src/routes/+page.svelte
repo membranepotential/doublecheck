@@ -7,7 +7,6 @@
 
 	const client = useConvexClient();
 	let sessionId = $state<Id<'sessions'>>();
-	let audioConnection = $state<any>(null);
 
 	async function launchSession() {
 		sessionId = await client.action(api.session.create, {});
@@ -16,15 +15,20 @@
 	async function stopSession() {
 		if (sessionId) {
 			await client.mutation(api.session.stop, { session: sessionId });
-			sessionId = undefined;
-			audioConnection = null;
 		}
 	}
 
 	const query = $derived(sessionId ? useQuery(api.session.get, { session: sessionId }) : null);
+	const websocket = $derived(
+		query && !query.isLoading && query.data && query.data.state == 'running'
+			? query.data?.websocket
+			: null
+	);
+
+	let audioConnection = $state<any>(null);
 	$effect(() => {
-		if (sessionId && query && !query.isLoading && query.data && query.data.state == 'running') {
-			audioConnection = connectAudioSocket(sessionId, query.data.websocket);
+		if (websocket) {
+			audioConnection = connectAudioSocket(sessionId!, websocket);
 			return () => {
 				audioConnection?.disconnect();
 				audioConnection = null;
@@ -45,16 +49,19 @@
 {:else if query.error}
 	<p class="error">Error: {query.error.message}</p>
 {:else}
-	<div>
+	{#if query.data?.state == 'running'}
 		<button onclick={stopSession}>Stop Session</button>
-	</div>
+	{:else}
+		<p>Session has been stopped.</p>
+	{/if}
+
 	<ul>
 		{#each Object.entries(query.data?.topics ?? {}) as [topic, statements]}
 			<li>
 				<strong>{topic}</strong>
 				<ul>
 					{#each statements as statement}
-						<li>{statement}</li>
+						<li>{statement.claim}</li>
 					{/each}
 				</ul>
 			</li>

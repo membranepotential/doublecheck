@@ -8,9 +8,10 @@
  * @module
  */
 
+import type * as caption from "../caption.js";
 import type * as pipeline from "../pipeline.js";
 import type * as session from "../session.js";
-import type * as transcribe from "../transcribe.js";
+import type * as statement from "../statement.js";
 
 import type {
   ApiFromModules,
@@ -27,9 +28,10 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  caption: typeof caption;
   pipeline: typeof pipeline;
   session: typeof session;
-  transcribe: typeof transcribe;
+  statement: typeof statement;
 }>;
 declare const fullApiWithMounts: typeof fullApi;
 

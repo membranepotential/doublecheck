@@ -1,62 +1,30 @@
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
-import { mutation, internalAction, internalQuery } from './_generated/server';
 import { Doc } from './_generated/dataModel';
+import { internalAction, internalQuery, mutation } from './_generated/server';
 
-export const addCaption = mutation({
+export const add = mutation({
 	args: { session: v.id('sessions'), start: v.number(), end: v.number(), text: v.string() },
 	handler: async (ctx, caption) => {
 		await ctx.db.insert('captions', caption);
 	}
 });
 
-export const getCaptions = internalQuery({
+export const list = internalQuery({
 	args: {
 		session: v.id('sessions'),
-		cursor: v.object({ after: v.number(), pos: v.number() })
+		cursor: v.object({ after: v.number() })
 	},
 	handler: async (ctx, { session, cursor }): Promise<Array<Doc<'captions'>>> => {
-		const captions = await ctx.db
+		return await ctx.db
 			.query('captions')
 			.withIndex('by_session', (q) => q.eq('session', session).gte('start', cursor.after))
 			.order('asc')
 			.collect();
-
-		// If a cursor is provided, trim the first caption if we have already processed part of it
-		if (captions.length && cursor) {
-			captions[0].text = captions[0].text.slice(cursor.pos);
-		}
-
-		return captions;
 	}
 });
 
-export const collectCaptions = internalAction({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, { session }): Promise<string> => {
-		const cursor = await ctx.runQuery(internal.session.getCursor, { session });
-		const captions = await ctx.runQuery(internal.transcribe.getCaptions, { session, cursor });
-
-		// Accumulate sentences
-		const text = captions.reduce((acc, caption) => {
-			const sentenceEnd = /[.?!]\s*$/;
-			if (sentenceEnd.test(acc)) {
-				cursor.after = caption.end;
-				cursor.pos = 0;
-				return caption.text;
-			} else {
-				cursor.pos += caption.text.length + 1; // +1 for space
-				return acc + ' ' + caption.text;
-			}
-		}, '');
-
-		await ctx.runMutation(internal.session.updateCursor, { session, cursor });
-
-		return text;
-	}
-});
-
-export const create = internalAction({
+export const startTranscription = internalAction({
 	handler: async (ctx) => {
 		const headers: HeadersInit = new Headers({
 			'Content-Type': 'application/json',
@@ -67,7 +35,7 @@ export const create = internalAction({
 			method: 'POST',
 			headers,
 			body: JSON.stringify({
-				endpointing: 0.01,
+				endpointing: 0.05,
 				maximum_duration_without_endpointing: 5,
 				language_config: {
 					languages: ['en'],

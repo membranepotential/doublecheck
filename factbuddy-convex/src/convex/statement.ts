@@ -1,0 +1,153 @@
+import { v } from 'convex/values';
+import { internal } from './_generated/api';
+import { internalAction, internalMutation } from './_generated/server';
+
+import Anthropic from '@anthropic-ai/sdk';
+import { Doc } from './_generated/dataModel';
+
+const anthropic = new Anthropic();
+
+const SYSTEM_PROMPT =
+	'You extract statements that contain a verifiable/falsifiable claim from the text.\nYou also state the topic of the conversational context of the statements. Existing topics are given as set in <topic> tags. Prefer using existing topics, but add new topics when the conversation can not be classified as an existing one. Keep the topics as general as possible. Each topic should comprise a single idea and apply to a large portion of the input. Use the NewTopic tool to emit new topics.\nUse the ReturnStatement tool to emit a found statement. For the statement claim formulate the counter claim. If no statements are found, output only the tag <none/> without any other text.';
+
+const NewTopicSchema = {
+	type: 'object',
+	properties: {
+		topic: {
+			type: 'string',
+			description:
+				'Short descriptive name of the topic, referring to a single, general idea or concept, without constraints or extensions'
+		}
+	},
+	required: ['topic']
+};
+
+function buildStatementSchema(topics: Set<string>) {
+	return {
+		type: 'object',
+		properties: {
+			claim: {
+				type: 'string',
+				description: 'The claim made by the statement'
+			},
+			counter: {
+				type: 'string',
+				description: 'The contrary claim to the statement claim'
+			},
+			topic: {
+				type: 'string',
+				description: 'The conversation topic during which the statement was made',
+				enum: Array.from(topics)
+			}
+		},
+		required: ['claim', 'counter', 'topic']
+	};
+}
+
+async function runClaimExtraction(text: string, topics?: Set<string>) {
+	topics = topics ?? new Set<string>();
+	const topicsString = topics
+		? Array.from(topics)
+				.map((t) => `<topic>${t}</topic>`)
+				.join('\n') + '\n'
+		: '';
+
+	const prompt = {
+		role: 'user',
+		content: [{ type: 'text', text: `${topicsString}${text}` }]
+	};
+	console.log('Running claim extraction with prompt:', prompt);
+
+	// @ts-ignore
+	return await anthropic.messages.create({
+		model: 'claude-sonnet-4-20250514',
+		max_tokens: 8192,
+		temperature: 0,
+		system: SYSTEM_PROMPT,
+		messages: [prompt],
+		tools: [
+			{
+				type: 'custom',
+				name: 'NewTopic',
+				description: 'Emit a new topic',
+				input_schema: NewTopicSchema
+			},
+			{
+				type: 'custom',
+				name: 'ReturnStatement',
+				description: 'Emit a verifiable/falsifiable statement',
+				input_schema: buildStatementSchema(topics)
+			}
+		]
+	});
+}
+
+function collectTopics(response: any, topics?: Set<string>) {
+	topics = topics ?? new Set<string>();
+	const newTopics = new Set<string>();
+
+	for (const msg of response.content) {
+		if (msg.type === 'tool_use' && msg.name === 'NewTopic') {
+			const topic = msg.input?.topic;
+			if (topic && !topics.has(topic)) {
+				topics.add(topic);
+				newTopics.add(topic);
+			}
+		}
+	}
+	return { topics, new: newTopics };
+}
+
+function collectStatements(response: any) {
+	const statements = [];
+	for (const msg of response.content) {
+		if (msg.type === 'tool_use' && msg.name === 'ReturnStatement') {
+			const { claim, counter, topic } = msg.input || {};
+			if (claim && counter && topic) {
+				statements.push({ claim, counter, topic });
+			}
+		}
+	}
+	return statements;
+}
+
+export async function extractClaimsFromText(text: string, topics?: Set<string>) {
+	topics = topics ?? new Set<string>();
+
+	let response = await runClaimExtraction(text, topics);
+
+	// Add new topics to the topic set
+	const { topics: updatedTopics, new: newTopics } = collectTopics(response, topics);
+
+	// If new topics were found, re-run the extraction to find statements under the new topics
+	if (newTopics.size > 0) {
+		response = await runClaimExtraction(text, updatedTopics);
+	}
+
+	// Extract statements from the response
+	return collectStatements(response);
+}
+
+export const insert = internalMutation({
+	args: { session: v.id('sessions'), topic: v.string(), claim: v.string(), counter: v.string() },
+	handler: async (ctx, statement): Promise<Doc<'statements'>> => {
+		const _id = await ctx.db.insert('statements', statement);
+		return (await ctx.db.get(_id))!;
+	}
+});
+
+export const extract = internalAction({
+	args: { session: v.id('sessions'), text: v.string() },
+	handler: async (ctx, { session, text }): Promise<Array<Doc<'statements'>>> => {
+		const statements = await extractClaimsFromText(text);
+
+		const docs = [];
+		for (const stmt of statements) {
+			console.log('Extracted statement:', stmt);
+			const doc = await ctx.runMutation(internal.statement.insert, { session, ...stmt });
+			docs.push(doc);
+		}
+
+		return docs;
+	}
+});
