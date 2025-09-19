@@ -63,6 +63,8 @@ export const updateWorker = internalMutation({
 export const stop = action({
 	args: { session: v.id('sessions') },
 	handler: async (ctx, { session }) => {
+		console.log(`Stopping session ${session}`);
+
 		const sess = await ctx.runQuery(api.session.get, { session });
 		if (sess.state !== 'running') {
 			console.warn('Attempt to stop non-running session.');
@@ -70,7 +72,6 @@ export const stop = action({
 		}
 
 		if (sess.worker) {
-			await workflow.cancel(ctx, sess.worker);
 			await workflow.cleanup(ctx, sess.worker);
 		}
 
@@ -108,15 +109,7 @@ export const view = query({
 			.withIndex('by_session', (q) => q.eq('session', args.session))
 			.collect();
 
-		const topics = statements.reduce(
-			(acc, stmt) => ({
-				...acc,
-				[stmt.topic]: [...(acc?.[stmt.topic] ?? []), stmt]
-			}),
-			{} as Record<string, Doc<'statements'>[]>
-		);
-
-		return { ...session, topics };
+		return { ...session, statements };
 	}
 });
 

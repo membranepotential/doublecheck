@@ -33,11 +33,11 @@ export const sessionWorker = workflow.define({
 					cursor: { after: captions[captions.length - 1].end }
 				});
 
-				await Promise.all(
-					statements.map(({ _id, claim, counter }) =>
-						step.runAction(internal.pipeline.runFactChecker, { _id, claim, counter })
-					)
-				);
+				// await Promise.all(
+				// 	statements.map(({ _id, claim, counter }) =>
+				// 		step.runAction(internal.pipeline.runFactChecker, { _id, claim, counter })
+				// 	)
+				// );
 			}
 		}
 	}

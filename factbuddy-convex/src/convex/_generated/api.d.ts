@@ -13,6 +13,7 @@ import type * as check from "../check.js";
 import type * as pipeline from "../pipeline.js";
 import type * as session from "../session.js";
 import type * as statement from "../statement.js";
+import type * as transcribe from "../transcribe.js";
 
 import type {
   ApiFromModules,
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   pipeline: typeof pipeline;
   session: typeof session;
   statement: typeof statement;
+  transcribe: typeof transcribe;
 }>;
 declare const fullApiWithMounts: typeof fullApi;
 
