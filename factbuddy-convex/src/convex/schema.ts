@@ -24,7 +24,6 @@ export default defineSchema({
 		session: v.id('sessions'),
 		topic: v.string(),
 		claim: v.string(),
-		counter: v.string(),
 		check: v.optional(
 			v.object({
 				factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),

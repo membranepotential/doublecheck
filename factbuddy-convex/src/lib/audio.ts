@@ -110,7 +110,7 @@ export function connectAudioSocket(session: Id<'sessions'>, url: string) {
 	socket.onmessage = (event) => {
 		const message = JSON.parse(event.data);
 		if (message.type == 'transcript') {
-			console.debug('Received message:', message);
+			// console.debug('Received message:', message);
 			const caption = {
 				session,
 				id: message.data.id,

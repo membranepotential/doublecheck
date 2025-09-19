@@ -8,7 +8,7 @@ import { Doc } from './_generated/dataModel';
 const anthropic = new Anthropic();
 
 const SYSTEM_PROMPT =
-	'You extract statements that contain a verifiable/falsifiable claim from the text.\nYou also state the topic of the conversational context of the statements. Existing topics are given as set in <topic> tags. Prefer using existing topics, but add new topics when the conversation can not be classified as an existing one. Keep the topics as general as possible. Each topic should comprise a single idea and apply to a large portion of the input. Use the NewTopic tool to emit new topics.\nUse the ReturnStatement tool to emit a found statement. For the statement claim formulate the counter claim. If no statements are found, output only the tag <none/> without any other text.';
+	'You extract statements that contain a verifiable/falsifiable claim from the text.\nYou also state the topic of the conversational context of the statements. Existing topics are given as set in <topic> tags. Prefer using existing topics, but add new topics when the conversation can not be classified as an existing one. Keep the topics as general as possible. Each topic should comprise a single idea and apply to a large portion of the input. Use the NewTopic tool to emit new topics.\nUse the ReturnStatement tool to emit a found statement. If no statements are found, output only the tag <none/> without any other text.';
 
 const NewTopicSchema = {
 	type: 'object',
@@ -30,17 +30,13 @@ function buildStatementSchema(topics: Set<string>) {
 				type: 'string',
 				description: 'The claim made by the statement'
 			},
-			counter: {
-				type: 'string',
-				description: 'The contrary claim to the statement claim'
-			},
 			topic: {
 				type: 'string',
 				description: 'The conversation topic during which the statement was made',
 				enum: Array.from(topics)
 			}
 		},
-		required: ['claim', 'counter', 'topic']
+		required: ['claim', 'topic']
 	};
 }
 
@@ -102,9 +98,9 @@ function collectStatements(response: any) {
 	const statements = [];
 	for (const msg of response.content) {
 		if (msg.type === 'tool_use' && msg.name === 'ReturnStatement') {
-			const { claim, counter, topic } = msg.input || {};
-			if (claim && counter && topic) {
-				statements.push({ claim, counter, topic });
+			const { claim, topic } = msg.input || {};
+			if (claim && topic) {
+				statements.push({ claim, topic });
 			}
 		}
 	}
@@ -129,7 +125,7 @@ export async function extractClaimsFromText(text: string, topics?: Set<string>) 
 }
 
 export const insert = internalMutation({
-	args: { session: v.id('sessions'), topic: v.string(), claim: v.string(), counter: v.string() },
+	args: { session: v.id('sessions'), topic: v.string(), claim: v.string() },
 	handler: async (ctx, statement): Promise<Doc<'statements'>> => {
 		const _id = await ctx.db.insert('statements', statement);
 		return (await ctx.db.get(_id))!;
