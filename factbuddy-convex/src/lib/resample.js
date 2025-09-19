@@ -1,7 +1,7 @@
 import { create, ConverterType } from '@alexanderolsen/libsamplerate-js';
 
 class ResampleProcessor extends AudioWorkletProcessor {
-	src = null;
+	resampler = null;
 	isInitialized = false;
 
 	constructor(options) {
@@ -15,7 +15,7 @@ class ResampleProcessor extends AudioWorkletProcessor {
 			let inputSampleRate = globalThis.sampleRate;
 			let outputSampleRate = 16000;
 
-			this.src = await create(nChannels, inputSampleRate, outputSampleRate, {
+			this.resampler = await create(nChannels, inputSampleRate, outputSampleRate, {
 				converterType: ConverterType.SRC_SINC_MEDIUM_QUALITY
 			});
 
@@ -46,7 +46,7 @@ class ResampleProcessor extends AudioWorkletProcessor {
 
 	process(inputs, outputs, parameters) {
 		// Skip processing if no input or resampler not ready
-		if (!inputs[0] || inputs[0].length === 0 || !this.isInitialized || !this.src) {
+		if (!inputs[0] || inputs[0].length === 0 || !this.isInitialized || !this.resampler) {
 			return true;
 		}
 
@@ -59,28 +59,18 @@ class ResampleProcessor extends AudioWorkletProcessor {
 
 		try {
 			// Resample the mono input
-			const resampled = this.src.full(monoInput);
+			const resampled = this.resampler.full(monoInput);
+
+			// Convert float32 to 16-bit PCM
+			const pcm16 = new Int16Array(resampled.length);
+			for (let i = 0; i < resampled.length; i++) {
+				// Clamp to [-1, 1] and convert to 16-bit integer
+				const sample = Math.max(-1, Math.min(1, resampled[i]));
+				pcm16[i] = Math.round(sample * 32767);
+			}
 
 			// console.log(`Resampled ${monoInput.length} samples to ${resampled.length} samples`);
-
-			// Output the resampled mono audio
-			if (outputs[0] && outputs[0][0]) {
-				const outputLength = Math.min(resampled.length, outputs[0][0].length);
-
-				// Fill the first output channel with resampled data
-				for (let i = 0; i < outputLength; i++) {
-					outputs[0][0][i] = resampled[i];
-				}
-
-				// If there are additional output channels, copy the mono signal to them
-				// or set them to zero for true mono output
-				for (let channel = 1; channel < outputs[0].length; channel++) {
-					for (let i = 0; i < outputLength; i++) {
-						outputs[0][channel][i] = 0; // True mono - other channels silent
-						// Alternative: outputs[0][channel][i] = resampled[i]; // Duplicate mono to all channels
-					}
-				}
-			}
+			this.port.postMessage(pcm16.buffer);
 		} catch (error) {
 			console.error('Resampling error:', error);
 		}
