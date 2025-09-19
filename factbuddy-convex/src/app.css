@@ -1,2 +1,36 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
+
+html,
+body {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: 'Afacad', sans-serif;
+	background-color: #0a1611;
+	color: rgb(240,240,240);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: 'Geist Mono', monospace;
+}
+
+
+.font-geist-mono{
+	font-family: 'Geist Mono', monospace;
+}
+
+.truncate-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
