@@ -5,7 +5,10 @@ import { v } from 'convex/values';
 export default defineSchema({
 	sessions: defineTable({
 		state: v.union(v.literal('running'), v.literal('stopped')),
-		websocket: v.string(),
+		transcription: v.object({
+			id: v.string(),
+			websocket: v.string()
+		}),
 		worker: v.optional(vWorkflowId),
 		cursor: v.object({ after: v.number() })
 	}),

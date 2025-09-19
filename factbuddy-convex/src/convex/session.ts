@@ -1,5 +1,5 @@
 import { v } from 'convex/values';
-import { internal } from './_generated/api';
+import { internal, api } from './_generated/api';
 import { Doc, Id } from './_generated/dataModel';
 import { action, internalMutation, internalQuery, mutation, query } from './_generated/server';
 
@@ -8,25 +8,41 @@ import { workflow } from './pipeline';
 
 export const create = action({
 	handler: async (ctx): Promise<Id<'sessions'>> => {
-		const websocket = await ctx.runAction(internal.caption.startTranscription);
-		const session = await ctx.runMutation(internal.session.saveSession, { websocket });
+		const transcription = await ctx.runAction(internal.caption.startTranscription);
+		const session = await ctx.runMutation(internal.session.saveSession, { transcription });
 
 		const worker = await workflow.start(ctx, internal.pipeline.sessionWorker, { session });
 		await ctx.runMutation(internal.session.updateWorker, { session, worker });
+
+		const duration = 60 * 60 * 1000; // 1 hour in milliseconds
+		await ctx.scheduler.runAfter(duration, api.session.stop, { session });
 
 		return session;
 	}
 });
 
 export const saveSession = internalMutation({
-	args: { websocket: v.string() },
-	handler: async (ctx, { websocket }) => {
+	args: { transcription: v.object({ id: v.string(), websocket: v.string() }) },
+	handler: async (ctx, { transcription }) => {
 		const session = await ctx.db.insert('sessions', {
 			state: 'running',
-			websocket,
+			transcription,
 			cursor: { after: 0 }
 		});
 		return session;
+	}
+});
+
+export const update = internalMutation({
+	args: {
+		id: v.id('sessions'),
+		state: v.union(v.literal('running'), v.literal('stopped')),
+		transcription: v.object({ id: v.string(), websocket: v.string() }),
+		worker: v.optional(vWorkflowId),
+		cursor: v.optional(v.object({ after: v.number() }))
+	},
+	handler: async (ctx, { id, ...updates }) => {
+		return await ctx.db.patch(id, updates);
 	}
 });
 
@@ -44,22 +60,41 @@ export const updateWorker = internalMutation({
 	}
 });
 
-export const stop = mutation({
+export const stop = action({
 	args: { session: v.id('sessions') },
 	handler: async (ctx, { session }) => {
-		const sess = await ctx.db.get(session);
-		if (!sess) {
-			throw new Error('Session not found');
-		}
+		const sess = await ctx.runQuery(api.session.get, { session });
 		if (sess.state !== 'running') {
-			throw new Error('Session is not running');
+			console.warn('Attempt to stop non-running session.');
+			return;
 		}
-		await ctx.db.patch(session, { state: 'stopped' });
+
+		if (sess.worker) {
+			await workflow.cancel(ctx, sess.worker);
+			await workflow.cleanup(ctx, sess.worker);
+		}
+
+		await ctx.runMutation(internal.session.update, {
+			id: session,
+			state: 'stopped',
+			transcription: { ...sess.transcription, websocket: '' },
+			worker: undefined
+		});
 	}
 });
 
-// Get session
 export const get = query({
+	args: { session: v.id('sessions') },
+	handler: async (ctx, args) => {
+		const session = await ctx.db.get(args.session);
+		if (!session) {
+			throw new Error('Session not found');
+		}
+		return session;
+	}
+});
+
+export const view = query({
 	args: { session: v.id('sessions') },
 	handler: async (ctx, args) => {
 		const session = await ctx.db.get(args.session);

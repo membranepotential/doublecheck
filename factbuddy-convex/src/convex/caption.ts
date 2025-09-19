@@ -64,7 +64,26 @@ export const startTranscription = internalAction({
 			);
 		}
 
-		const { url } = await response.json();
-		return url;
+		const { id, url } = await response.json();
+		return { id, websocket: url };
+	}
+});
+
+export const stopTranscription = internalAction({
+	args: { transcription: v.string() },
+	handler: async (ctx, { transcription }) => {
+		const headers: HeadersInit = new Headers({
+			'Content-Type': 'application/json',
+			'X-Gladia-Key': process.env.GLADIO_API_KEY || ''
+		});
+		const response = await fetch(`https://api.gladia.io/v2/live/${transcription}`, {
+			method: 'DELETE',
+			headers
+		});
+		if (!response.ok) {
+			throw new Error(
+				`Failed to stop gladia session: ${response.status}: ${(await response.text()) || response.statusText}`
+			);
+		}
 	}
 });

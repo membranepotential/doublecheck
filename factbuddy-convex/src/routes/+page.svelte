@@ -14,14 +14,14 @@
 
 	async function stopSession() {
 		if (sessionId) {
-			await client.mutation(api.session.stop, { session: sessionId });
+			await client.action(api.session.stop, { session: sessionId });
 		}
 	}
 
-	const query = $derived(sessionId ? useQuery(api.session.get, { session: sessionId }) : null);
+	const query = $derived(sessionId ? useQuery(api.session.view, { session: sessionId }) : null);
 	const websocket = $derived(
 		query && !query.isLoading && query.data && query.data.state == 'running'
-			? query.data?.websocket
+			? query.data?.transcription.websocket
 			: null
 	);
 
