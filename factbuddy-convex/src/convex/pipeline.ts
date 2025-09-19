@@ -33,29 +33,25 @@ export const sessionWorker = workflow.define({
 					cursor: { after: captions[captions.length - 1].end }
 				});
 
-				// await Promise.all(
-				// 	statements.map(({ _id, claim, counter }) =>
-				// 		step.runAction(internal.pipeline.runFactChecker, { _id, claim, counter })
-				// 	)
-				// );
+				await Promise.all(
+					statements.map(({ _id, claim }) =>
+						step.runAction(internal.pipeline.runFactChecker, { _id, claim })
+					)
+				);
 			}
 		}
 	}
 });
 
 export const factChecker = workflow.define({
-	args: { _id: v.id('statements'), claim: v.string(), counter: v.string() },
-	handler: async (step, statement): Promise<void> => {
-		// Placeholder for fact-checking logic
-		// You would implement the actual fact-checking here
-		// For now, we just return the statement as is
-		// In a real implementation, you might call an external API or service
-		// to verify the claim and update the 'check' field accordingly
+	args: { _id: v.id('statements'), claim: v.string() },
+	handler: async (step, { _id, claim }): Promise<void> => {
+		await step.runAction(internal.check.check, { statement: _id, claim });
 	}
 });
 
 export const runFactChecker = internalAction({
-	args: { _id: v.id('statements'), claim: v.string(), counter: v.string() },
+	args: { _id: v.id('statements'), claim: v.string() },
 	handler: async (ctx, statement): Promise<void> => {
 		await workflow.start(ctx, internal.pipeline.factChecker, statement);
 	}

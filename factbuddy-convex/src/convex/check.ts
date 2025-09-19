@@ -111,7 +111,7 @@ export async function checkFactualClaim(claim: string): Promise<FactCheckingResu
 	return collectFactCheckingResult(response);
 }
 
-export const insert = internalMutation({
+export const update = internalMutation({
 	args: {
 		statement: v.id('statements'),
 		factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
@@ -140,7 +140,6 @@ export const check = internalAction({
 		}
 
 		console.log('Fact checking result:', result);
-		const doc = await ctx.runMutation(internal.check.insert, { statement, ...result });
-		return doc;
+		return await ctx.runMutation(internal.check.update, { statement, ...result });
 	}
 });

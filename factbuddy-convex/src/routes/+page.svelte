@@ -400,19 +400,6 @@
 					{/each}
 				</div>
 			</div>
-
-			<!-- Recording Controls
-			<div class="p-4 bg-card-bg/50 backdrop-blur border-t border-app-border">
-				<div class="flex items-center justify-center">
-					<button
-						onclick={stopRecording}
-						class="w-16 h-16 rounded-full bg-accent-600 hover:bg-accent-500 transition-colors flex items-center justify-center shadow-lg"
-						aria-label="Stop recording"
-					>
-						<div class="w-5 h-5 bg-white rounded-sm"></div>
-					</button>
-				</div>
-			</div> -->
 		{/if}
 	</main>
 </div>
