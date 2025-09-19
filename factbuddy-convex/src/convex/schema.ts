@@ -20,7 +20,7 @@ export default defineSchema({
 		check: v.optional(
 			v.object({
 				factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
-				summary: v.string(),
+				conclusion: v.string(),
 				sources: v.array(
 					v.object({
 						url: v.string(),

@@ -9,6 +9,7 @@
  */
 
 import type * as caption from "../caption.js";
+import type * as check from "../check.js";
 import type * as pipeline from "../pipeline.js";
 import type * as session from "../session.js";
 import type * as statement from "../statement.js";
@@ -29,6 +30,7 @@ import type {
  */
 declare const fullApi: ApiFromModules<{
   caption: typeof caption;
+  check: typeof check;
   pipeline: typeof pipeline;
   session: typeof session;
   statement: typeof statement;
