@@ -10,8 +10,8 @@ body {
 
 body {
 	font-family: 'Afacad', sans-serif;
-	background-color: #0a1611;
-	color: rgb(240,240,240);
+	background-color: #070e0e;
+	color: rgb(210, 210, 210);
 }
 
 h1,
@@ -23,14 +23,13 @@ h6 {
 	font-family: 'Geist Mono', monospace;
 }
 
-
-.font-geist-mono{
+.font-geist-mono {
 	font-family: 'Geist Mono', monospace;
 }
 
 .truncate-text {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  overflow: hidden;
+	display: -webkit-box;
+	/* -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1; */
+	overflow: hidden;
 }

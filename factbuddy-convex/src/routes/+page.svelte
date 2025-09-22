@@ -1,10 +1,15 @@
 <script lang="ts">
 	import { useConvexClient, useQuery } from 'convex-svelte';
 	import { onMount } from 'svelte';
+	import { flip } from 'svelte/animate';
+	import { fly, fade } from 'svelte/transition';
+	import { quintOut } from 'svelte/easing';
 
 	import { connectAudioSocket } from '$lib/audio.js';
 	import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
 	import ResultRow from '$lib/components/ResultRow.svelte';
+	import FactCounter from '$lib/components/FactCounter.svelte';
+	import PopularTopics from '$lib/components/PopularTopics.svelte';
 	import { api } from '../convex/_generated/api.js';
 	import type { Id } from '../convex/_generated/dataModel.js';
 
@@ -43,6 +48,7 @@
 	const checksFound = $derived(statements.filter((s) => s.check).length);
 
 	let elapsedTimeMS = $state(0);
+	let isStarting = $state(false);
 	const elapsedTime = $derived.by(() => {
 		const totalSeconds = Math.floor(elapsedTimeMS / 1000);
 		const mins = Math.floor(totalSeconds / 60);
@@ -61,6 +67,7 @@
 	});
 
 	async function launchSession() {
+		isStarting = true;
 		sessionId = await client.action(api.session.create, {});
 	}
 
@@ -75,7 +82,7 @@
 	<!-- Header -->
 	{#if appState !== 'default'}
 		<header
-			class="flex items-center justify-between p-4 bg-card-bg/50 backdrop-blur border-b border-gray-300"
+			class="flex items-center justify-between p-4 bg-card-bg/50 backdrop-blur border-b border-gray-600"
 		>
 			<!-- Back Button -->
 			<button
@@ -89,17 +96,16 @@
 
 			<!-- Checks Counter -->
 			<div class="flex items-center gap-1.5 text-app-primary">
-				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+				<!-- <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path
 						stroke-linecap="round"
 						stroke-linejoin="round"
 						stroke-width="2"
 						d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
 					/>
-				</svg>
+				</svg> -->
 				<span class="font-afacad font-medium">
-					{checksFound}
-					{checksFound === 1 ? 'check' : 'checks'}
+					Doublecheck
 				</span>
 			</div>
 
@@ -118,9 +124,12 @@
 	<main class="flex-1 flex flex-col">
 		{#if appState === 'default'}
 			<!-- Default State -->
-			<div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+			<div 
+				class="flex-1 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500"
+				class:opacity-0={isStarting}
+			>
 				<!-- Logo -->
-				<div class="mb-8">
+				<div class="mb-8 animate-pulse">
 					<svg
 						width="88"
 						height="112"
@@ -326,36 +335,22 @@
 				</div>
 
 				<!-- Title & Subtitle -->
-				<h1 class="text-6xl font-geist font-semibold text-app-primary mb-3">
-					Fact<span class="font-bold color-gray-300">buddy</span>
+				<h1 class="text-7xl font-geist font-semibold text-app-primary mb-3">
+					Double<span class="color-gray-800">check</span>
 				</h1>
 				<p class="text-gray-400 font-afacad text-lg mb-16 max-w-xs">
 					Instant fact checking for your pocket.
 				</p>
 
 				<!-- Start Button -->
-				<div class="mb-8">
-					<p class="text-app-secondary font-afacad text-base pb-2 mb-6">Press to start</p>
+				<div class="mb-2">
 					<button
 						onclick={launchSession}
-						class="w-20 h-20 rounded-full bg-accent-600 hover:bg-accent-500 transition-colors flex items-center justify-center shadow-lg"
+						class="w-30 h-20 rounded-full bg-white hover:bg-gray-100 transition-all duration-300 hover:scale-105 hover:shadow-xl flex items-center justify-center shadow-lg"
 						aria-label="Start recording"
 					>
-						<div class="w-32 h-32 flex items-center justify-center rounded-full bg-white">
-							<svg
-								width="40"
-								height="40"
-								viewBox="0 0 26 26"
-								fill="none"
-								xmlns="http://www.w3.org/2000/svg"
-							>
-								<path
-									d="M13.9229 2.69391C14.0329 2.71577 14.1345 2.76989 14.2139 2.84918L23.9639 12.5992C24.0699 12.7055 24.1298 12.8494 24.1299 12.9996C24.1299 13.1499 24.07 13.2945 23.9639 13.4009L14.2139 23.1509C14.1345 23.2302 14.0329 23.2843 13.9229 23.3062C13.813 23.328 13.6992 23.3168 13.5957 23.274C13.492 23.2311 13.4032 23.1583 13.3408 23.065C13.2784 22.9717 13.2452 22.8618 13.2451 22.7496V18.4429H4.875C4.50907 18.4429 4.15823 18.2973 3.89941 18.0386C3.64057 17.7798 3.49512 17.4281 3.49512 17.0621V8.93707C3.49523 8.57118 3.64068 8.22022 3.89941 7.96149C4.15823 7.70279 4.50905 7.55719 4.875 7.55719H13.2451V3.24957C13.2453 3.13755 13.2785 3.02824 13.3408 2.93512C13.4032 2.84185 13.492 2.76906 13.5957 2.72614C13.6992 2.68334 13.813 2.67212 13.9229 2.69391ZM14.3799 8.12457C14.3799 8.27514 14.3203 8.42045 14.2139 8.52692C14.1074 8.63322 13.9629 8.69293 13.8125 8.69293H4.875C4.81018 8.69293 4.74803 8.71845 4.70215 8.76422C4.65634 8.81002 4.63 8.87231 4.62988 8.93707V17.0621C4.62988 17.127 4.65624 17.19 4.70215 17.2359C4.74803 17.2816 4.8102 17.3072 4.875 17.3072H13.8125C13.963 17.3072 14.1074 17.3669 14.2139 17.4732C14.3202 17.5796 14.3798 17.7242 14.3799 17.8746V21.3785L14.4512 21.3082L22.7295 13.0298L22.7588 12.9996L14.3799 4.62067V8.12457Z"
-									fill="black"
-									stroke="black"
-									stroke-width="0.0833333"
-								/>
-							</svg>
+						<div class="w-16 h-16 flex items-center justify-center rounded-full bg-white">
+							<p class="text-black font-afacad text-xl font-medium">Start</p>
 						</div>
 					</button>
 				</div>
@@ -394,10 +389,31 @@
 		{:else if appState === 'results'}
 			<!-- Results State -->
 			<div class="flex-1 p-4">
-				<div class="space-y-4">
-					{#each query?.data?.statements ?? [] as statement}
-						<ResultRow {statement} />
-					{/each}
+				<!-- Mobile: Single Column, Desktop: Two Columns -->
+				<div class="lg:grid lg:grid-cols-3 lg:gap-6">
+					<!-- Results Rows - Left Column -->
+					<div class="lg:col-span-2">
+						<div class="space-y-4">
+							{#each query?.data?.statements ?? [] as statement, index (statement._id)}
+								<div
+									class="transition-opacity duration-300 ease-out hover:!opacity-100"
+									style="opacity: {Math.max(0.3, 1 - (index * 0.1))}"
+									animate:flip={{ duration: 500, easing: quintOut }}
+									in:fly={{ y: -30, duration: 400, easing: quintOut }}
+								>
+									<ResultRow {statement} />
+								</div>
+							{/each}
+						</div>
+					</div>
+
+					<!-- Charts - Right Column (Desktop Only) -->
+					<div class="hidden lg:block lg:col-span-1">
+						<div class="sticky top-4 space-y-6">
+							<FactCounter {statements} />
+							<PopularTopics {statements} />
+						</div>
+					</div>
 				</div>
 			</div>
 		{/if}

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { fade } from 'svelte/transition';
 
 	const loadingMessages = [
 		'Listening in...',
@@ -18,8 +17,9 @@
 		'Double-checking...'
 	];
 
-	let currentMessages = $state<(string | null)[]>([null, null, null]);
+	let currentMessage = $state(loadingMessages[0]);
 	let intervalId: NodeJS.Timeout;
+	let messageIndex = 0;
 
 	function shuffleArray<T>(array: T[]): T[] {
 		const shuffled = [...array];
@@ -30,24 +30,20 @@
 		return shuffled;
 	}
 
-	function getRandomMessages(): string[] {
-		const shuffled = shuffleArray(loadingMessages);
-		return shuffled.slice(0, 3);
-	}
+	let shuffledMessages = shuffleArray(loadingMessages);
 
-	function updateMessages() {
-		const newMessages = getRandomMessages();
-		currentMessages = [newMessages[0], newMessages[1], newMessages[2]];
+	function updateMessage() {
+		messageIndex = (messageIndex + 1) % shuffledMessages.length;
+		if (messageIndex === 0) {
+			// Reshuffle when we've gone through all messages
+			shuffledMessages = shuffleArray(loadingMessages);
+		}
+		currentMessage = shuffledMessages[messageIndex];
 	}
 
 	onMount(() => {
-		// Start with empty messages, then fade in first set
-		setTimeout(() => {
-			updateMessages();
-		}, 500);
-
-		// Update messages every 5 seconds
-		intervalId = setInterval(updateMessages, 5000);
+		// Update message every 3 seconds
+		intervalId = setInterval(updateMessage, 3000);
 	});
 
 	onDestroy(() => {
@@ -57,18 +53,39 @@
 	});
 </script>
 
-<div class="flex flex-col items-center justify-center text-center space-y-8">
-	{#each currentMessages as message, index}
-		<div class="h-8 flex items-center justify-center relative">
-			{#if message}
-				<div
-					class="text-[#848484] font-['Afacad'] text-xl leading-6 opacity-80"
-					in:fade={{ duration: 1200, delay: index * 500 }}
-					out:fade={{ duration: 800, delay: (2 - index) * 300 }}
-				>
-					{message}
-				</div>
-			{/if}
-		</div>
-	{/each}
+<div class="flex items-center justify-center text-center h-32">
+	<div class="loading-message">
+		{currentMessage}
+	</div>
 </div>
+
+<style>
+	.loading-message {
+		color: #848484;
+		font-family: 'Afacad';
+		font-size: 1.25rem;
+		line-height: 1.5;
+		opacity: 0.8;
+		animation: smooth-fade 3s infinite;
+		transform-origin: center;
+	}
+
+	@keyframes smooth-fade {
+		0% {
+			opacity: 0;
+			transform: translateY(20px) scale(0.95);
+		}
+		15% {
+			opacity: 0.8;
+			transform: translateY(0) scale(1);
+		}
+		85% {
+			opacity: 0.8;
+			transform: translateY(0) scale(1);
+		}
+		100% {
+			opacity: 0;
+			transform: translateY(-20px) scale(0.95);
+		}
+	}
+</style>

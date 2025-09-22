@@ -1,6 +1,6 @@
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
-import { internalAction, internalMutation } from './_generated/server';
+import { internalAction, internalMutation, internalQuery } from './_generated/server';
 
 import Anthropic from '@anthropic-ai/sdk';
 import { Doc } from './_generated/dataModel';
@@ -163,5 +163,14 @@ export const updateCheck = internalMutation({
 	},
 	handler: async (ctx, { statement, ...check }) => {
 		await ctx.db.patch(statement, { check });
+		return await ctx.db.get(statement);
+	}
+});
+
+// Get a statement by ID
+export const get = internalQuery({
+	args: { statement: v.id('statements') },
+	handler: async (ctx, { statement }) => {
+		return await ctx.db.get(statement);
 	}
 });

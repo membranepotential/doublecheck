@@ -4,7 +4,7 @@ import { useConvexClient } from 'convex-svelte';
 import { api } from '../convex/_generated/api';
 
 // const AUDIO_FILE = null;
-const AUDIO_FILE = '/audio-example.mp3';
+const AUDIO_FILE = '/nicusor.mp3';
 
 type AudioSetup = {
 	audioContext: AudioContext;
