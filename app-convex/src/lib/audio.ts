@@ -1,143 +1,76 @@
 import audioProcessorUrl from '$lib/resample.js?url';
-import type { Id } from '../convex/_generated/dataModel';
-import { useConvexClient } from 'convex-svelte';
-import { api } from '../convex/_generated/api';
 
-// const AUDIO_FILE = null;
-const AUDIO_FILE = '/weidel.mp3';
-
-type AudioSetup = {
+export class AudioSource extends EventTarget {
 	audioContext: AudioContext;
-	close: () => void;
-};
 
-async function initAudioContext(
-	socket: WebSocket,
-	sourceFunction: (audioContext: AudioContext) => AudioNode
-): Promise<AudioSetup> {
-	const audioContext = new AudioContext();
+	source: AudioNode | null = null;
+	processor: AudioWorkletNode | null = null;
 
-	await audioContext.audioWorklet.addModule(audioProcessorUrl);
-	const processor = new AudioWorkletNode(audioContext, 'resample-processor', {
-		numberOfInputs: 1,
-		numberOfOutputs: 0,
-		channelCount: 2,
-		channelCountMode: 'explicit',
-		channelInterpretation: 'speakers'
-	});
+	closing: boolean = false;
 
-	const source = sourceFunction(audioContext);
-	source.connect(processor);
+	constructor() {
+		super();
+		this.audioContext = new AudioContext();
+	}
 
-	processor.port.onmessage = (event) => {
-		if (socket && socket.readyState === WebSocket.OPEN) {
-			socket.send(event.data);
-		}
-	};
+	static async fromMicrophone() {
+		const cls = new AudioSource();
 
-	audioContext.resume();
-	return {
-		audioContext,
-		close: () => {
-			if (audioContext.state !== 'closed') {
-				audioContext.close();
-			}
-		}
-	};
-}
-async function setupMicrophone(socket: WebSocket): Promise<AudioSetup> {
-	const stream = await window.navigator.mediaDevices.getUserMedia({ video: false, audio: true });
-	const { audioContext, close } = await initAudioContext(socket, (ctx) =>
-		ctx.createMediaStreamSource(stream)
-	);
-	return {
-		audioContext,
-		close: () => {
-			if (stream) {
-				stream.getTracks().forEach((track) => track.stop());
-			}
-			close();
-		}
-	};
-}
+		const stream = await window.navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+		const source = cls.audioContext.createMediaStreamSource(stream);
 
-async function setupAudioFile(fileUrl: string, socket: WebSocket): Promise<AudioSetup> {
-	const response = await fetch(fileUrl);
-	const arrayBuffer = await response.arrayBuffer();
+		await cls.init(source);
+		return cls;
+	}
 
-	let source: AudioBufferSourceNode | null = null;
-	const { audioContext, close } = await initAudioContext(socket, (ctx) => {
-		source = ctx.createBufferSource();
-		ctx.decodeAudioData(arrayBuffer).then((buffer) => {
-			source!.buffer = buffer;
-			source!.start(0);
+	static async fromFileUrl(fileUrl: string) {
+		const cls = new AudioSource();
+
+		const response = await fetch(fileUrl);
+		const arrayBuffer = await response.arrayBuffer();
+		const source = cls.audioContext.createBufferSource();
+		source.buffer = await cls.audioContext.decodeAudioData(arrayBuffer);
+
+		await cls.init(source);
+		source.start(0);
+
+		return cls;
+	}
+
+	static async fromLocalFile(file: File) {
+		const url = URL.createObjectURL(file);
+		return await this.fromFileUrl(url);
+	}
+
+	async init(source: AudioNode) {
+		await this.audioContext.audioWorklet.addModule(audioProcessorUrl);
+
+		this.processor = new AudioWorkletNode(this.audioContext, 'resample-processor', {
+			numberOfInputs: 1,
+			numberOfOutputs: 0,
+			channelCount: 2,
+			channelCountMode: 'explicit',
+			channelInterpretation: 'speakers'
 		});
-		return source;
-	});
 
-	console.log('Audio file playback started');
-	return {
-		audioContext,
-		close: () => {
-			if (source) {
-				source.stop();
-			}
-			close();
+		this.source = source;
+		this.source.connect(this.processor);
+
+		this.processor.port.onmessage = (event: MessageEvent<ArrayBuffer>) => {
+			this.dispatchEvent(new MessageEvent<ArrayBuffer>('audio', { data: event.data }));
+		};
+
+		this.audioContext.resume();
+
+		this.dispatchEvent(new Event('ready'));
+	}
+
+	async close() {
+		if (!this.closing && this.audioContext.state !== 'closed') {
+			this.closing = true;
+			await this.audioContext.close();
+			this.dispatchEvent(new Event('closed'));
+			this.closing = false;
 		}
-	};
-}
-
-export function connectAudioSocket(session: Id<'sessions'>, url: string) {
-	const client = useConvexClient();
-	let setup: AudioSetup | null = null;
-
-	console.log('Connecting to WebSocket at', url);
-	const socket = new WebSocket(url);
-	socket.onopen = async () => {
-		console.log('WebSocket connection established');
-		try {
-			if (AUDIO_FILE) {
-				setup = await setupAudioFile(AUDIO_FILE, socket);
-			} else {
-				setup = await setupMicrophone(socket);
-			}
-			console.log('Started streaming to WebSocket');
-		} catch (err) {
-			console.error('Error during audio setup:', err);
-		}
-	};
-
-	socket.onmessage = (event) => {
-		const message = JSON.parse(event.data);
-		if (message.type == 'transcript') {
-			// console.debug('Received message:', message);
-			const caption = {
-				session,
-				id: message.data.id,
-				final: message.data.is_final,
-				text: message.data.utterance.text,
-				start: message.data.utterance.start,
-				end: message.data.utterance.end
-			};
-			client.mutation(api.caption.upsert, caption);
-		}
-	};
-
-	socket.onerror = (error) => {
-		console.error('WebSocket error:', error);
-	};
-
-	socket.onclose = () => {
-		console.log('WebSocket connection closed');
-	};
-
-	return {
-		socket,
-		disconnect: () => {
-			socket.close(1000);
-			if (setup) {
-				setup.close();
-			}
-		}
-	};
+	}
 }

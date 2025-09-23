@@ -55,7 +55,7 @@ async function runFactCheck(claim: string) {
 		role: 'user',
 		content: [{ type: 'text', text: claim }]
 	};
-	console.log('Running fact check with prompt:', prompt);
+	console.log('Running fact check with prompt:', claim);
 
 	// @ts-ignore
 	return await anthropic.beta.messages.create({
@@ -76,10 +76,10 @@ async function runFactCheck(claim: string) {
 				type: 'web_search_20250305'
 			}
 		],
-		thinking: {
-			type: 'enabled',
-			budget_tokens: 16000
-		},
+		// thinking: {
+		// 	type: 'enabled',
+		// 	budget_tokens: 16000
+		// },
 		betas: ['web-search-2025-03-05']
 	});
 }

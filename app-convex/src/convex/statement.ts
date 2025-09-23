@@ -42,7 +42,7 @@ function buildStatementSchema(topics: Set<string>) {
 
 async function runClaimExtraction(text: string, topics?: Set<string>) {
 	topics = topics ?? new Set<string>();
-	const topicsString = topics
+	const topicsString = topics?.size
 		? Array.from(topics)
 				.map((t) => `<topic>${t}</topic>`)
 				.join('\n') + '\n'
@@ -50,9 +50,9 @@ async function runClaimExtraction(text: string, topics?: Set<string>) {
 
 	const prompt = {
 		role: 'user',
-		content: [{ type: 'text', text: `${topicsString}${text}` }]
+		content: [{ type: 'text', text: `${topicsString}${text.trim()}` }]
 	};
-	console.debug('Running claim extraction with prompt:', prompt);
+	console.debug('Running claim extraction with prompt:', prompt.content[0].text);
 
 	// @ts-ignore
 	return await anthropic.messages.create({
