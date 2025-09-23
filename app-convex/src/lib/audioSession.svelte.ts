@@ -4,13 +4,20 @@ import { AudioSource } from '$lib/audio';
 import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
 import { TranscriptionSocket } from './socket';
 
-export class AudioSessionManager {
+export class AudioSessionManager extends EventTarget {
 	audioSource = $state<AudioSource | null>(null);
 	transcriptionSocket = $state<TranscriptionSocket | null>(null);
 	error = $state<string | null>(null);
 
 	constructor() {
+		super();
 		this.handleAudio = this.handleAudio.bind(this);
+
+		$effect(() => {
+			if (this.audioSource && this.transcriptionSocket) {
+				this.dispatchEvent(new Event('connected'));
+			}
+		});
 	}
 
 	async setSource(audioSourceSelection: AudioSourceSelection) {
@@ -21,9 +28,14 @@ export class AudioSessionManager {
 				this.audioSource = await AudioSource.fromMicrophone();
 			} else if (audioSourceSelection.type === 'file' && audioSourceSelection.file) {
 				this.audioSource = await AudioSource.fromLocalFile(audioSourceSelection.file);
+			} else {
+				this.audioSource = null;
+				return;
 			}
 
-			this.audioSource?.addEventListener('audio', this.handleAudio);
+			this.audioSource.addEventListener('audio', this.handleAudio);
+
+			this.dispatchEvent(new Event('sourceConnected'));
 		} catch (err) {
 			this.error = err instanceof Error ? err.message : 'Failed to initialize audio source';
 			await this.close();
@@ -37,6 +49,8 @@ export class AudioSessionManager {
 	async connect(url: string, sessionId: Id<'sessions'>) {
 		this.disconnect();
 		this.transcriptionSocket = new TranscriptionSocket(url, sessionId);
+
+		this.dispatchEvent(new Event('socketConnected'));
 	}
 
 	disconnect() {
@@ -44,6 +58,8 @@ export class AudioSessionManager {
 			console.log('Disconnecting transcription socket');
 			this.transcriptionSocket.close();
 			this.transcriptionSocket = null;
+
+			this.dispatchEvent(new Event('socketDisconnected'));
 		}
 	}
 
@@ -52,6 +68,8 @@ export class AudioSessionManager {
 			console.log('Closing audio source');
 			await this.audioSource?.close();
 			this.audioSource = null;
+
+			this.dispatchEvent(new Event('sourceDisconnected'));
 		}
 	}
 }

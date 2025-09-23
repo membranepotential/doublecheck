@@ -37,8 +37,7 @@ export const update = internalMutation({
 		id: v.id('sessions'),
 		state: v.union(v.literal('running'), v.literal('stopped')),
 		transcription: v.object({ id: v.string(), websocket: v.string() }),
-		worker: v.optional(vWorkflowId),
-		cursor: v.optional(v.object({ after: v.number() }))
+		worker: v.optional(vWorkflowId)
 	},
 	handler: async (ctx, { id, ...updates }) => {
 		return await ctx.db.patch(id, updates);

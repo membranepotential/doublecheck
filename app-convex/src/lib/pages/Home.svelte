@@ -6,15 +6,17 @@
 
 	interface Props {
 		audioSource: AudioSourceSelection;
+		dim?: boolean;
 		launch: () => void;
 	}
 
-	let { audioSource = $bindable(), launch }: Props = $props();
+	let { audioSource = $bindable(), dim = false, launch }: Props = $props();
 </script>
 
 <main class="flex-1 flex flex-col">
 	<div
 		class="flex-1 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500"
+		class:opacity-0={dim}
 	>
 		<!-- Logo -->
 		<div class="mb-8 animate-pulse">

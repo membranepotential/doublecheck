@@ -12,9 +12,15 @@
 
 	let sessionId = $state<Id<'sessions'>>();
 	let audioSource = $state<AudioSourceSelection>({ type: 'microphone' });
+	let isLaunching = $state(false);
 
 	async function launchSession() {
+		isLaunching = true;
 		sessionId = await client.action(api.session.create, {});
+	}
+
+	function sessionReady() {
+		isLaunching = false;
 	}
 
 	async function stopSession() {
@@ -22,13 +28,14 @@
 			await client.action(api.session.stop, { session: sessionId });
 			sessionId = undefined;
 		}
+		isLaunching = false;
 	}
 </script>
 
 <div class="min-h-screen bg-app-bg flex flex-col">
 	{#if !sessionId}
-		<Home bind:audioSource launch={launchSession} />
+		<Home bind:audioSource dim={isLaunching} launch={launchSession} />
 	{:else}
-		<Results {sessionId} {audioSource} stop={stopSession} />
+		<Results {sessionId} {audioSource} onReady={sessionReady} stop={stopSession} />
 	{/if}
 </div>

@@ -19,10 +19,11 @@
 	interface Props {
 		sessionId: Id<'sessions'>;
 		audioSource: AudioSourceSelection;
+		onReady?: () => void;
 		stop: () => void;
 	}
 
-	let { sessionId, audioSource, stop }: Props = $props();
+	let { sessionId, audioSource, onReady, stop }: Props = $props();
 
 	const query = useQuery(api.session.view, { session: sessionId });
 	const session = $derived(!query.isLoading ? query.data : null);
@@ -34,6 +35,10 @@
 	);
 
 	const audioSessionManager = new AudioSessionManager();
+
+	audioSessionManager.addEventListener('connected', () => {
+		onReady?.();
+	});
 
 	$effect(() => {
 		if (sessionState === 'running' && audioSource) {
@@ -49,7 +54,6 @@
 	$effect(() => {
 		if (sessionState === 'running' && websocket) {
 			return untrack(() => {
-				console.log('Connecting to websocket:', websocket);
 				audioSessionManager.connect(websocket, sessionId);
 				return () => {
 					audioSessionManager.disconnect();
