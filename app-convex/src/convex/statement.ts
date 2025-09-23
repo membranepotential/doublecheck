@@ -56,7 +56,8 @@ async function runClaimExtraction(text: string, topics?: Set<string>) {
 
 	// @ts-ignore
 	return await anthropic.messages.create({
-		model: 'claude-3-5-haiku-latest',
+		// model: 'claude-3-5-haiku-latest',
+		model: 'claude-sonnet-4-0',
 		max_tokens: 8192,
 		temperature: 0,
 		system: SYSTEM_PROMPT,
