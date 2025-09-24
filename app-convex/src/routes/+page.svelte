@@ -32,7 +32,7 @@
 	}
 </script>
 
-<div class="min-h-screen bg-app-bg flex flex-col">
+<div class="h-screen bg-app-bg flex flex-col">
 	{#if !sessionId}
 		<Home bind:audioSource dim={isLaunching} launch={launchSession} />
 	{:else}

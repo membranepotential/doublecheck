@@ -13,31 +13,35 @@
 	let { audioSource = $bindable(), dim = false, launch }: Props = $props();
 </script>
 
-<main class="flex-1 flex flex-col">
+<main class="flex-1 flex flex-col" style="height: calc(100vh - 96px);">
 	<div
-		class="flex-1 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500"
+		class="h-full flex flex-col items-center p-6 text-center transition-opacity duration-500"
 		class:opacity-0={dim}
 	>
 		<!-- Logo -->
-		<div class="mb-8 animate-pulse">
-			<img src={logo} alt="Doublecheck Logo" width="88" height="112" />
+		<div class="flex-1 flex items-center justify-center animate-pulse min-h-0 w-full max-h-1/4">
+			<img src={logo} alt="Doublecheck Logo" class="max-h-full max-w-full object-contain" />
 		</div>
 
 		<!-- Title & Subtitle -->
-		<h1 class="text-7xl font-geist font-semibold text-app-primary mb-3">
-			Double<span class="color-gray-800">check</span>
-		</h1>
-		<p class="text-gray-400 font-afacad text-lg mb-8 max-w-xs">
-			Instant fact checking for your pocket.
-		</p>
+		<div class="flex-shrink-0 py-4">
+			<h1
+				class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-geist font-semibold text-app-primary mb-3 leading-tight w-full"
+			>
+				<span class="whitespace-wrap">Double<wbr /><span class="color-gray-800">check</span></span>
+			</h1>
+			<p class="text-gray-400 font-afacad text-lg mb-4 max-w-xs mx-auto">
+				Instant fact checking for your pocket.
+			</p>
+		</div>
 
 		<!-- Audio source chooser -->
-		<div class="mb-16">
+		<div class="flex-shrink-0 mb-8">
 			<AudioSourceChooser bind:value={audioSource} />
 		</div>
 
 		<!-- Start Button -->
-		<div class="mb-2">
+		<div class="flex-shrink-0">
 			<button
 				onclick={launch}
 				class="w-30 h-20 rounded-full bg-white hover:bg-gray-100 transition-all duration-300 hover:scale-105 hover:shadow-xl flex items-center justify-center shadow-lg"
@@ -49,9 +53,11 @@
 			</button>
 		</div>
 	</div>
+</main>
 
+<footer class="absolute bottom-0 left-0 right-0">
 	<!-- Bottom Navigation -->
-	<nav class="flex items-center justify-between p-6 bg-card-bg/30">
+	<nav class="w-full flex items-center justify-between p-6 bg-card-bg/30">
 		<button
 			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary transition-colors"
 		>
@@ -74,4 +80,4 @@
 			<span class="text-xs font-afacad">History</span>
 		</button>
 	</nav>
-</main>
+</footer>

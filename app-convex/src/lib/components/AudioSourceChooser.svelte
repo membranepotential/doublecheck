@@ -76,55 +76,53 @@
 		</button>
 	</div>
 
-	<!-- File Input (shows when file is selected) -->
-	{#if value.type === 'file'}
-		<div class="w-full max-w-sm">
-			<input
-				bind:this={fileInput}
-				type="file"
-				accept="audio/*"
-				onchange={handleFileChange}
-				class="hidden"
-				id="audio-file-input"
-			/>
-			<label
-				for="audio-file-input"
-				class="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer transition-colors hover:border-app-primary hover:bg-card-bg/30 {value.file
-					? 'border-app-primary bg-card-bg/20'
-					: ''}"
-			>
-				{#if value.file}
-					<svg
-						class="w-5 h-5 text-app-primary"
-						fill="none"
-						stroke="currentColor"
-						viewBox="0 0 24 24"
-					>
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-						/>
-					</svg>
-					<span class="text-app-primary font-afacad text-sm font-medium">{value.file.name}</span>
-				{:else}
-					<svg
-						class="w-5 h-5 text-app-secondary"
-						fill="none"
-						stroke="currentColor"
-						viewBox="0 0 24 24"
-					>
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-						/>
-					</svg>
-					<span class="text-app-secondary font-afacad text-sm font-medium">Choose audio file</span>
-				{/if}
-			</label>
-		</div>
-	{/if}
+	<!-- File Input Area (always present, conditionally visible) -->
+	<div
+		class="w-full max-w-sm h-12 flex items-center {value.type === 'file'
+			? 'opacity-100'
+			: 'opacity-0 pointer-events-none'} transition-opacity duration-200"
+	>
+		<input
+			bind:this={fileInput}
+			type="file"
+			accept="audio/*"
+			onchange={handleFileChange}
+			class="hidden"
+			id="audio-file-input"
+		/>
+		<label
+			for="audio-file-input"
+			class="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer transition-colors hover:border-app-primary hover:bg-card-bg/30 {value.type ===
+				'file' && value.file
+				? 'border-app-primary bg-card-bg/20'
+				: ''}"
+		>
+			{#if value.type == 'file' && value.file}
+				<svg class="w-5 h-5 text-app-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+					/>
+				</svg>
+				<span class="text-app-primary font-afacad text-sm font-medium">{value.file.name}</span>
+			{:else}
+				<svg
+					class="w-5 h-5 text-app-secondary"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+					/>
+				</svg>
+				<span class="text-app-secondary font-afacad text-sm font-medium">Choose audio file</span>
+			{/if}
+		</label>
+	</div>
 </div>
