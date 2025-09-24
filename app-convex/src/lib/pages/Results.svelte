@@ -59,7 +59,7 @@
 		if (sessionState === 'running' && audioSessionManager.audioSource) {
 			audioSessionManager.audioSource.addEventListener('level', (event) => {
 				const level = (event as MessageEvent).data;
-				waveform?.addLevel(level.value);
+				waveform?.addLevel(level.level);
 			});
 
 			// When audio ends, keep adding zero levels to simulate silence

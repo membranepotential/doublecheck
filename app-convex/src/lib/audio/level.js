@@ -2,7 +2,7 @@ class LevelProcessor extends AudioWorkletProcessor {
 	constructor() {
 		super();
 
-		// Configuration
+		// Configuration - default to 100ms to match frame timing
 		this.intervalMs = 200;
 		this.sampleRate = 44100; // Will be updated in process()
 
@@ -10,14 +10,6 @@ class LevelProcessor extends AudioWorkletProcessor {
 		this.accumulator = 0;
 		this.sampleCount = 0;
 		this.lastEmitTime = 0;
-
-		// Listen for configuration messages
-		this.port.onmessage = (event) => {
-			const { type, intervalMs } = event.data;
-			if (type === 'setInterval' && typeof intervalMs === 'number') {
-				this.intervalMs = Math.max(10, Math.min(1000, intervalMs)); // Clamp between 10ms-1000ms
-			}
-		};
 	}
 
 	process(inputs, outputs, parameters) {
@@ -63,9 +55,8 @@ class LevelProcessor extends AudioWorkletProcessor {
 			// Send the level back to the main thread
 			this.port.postMessage({
 				type: 'level',
-				value: logLevel,
-				timestamp: currentTime,
-				rawRms: averageLevel
+				level: logLevel,
+				timestamp: currentTime
 			});
 
 			// Reset accumulator

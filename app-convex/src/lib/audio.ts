@@ -12,7 +12,7 @@ export class AudioSource extends EventTarget {
 
 	constructor() {
 		super();
-		this.audioContext = new AudioContext();
+		this.audioContext = new AudioContext({ latencyHint: 'interactive' });
 	}
 
 	static async fromMicrophone() {
@@ -52,17 +52,17 @@ export class AudioSource extends EventTarget {
 		await this.audioContext.audioWorklet.addModule(audioProcessorUrl);
 		await this.audioContext.audioWorklet.addModule(levelProcessorUrl);
 
-		this.processor = new AudioWorkletNode(this.audioContext, 'resample-processor', {
+		this.meter = new AudioWorkletNode(this.audioContext, 'level-processor', {
 			numberOfInputs: 1,
-			numberOfOutputs: 0,
+			numberOfOutputs: 1,
 			channelCount: 2,
 			channelCountMode: 'explicit',
 			channelInterpretation: 'speakers'
 		});
 
-		this.meter = new AudioWorkletNode(this.audioContext, 'level-processor', {
+		this.processor = new AudioWorkletNode(this.audioContext, 'resample-processor', {
 			numberOfInputs: 1,
-			numberOfOutputs: 1,
+			numberOfOutputs: 0,
 			channelCount: 2,
 			channelCountMode: 'explicit',
 			channelInterpretation: 'speakers'

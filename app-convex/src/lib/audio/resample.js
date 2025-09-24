@@ -4,6 +4,12 @@ class ResampleProcessor extends AudioWorkletProcessor {
 	resampler = null;
 	isInitialized = false;
 
+	// Frame buffering for 100ms frames
+	frameBufferMs = 100;
+	inputBuffer = [];
+	outputSampleRate = 16000;
+	samplesPerFrame = 0; // Will be calculated after init
+
 	constructor(options) {
 		super(options);
 		this.init();
@@ -13,11 +19,17 @@ class ResampleProcessor extends AudioWorkletProcessor {
 		try {
 			let nChannels = 1; // Output mono
 			let inputSampleRate = globalThis.sampleRate;
-			let outputSampleRate = 16000;
 
-			this.resampler = await create(nChannels, inputSampleRate, outputSampleRate, {
-				converterType: ConverterType.SRC_SINC_MEDIUM_QUALITY
+			// console.log(
+			// 	`Input Sample Rate: ${inputSampleRate}, Output Sample Rate: ${this.outputSampleRate}`
+			// );
+
+			this.resampler = await create(nChannels, inputSampleRate, this.outputSampleRate, {
+				converterType: ConverterType.SRC_LINEAR
 			});
+
+			// Calculate samples needed for 100ms frames at output sample rate
+			this.samplesPerFrame = Math.floor((this.outputSampleRate * this.frameBufferMs) / 1000);
 
 			this.isInitialized = true;
 		} catch (error) {
@@ -44,6 +56,56 @@ class ResampleProcessor extends AudioWorkletProcessor {
 		return monoOutput;
 	}
 
+	// Process buffered frames and emit when we have 100ms worth
+	processFrameBuffer() {
+		if (this.inputBuffer.length === 0 || !this.isInitialized || !this.resampler) {
+			return;
+		}
+
+		// Combine all buffered samples into one array
+		let totalLength = 0;
+		for (const buffer of this.inputBuffer) {
+			totalLength += buffer.length;
+		}
+
+		const combinedBuffer = new Float32Array(totalLength);
+		let offset = 0;
+		for (const buffer of this.inputBuffer) {
+			combinedBuffer.set(buffer, offset);
+			offset += buffer.length;
+		}
+
+		try {
+			// Resample the combined buffer
+			const resampled = this.resampler.full(combinedBuffer);
+
+			// Check if we have enough samples for a frame
+			if (resampled.length >= this.samplesPerFrame) {
+				// Extract exact frame size
+				const frameData = resampled.slice(0, this.samplesPerFrame);
+
+				// Convert to 16-bit PCM
+				const pcm16 = new Int16Array(frameData.length);
+				for (let i = 0; i < frameData.length; i++) {
+					const sample = Math.max(-1, Math.min(1, frameData[i]));
+					pcm16[i] = Math.round(sample * 32767);
+				}
+
+				// Send the frame
+				this.port.postMessage(pcm16.buffer);
+
+				// Clear the input buffer after successful frame processing
+				this.inputBuffer = [];
+
+				// If there are leftover resampled samples, we could buffer them
+				// but for simplicity, we'll discard them to maintain exact frame timing
+			}
+		} catch (error) {
+			console.error('Frame processing error:', error);
+			this.inputBuffer = []; // Clear buffer on error
+		}
+	}
+
 	process(inputs, outputs, parameters) {
 		// Skip processing if no input or resampler not ready
 		if (!inputs[0] || inputs[0].length === 0 || !this.isInitialized || !this.resampler) {
@@ -57,23 +119,11 @@ class ResampleProcessor extends AudioWorkletProcessor {
 			return true;
 		}
 
-		try {
-			// Resample the mono input
-			const resampled = this.resampler.full(monoInput);
+		// Add mono input to buffer
+		this.inputBuffer.push(new Float32Array(monoInput));
 
-			// Convert float32 to 16-bit PCM
-			const pcm16 = new Int16Array(resampled.length);
-			for (let i = 0; i < resampled.length; i++) {
-				// Clamp to [-1, 1] and convert to 16-bit integer
-				const sample = Math.max(-1, Math.min(1, resampled[i]));
-				pcm16[i] = Math.round(sample * 32767);
-			}
-
-			// console.log(`Resampled ${monoInput.length} samples to ${resampled.length} samples`);
-			this.port.postMessage(pcm16.buffer);
-		} catch (error) {
-			console.error('Resampling error:', error);
-		}
+		// Process buffer to check if we can emit a frame
+		this.processFrameBuffer();
 
 		return true;
 	}

@@ -34,6 +34,11 @@
 	const clientId = getOrCreateClientId();
 
 	async function launchSession() {
+		if (audioSource.type === 'file' && !audioSource.file) {
+			console.error('Select an audio file before launching the session.');
+			return;
+		}
+
 		isLaunching = true;
 		const sessionId = await client.action(api.session.create, { clientId, config });
 
