@@ -4,6 +4,7 @@
 		type AudioSourceSelection
 	} from '$lib/components/AudioSourceChooser.svelte';
 	import SessionHistory from '$lib/components/SessionHistory.svelte';
+	import Settings from '$lib/components/Settings.svelte';
 	import type { Id } from '../../convex/_generated/dataModel.js';
 
 	interface Props {
@@ -16,6 +17,7 @@
 
 	let { audioSource = $bindable(), dim = false, launch, clientId, onSessionSelect }: Props = $props();
 	let isHistoryOpen = $state(false);
+	let isSettingsOpen = $state(false);
 
 	function openHistory() {
 		isHistoryOpen = true;
@@ -23,6 +25,14 @@
 
 	function closeHistory() {
 		isHistoryOpen = false;
+	}
+
+	function openSettings() {
+		isSettingsOpen = true;
+	}
+
+	function closeSettings() {
+		isSettingsOpen = false;
 	}
 
 	function handleSessionSelect(sessionId: Id<'sessions'>) {
@@ -76,7 +86,8 @@
 	<!-- Bottom Navigation -->
 	<nav class="w-full flex items-center justify-between p-6 bg-card-bg/30">
 		<button
-			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary transition-colors cursor-pointer"
+			onclick={openSettings}
+			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary hover:opacity-100 transition-all cursor-pointer"
 		>
 			<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<circle cx="12" cy="12" r="3"></circle>
@@ -99,6 +110,9 @@
 		</button>
 	</nav>
 </footer>
+
+<!-- Settings Sidebar -->
+<Settings isOpen={isSettingsOpen} onClose={closeSettings} />
 
 <!-- Session History Sidebar -->
 <SessionHistory

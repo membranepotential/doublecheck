@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { useQuery } from 'convex-svelte';
-	import { fly } from 'svelte/transition';
+	import Sidebar from './Sidebar.svelte';
 	import { api } from '../../convex/_generated/api.js';
 	import type { Id } from '../../convex/_generated/dataModel.js';
 
@@ -12,19 +12,6 @@
 	}
 
 	let { clientId, isOpen, onClose, onSessionSelect }: Props = $props();
-
-	let shouldRender = $state(false);
-	let isAnimating = $state(false);
-
-	$effect(() => {
-		if (isOpen) {
-			shouldRender = true;
-			setTimeout(() => isAnimating = true, 10);
-		} else {
-			isAnimating = false;
-			setTimeout(() => shouldRender = false, 300);
-		}
-	});
 
 	const ITEMS_PER_PAGE = 10;
 	let currentPage = $state(0);
@@ -82,45 +69,8 @@
 	}
 </script>
 
-<!-- Backdrop -->
-{#if isOpen}
-	<div
-		class="fixed inset-0 bg-black/50 z-40 transition-opacity"
-		onclick={onClose}
-		role="button"
-		tabindex="0"
-		onkeydown={(e) => e.key === 'Escape' && onClose()}
-	></div>
-{/if}
-
-<!-- Sidebar -->
-{#if shouldRender}
-<div
-	class="fixed top-0 right-0 h-screen w-80 bg-stone-950 border-l border-stone-800 z-50 flex flex-col transform transition-transform duration-300 ease-in-out"
-	class:translate-x-0={isAnimating}
-	class:translate-x-full={!isAnimating}
->
-	<!-- Header -->
-	<div class="flex items-center justify-between p-4 border-b border-stone-800">
-		<h2 class="text-md font-geist font-semibold text-white">Session History</h2>
-		<button
-			onclick={onClose}
-			class="p-1 rounded-lg hover:bg-stone-700 text-gray-400 hover:text-white transition-colors"
-			aria-label="Close session history"
-		>
-			<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					stroke-width="2"
-					d="M6 18L18 6M6 6l12 12"
-				></path>
-			</svg>
-		</button>
-	</div>
-
-	<!-- Content -->
-	<div class="flex-1 overflow-y-auto p-4">
+<Sidebar {isOpen} {onClose} title="Session History" side="right">
+	{#snippet children()}
 		{#if !query}
 			<div class="flex items-center justify-center h-32">
 				<div class="text-gray-400 font-afacad">Loading...</div>
@@ -186,33 +136,32 @@
 				{/each}
 			</div>
 		{/if}
-	</div>
 
-	<!-- Pagination -->
-	{#if totalPages > 1}
-		<div class="border-t border-stone-800 p-4">
-			<div class="flex items-center justify-between">
-				<button
-					onclick={prevPage}
-					disabled={currentPage === 0}
-					class="px-3 py-2 bg-stone-800 hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm transition-colors font-afacad border border-stone-700"
-				>
-					Previous
-				</button>
+		<!-- Pagination -->
+		{#if totalPages > 1}
+			<div class="border-t border-stone-800 p-4 -m-4 mt-4">
+				<div class="flex items-center justify-between">
+					<button
+						onclick={prevPage}
+						disabled={currentPage === 0}
+						class="px-3 py-2 bg-stone-800 hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm transition-colors font-afacad border border-stone-700"
+					>
+						Previous
+					</button>
 
-				<span class="text-sm text-stone-400 font-afacad">
-					{currentPage + 1} of {totalPages}
-				</span>
+					<span class="text-sm text-stone-400 font-afacad">
+						{currentPage + 1} of {totalPages}
+					</span>
 
-				<button
-					onclick={nextPage}
-					disabled={currentPage >= totalPages - 1}
-					class="px-3 py-2 bg-stone-800 hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm transition-colors font-afacad border border-stone-700"
-				>
-					Next
-				</button>
+					<button
+						onclick={nextPage}
+						disabled={currentPage >= totalPages - 1}
+						class="px-3 py-2 bg-stone-800 hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm transition-colors font-afacad border border-stone-700"
+					>
+						Next
+					</button>
+				</div>
 			</div>
-		</div>
-	{/if}
-</div>
-{/if}
+		{/if}
+	{/snippet}
+</Sidebar>
