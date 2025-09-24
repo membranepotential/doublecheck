@@ -1,9 +1,8 @@
 import { type Config } from '../convex/config';
-import { PUBLIC_GLADIA_API_KEY, PUBLIC_ANTHROPIC_API_KEY } from '$env/static/public';
 
 export let config = $state<Config>({
-	gladiaApiKey: PUBLIC_GLADIA_API_KEY || '',
-	anthropicApiKey: PUBLIC_ANTHROPIC_API_KEY || '',
+	gladiaApiKey: '',
+	anthropicApiKey: '',
 	transcription: {
 		endpointing: 0.05,
 		maximumDurationWithoutEndpointing: 5,

@@ -75,6 +75,7 @@ export const sessionWorker = workflow.define({
 	args: { session: v.id('sessions'), config: configSchema },
 	handler: async (step, { session, config }): Promise<void> => {
 		const captionBuffer = new CaptionBuffer(500, 50);
+		const topics = new Set<string>();
 
 		while (await step.runQuery(internal.session.isRunning, { session })) {
 			const captions = await step.runQuery(internal.caption.list, {
@@ -98,12 +99,18 @@ export const sessionWorker = workflow.define({
 				session,
 				text: prompt,
 				apiKey: config.anthropicApiKey,
-				config: config.statementExtraction
+				config: config.statementExtraction,
+				topics: Array.from(topics)
 			});
 			// console.log('Extracted statements:', statements);
 
 			if (statements.length) {
 				captionBuffer.flushQuery();
+
+				for (const stmt of statements) {
+					topics.add(stmt.topic);
+				}
+
 				await Promise.all(
 					statements.map(({ _id, claim }) =>
 						step.runAction(internal.pipeline.runFactChecker, {

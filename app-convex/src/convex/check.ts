@@ -50,7 +50,7 @@ const FactCheckingResultSchema = {
 };
 
 async function runFactCheck(claim: string, apiKey: string, config: AnthropicConfig) {
-	const anthropic = new Anthropic({ apiKey });
+	const anthropic = new Anthropic({ apiKey: apiKey || process.env.ANTHROPIC_API_KEY || '' });
 
 	const prompt = {
 		role: 'user',

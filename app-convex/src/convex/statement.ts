@@ -60,7 +60,7 @@ async function runClaimExtraction(
 	config: AnthropicConfig,
 	topics?: Set<string>
 ) {
-	const anthropic = new Anthropic({ apiKey });
+	const anthropic = new Anthropic({ apiKey: apiKey || process.env.ANTHROPIC_API_KEY || '' });
 
 	topics = topics ?? new Set<string>();
 	const topicsString = topics?.size
@@ -163,11 +163,16 @@ export const extract = internalAction({
 	args: {
 		session: v.id('sessions'),
 		text: v.string(),
+		topics: v.optional(v.array(v.string())),
 		apiKey: v.string(),
 		config: anthropicConfigSchema
 	},
-	handler: async (ctx, { session, text, apiKey, config }): Promise<Array<Doc<'statements'>>> => {
-		const statements = await extractClaimsFromText(text, apiKey, config);
+	handler: async (
+		ctx,
+		{ session, text, topics, apiKey, config }
+	): Promise<Array<Doc<'statements'>>> => {
+		const topicSet = topics ? new Set<string>(topics) : undefined;
+		const statements = await extractClaimsFromText(text, apiKey, config, topicSet);
 
 		const docs = [];
 		for (const stmt of statements) {

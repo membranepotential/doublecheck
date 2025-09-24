@@ -64,7 +64,7 @@ export const startTranscription = internalAction({
 	handler: async (ctx, { apiKey, config }) => {
 		const headers: HeadersInit = new Headers({
 			'Content-Type': 'application/json',
-			'X-Gladia-Key': apiKey
+			'X-Gladia-Key': apiKey || process.env.GLADIA_API_KEY || ''
 		});
 
 		const response = await fetch('https://api.gladia.io/v2/live', {
@@ -101,24 +101,5 @@ export const startTranscription = internalAction({
 
 		const { id, url } = await response.json();
 		return { id, websocket: url };
-	}
-});
-
-export const stopTranscription = internalAction({
-	args: { transcription: v.string() },
-	handler: async (ctx, { transcription }) => {
-		const headers: HeadersInit = new Headers({
-			'Content-Type': 'application/json',
-			'X-Gladia-Key': process.env.GLADIO_API_KEY || ''
-		});
-		const response = await fetch(`https://api.gladia.io/v2/live/${transcription}`, {
-			method: 'DELETE',
-			headers
-		});
-		if (!response.ok) {
-			throw new Error(
-				`Failed to stop gladia session: ${response.status}: ${(await response.text()) || response.statusText}`
-			);
-		}
 	}
 });

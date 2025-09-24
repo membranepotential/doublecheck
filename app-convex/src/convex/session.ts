@@ -148,6 +148,7 @@ export const view = query({
 		const statements = await ctx.db
 			.query('statements')
 			.withIndex('by_session', (q) => q.eq('session', args.session))
+			.order('asc')
 			.collect();
 
 		return { ...session, statements };
