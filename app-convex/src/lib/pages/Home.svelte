@@ -15,7 +15,13 @@
 		onSessionSelect?: (sessionId: Id<'sessions'>) => void;
 	}
 
-	let { audioSource = $bindable(), dim = false, launch, clientId, onSessionSelect }: Props = $props();
+	let {
+		audioSource = $bindable(),
+		dim = false,
+		launch,
+		clientId,
+		onSessionSelect
+	}: Props = $props();
 	let isHistoryOpen = $state(false);
 	let isSettingsOpen = $state(false);
 
@@ -46,8 +52,10 @@
 		class:opacity-0={dim}
 	>
 		<!-- Logo -->
-		<div class="flex-1 flex items-center justify-center animate-pulse min-h-0 w-full max-h-1/4">
-			<img src={logo} alt="Doublecheck Logo" class="max-h-full max-w-full object-contain" />
+		<div
+			class="flex-1 flex items-center justify-center animate-pulse min-h-0 w-full max-h-1/3 py-4"
+		>
+			<img src={logo} alt="Doublecheck Logo" class="max-h-full object-contain" />
 		</div>
 
 		<!-- Title & Subtitle -->
@@ -71,12 +79,10 @@
 		<div class="flex-shrink-0">
 			<button
 				onclick={launch}
-				class="w-30 h-20 rounded-full bg-white hover:bg-gray-100 transition-all duration-300 hover:scale-105 hover:shadow-xl flex items-center justify-center shadow-lg cursor-pointer"
+				class="w-30 h-20 rounded-full bg-white hover:bg-gray-100 transition-all duration-300 hover:scale-105 hover:shadow-xl flex items-center justify-center shadow-lg cursor-pointer text-black font-afacad text-xl font-medium"
 				aria-label="Start recording"
 			>
-				<div class="w-16 h-16 flex items-center justify-center rounded-full bg-white">
-					<p class="text-black font-afacad text-xl font-medium">Start</p>
-				</div>
+				Start
 			</button>
 		</div>
 	</div>
