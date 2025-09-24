@@ -44,7 +44,7 @@
 		<div class="flex-shrink-0">
 			<button
 				onclick={launch}
-				class="w-30 h-20 rounded-full bg-white hover:bg-gray-100 transition-all duration-300 hover:scale-105 hover:shadow-xl flex items-center justify-center shadow-lg"
+				class="w-30 h-20 rounded-full bg-white hover:bg-gray-100 transition-all duration-300 hover:scale-105 hover:shadow-xl flex items-center justify-center shadow-lg cursor-pointer"
 				aria-label="Start recording"
 			>
 				<div class="w-16 h-16 flex items-center justify-center rounded-full bg-white">
@@ -59,7 +59,7 @@
 	<!-- Bottom Navigation -->
 	<nav class="w-full flex items-center justify-between p-6 bg-card-bg/30">
 		<button
-			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary transition-colors"
+			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary transition-colors cursor-pointer"
 		>
 			<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<circle cx="12" cy="12" r="3"></circle>
@@ -71,7 +71,7 @@
 		</button>
 
 		<button
-			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary transition-colors"
+			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary transition-colors cursor-pointer"
 		>
 			<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>

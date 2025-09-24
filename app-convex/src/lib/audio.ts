@@ -36,6 +36,10 @@ export class AudioSource extends EventTarget {
 		await cls.init(source);
 		source.start(0);
 
+		source.onended = () => {
+			cls.dispatchEvent(new Event('ended'));
+		};
+
 		return cls;
 	}
 

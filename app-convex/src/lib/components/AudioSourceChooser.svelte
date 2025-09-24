@@ -40,7 +40,7 @@
 		<!-- Microphone Option -->
 		<button
 			onclick={value.type === 'file' ? toggleSource : undefined}
-			class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-afacad font-medium transition-all duration-200 {value.type ===
+			class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-afacad font-medium transition-all duration-200 cursor-pointer {value.type ===
 			'microphone'
 				? 'bg-white text-black shadow-md'
 				: 'text-app-secondary hover:text-app-primary'}"
@@ -59,7 +59,7 @@
 		<!-- File Option -->
 		<button
 			onclick={value.type === 'microphone' ? toggleSource : undefined}
-			class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-afacad font-medium transition-all duration-200 {value.type ===
+			class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-afacad font-medium transition-all duration-200 cursor-pointer {value.type ===
 			'file'
 				? 'bg-white text-black shadow-md'
 				: 'text-app-secondary hover:text-app-primary'}"

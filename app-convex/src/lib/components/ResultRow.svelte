@@ -225,7 +225,7 @@
 				<!-- Share Button -->
 				<div class="flex items-center justify-between">
 					<button
-						class="flex items-center gap-2 text-app-muted hover:text-app-secondary transition-colors"
+						class="flex items-center gap-2 text-app-muted hover:text-app-secondary transition-colors cursor-pointer"
 					>
 						<svg
 							width="18"

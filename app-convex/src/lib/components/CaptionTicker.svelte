@@ -58,11 +58,11 @@
 </script>
 
 <div
-	class="w-full h-8 bg-card-bg/30 backdrop-blur border-b border-gray-700 overflow-hidden relative flex items-center justify-center"
+	class="w-full h-8 bg-card-bg/30 backdrop-blur border-b border-gray-600 overflow-hidden relative flex items-center justify-center"
 >
 	{#if currentCaption}
 		<div class="w-4/5 text-center">
-			<div class={`text-sm text-app-primary truncate`}>
+			<div class={`text-xs text-app-primary truncate`}>
 				{currentCaption.text}
 			</div>
 		</div>

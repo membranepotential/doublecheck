@@ -60,6 +60,22 @@
 				const level = (event as MessageEvent).data;
 				waveform.addLevel(level.value);
 			});
+
+			// When audio ends, keep adding zero levels to simulate silence
+			let intervalId: ReturnType<typeof setInterval>;
+			audioSessionManager.audioSource.addEventListener('ended', () => {
+				intervalId = setInterval(() => {
+					if (waveform) {
+						waveform.addLevel(0);
+					}
+				}, 200);
+			});
+
+			return () => {
+				if (intervalId) {
+					clearInterval(intervalId);
+				}
+			};
 		}
 	});
 
@@ -82,7 +98,7 @@
 	<div class="flex items-center justify-start">
 		<button
 			onclick={stop}
-			class="flex items-center gap-2 text-app-secondary hover:text-app-primary transition-colors"
+			class="flex items-center gap-2 text-app-secondary hover:text-app-primary transition-colors cursor-pointer"
 			aria-label="Stop session and go back"
 		>
 			<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -109,7 +125,7 @@
 <CaptionTicker {sessionId} />
 
 <main class="flex-1 flex flex-col overflow-y-scroll">
-	{#if !statements}
+	{#if !statements.length}
 		<!-- Empty State with Loading Animation -->
 		<div class="flex-1 flex flex-col items-center justify-center p-6 bg-[#070e0e]">
 			<!-- Loading Animation -->
