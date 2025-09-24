@@ -30,7 +30,7 @@
 	</svg>
 
 	<div class="flex items-center gap-1 h-3/5">
-		{#each displayLevels as level, i}
+		{#each displayLevels as level, i (i)}
 			<div
 				class="w-1 bg-neutral-200 rounded-sm transition-all duration-150 ease-out shrink-0"
 				class:opacity-30={i < barCount / 4}

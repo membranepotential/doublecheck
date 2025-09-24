@@ -1,6 +1,6 @@
 import { v } from 'convex/values';
 import { Doc } from './_generated/dataModel';
-import { internalAction, internalQuery, mutation } from './_generated/server';
+import { internalAction, internalQuery, mutation, query } from './_generated/server';
 
 import { captionSchema } from './schema';
 
@@ -38,6 +38,19 @@ export const list = internalQuery({
 			.withIndex('by_session', (q) => q.eq('session', session).gte('start', after))
 			.order('asc')
 			.collect();
+	}
+});
+
+export const recent = query({
+	args: {
+		session: v.id('sessions')
+	},
+	handler: async (ctx, { session }): Promise<Array<Doc<'captions'>>> => {
+		return await ctx.db
+			.query('captions')
+			.withIndex('by_session', (q) => q.eq('session', session))
+			.order('desc')
+			.take(10);
 	}
 });
 

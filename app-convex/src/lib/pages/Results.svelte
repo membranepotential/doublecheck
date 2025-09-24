@@ -10,6 +10,7 @@
 	import { AudioSessionManager } from '$lib/audioSession.svelte';
 	import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
 	import AudioWaveform from '$lib/components/AudioWaveform.svelte';
+	import CaptionTicker from '$lib/components/CaptionTicker.svelte';
 	import ElapsedTimeClock from '$lib/components/ElapsedTimeClock.svelte';
 	import FactCounter from '$lib/components/FactCounter.svelte';
 	import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
@@ -104,7 +105,10 @@
 	</div>
 </header>
 
-<main class="flex-1 flex flex-col">
+<!-- Caption Ticker -->
+<CaptionTicker {sessionId} />
+
+<main class="flex-1 flex flex-col overflow-y-scroll">
 	{#if !statements}
 		<!-- Empty State with Loading Animation -->
 		<div class="flex-1 flex flex-col items-center justify-center p-6 bg-[#070e0e]">
