@@ -5,17 +5,21 @@ import { action, internalMutation, internalQuery, query } from './_generated/ser
 
 import { vWorkflowId } from '@convex-dev/workflow';
 import { workflow } from './pipeline';
+import { configSchema } from './config';
 
 export const create = action({
-	args: { clientId: v.string() },
-	handler: async (ctx, { clientId }): Promise<Id<'sessions'>> => {
-		const transcription = await ctx.runAction(internal.caption.startTranscription);
+	args: { clientId: v.string(), config: configSchema },
+	handler: async (ctx, { clientId, config }): Promise<Id<'sessions'>> => {
+		const transcription = await ctx.runAction(internal.caption.startTranscription, {
+			apiKey: config.gladiaApiKey,
+			config: config.transcription
+		});
 		const session = await ctx.runMutation(internal.session.saveSession, {
 			clientId,
 			transcription
 		});
 
-		const worker = await workflow.start(ctx, internal.pipeline.sessionWorker, { session });
+		const worker = await workflow.start(ctx, internal.pipeline.sessionWorker, { session, config });
 		await ctx.runMutation(internal.session.updateWorker, { session, worker });
 
 		const duration = 60 * 60 * 1000; // 1 hour in milliseconds

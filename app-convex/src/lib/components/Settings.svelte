@@ -29,7 +29,7 @@
 					<label class="block text-sm text-stone-300 font-afacad mb-1">Gladia API Key</label>
 					<input
 						type="password"
-						bind:value={config.apiKeys.gladiaApiKey}
+						bind:value={config.gladiaApiKey}
 						placeholder="Enter Gladia API key"
 						class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad focus:ring-1 focus:ring-app-primary focus:border-app-primary"
 					/>
@@ -38,7 +38,7 @@
 					<label class="block text-sm text-stone-300 font-afacad mb-1">Anthropic API Key</label>
 					<input
 						type="password"
-						bind:value={config.apiKeys.anthropicApiKey}
+						bind:value={config.anthropicApiKey}
 						placeholder="Enter Anthropic API key"
 						class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad focus:ring-1 focus:ring-app-primary focus:border-app-primary"
 					/>
@@ -55,7 +55,7 @@
 						<label class="block text-sm text-stone-300 font-afacad mb-1">Endpointing</label>
 						<input
 							type="number"
-							bind:value={config.gladia.endpointing}
+							bind:value={config.transcription.endpointing}
 							step="0.01"
 							min="0"
 							max="1"
@@ -66,7 +66,7 @@
 						<label class="block text-sm text-stone-300 font-afacad mb-1">Max Duration (s)</label>
 						<input
 							type="number"
-							bind:value={config.gladia.maximumDurationWithoutEndpointing}
+							bind:value={config.transcription.maximumDurationWithoutEndpointing}
 							min="1"
 							max="30"
 							class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad focus:ring-1 focus:ring-app-primary focus:border-app-primary"
@@ -77,29 +77,18 @@
 					<label class="block text-sm text-stone-300 font-afacad mb-1">Speech Threshold</label>
 					<input
 						type="number"
-						bind:value={config.gladia.speechThreshold}
+						bind:value={config.transcription.speechThreshold}
 						step="0.1"
 						min="0"
 						max="1"
 						class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad focus:ring-1 focus:ring-app-primary focus:border-app-primary"
 					/>
 				</div>
-				<div>
-					<label class="block text-sm text-stone-300 font-afacad mb-1">Encoding</label>
-					<select
-						bind:value={config.gladia.encoding}
-						class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad focus:ring-1 focus:ring-app-primary focus:border-app-primary"
-					>
-						{#each encodingOptions as encoding}
-							<option value={encoding}>{encoding}</option>
-						{/each}
-					</select>
-				</div>
 				<div class="space-y-2">
 					<label class="flex items-center">
 						<input
 							type="checkbox"
-							bind:checked={config.gladia.audioEnhancer}
+							bind:checked={config.transcription.audioEnhancer}
 							class="rounded border-stone-700 bg-stone-800 text-app-primary focus:ring-app-primary mr-2"
 						/>
 						<span class="text-sm text-stone-300 font-afacad">Audio Enhancer</span>
@@ -107,69 +96,12 @@
 					<label class="flex items-center">
 						<input
 							type="checkbox"
-							bind:checked={config.gladia.audioToLlm}
-							class="rounded border-stone-700 bg-stone-800 text-app-primary focus:ring-app-primary mr-2"
-						/>
-						<span class="text-sm text-stone-300 font-afacad">Audio to LLM</span>
-					</label>
-					<label class="flex items-center">
-						<input
-							type="checkbox"
-							bind:checked={config.gladia.chapterization}
+							bind:checked={config.transcription.chapterization}
 							class="rounded border-stone-700 bg-stone-800 text-app-primary focus:ring-app-primary mr-2"
 						/>
 						<span class="text-sm text-stone-300 font-afacad">Chapterization</span>
 					</label>
-					<label class="flex items-center">
-						<input
-							type="checkbox"
-							bind:checked={config.gladia.sentences}
-							class="rounded border-stone-700 bg-stone-800 text-app-primary focus:ring-app-primary mr-2"
-						/>
-						<span class="text-sm text-stone-300 font-afacad">Sentences</span>
-					</label>
-					<label class="flex items-center">
-						<input
-							type="checkbox"
-							bind:checked={config.gladia.punctuationEnhanced}
-							class="rounded border-stone-700 bg-stone-800 text-app-primary focus:ring-app-primary mr-2"
-						/>
-						<span class="text-sm text-stone-300 font-afacad">Enhanced Punctuation</span>
-					</label>
 				</div>
-				{#if config.gladia.audioToLlm}
-					<div>
-						<label class="block text-sm text-stone-300 font-afacad mb-2">Audio to LLM Prompts</label
-						>
-						<div class="space-y-2">
-							{#each config.gladia.audioToLlmPrompts as prompt, index}
-								<div class="flex gap-2">
-									<input
-										type="text"
-										bind:value={config.gladia.audioToLlmPrompts[index]}
-										placeholder="Enter prompt"
-										class="flex-1 bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad focus:ring-1 focus:ring-app-primary focus:border-app-primary"
-									/>
-									{#if config.gladia.audioToLlmPrompts.length > 1}
-										<button
-											onclick={() => config.gladia.audioToLlmPrompts.splice(index, 1)}
-											class="bg-red-600 hover:bg-red-700 text-white px-2 py-2 text-sm transition-colors"
-											title="Remove prompt"
-										>
-											×
-										</button>
-									{/if}
-								</div>
-							{/each}
-							<button
-								onclick={() => config.gladia.audioToLlmPrompts.push('')}
-								class="w-full bg-stone-700 hover:bg-stone-600 border border-stone-600 text-stone-300 px-3 py-2 text-sm font-afacad transition-colors"
-							>
-								Add Prompt
-							</button>
-						</div>
-					</div>
-				{/if}
 			</div>
 		</div>
 

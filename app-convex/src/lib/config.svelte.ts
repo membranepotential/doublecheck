@@ -1,27 +1,15 @@
-// Configuration state
-export let config = $state({
-	apiKeys: {
-		gladiaApiKey: '',
-		anthropicApiKey: ''
-	},
-	gladia: {
+import { type Config } from '../convex/config';
+import { PUBLIC_GLADIA_API_KEY, PUBLIC_ANTHROPIC_API_KEY } from '$env/static/public';
+
+export let config = $state<Config>({
+	gladiaApiKey: PUBLIC_GLADIA_API_KEY || '',
+	anthropicApiKey: PUBLIC_ANTHROPIC_API_KEY || '',
+	transcription: {
 		endpointing: 0.05,
 		maximumDurationWithoutEndpointing: 5,
 		audioEnhancer: false,
 		speechThreshold: 0.8,
-		encoding: 'wav/pcm',
-		sampleRate: 16000,
-		bitDepth: 16,
-		channels: 1,
-		receivePartialTranscripts: false,
-		receiveFinalTranscripts: true,
-		receiveRealtimeProcessingEvents: true,
-		receiveAcknowledgments: false,
-		audioToLlm: false,
-		audioToLlmPrompts: ['Extract the key points from the transcription'],
-		chapterization: false,
-		sentences: false,
-		punctuationEnhanced: false
+		chapterization: false
 	},
 	statementExtraction: {
 		model: 'claude-sonnet-4-0',

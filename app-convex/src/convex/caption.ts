@@ -3,6 +3,7 @@ import { Doc } from './_generated/dataModel';
 import { internalAction, internalQuery, mutation, query } from './_generated/server';
 
 import { captionSchema } from './schema';
+import { transcriptionConfigSchema } from './config';
 
 export const add = mutation({
 	args: captionSchema,
@@ -56,21 +57,28 @@ export const recent = query({
 });
 
 export const startTranscription = internalAction({
-	handler: async (ctx) => {
+	args: {
+		apiKey: v.string(),
+		config: transcriptionConfigSchema
+	},
+	handler: async (ctx, { apiKey, config }) => {
 		const headers: HeadersInit = new Headers({
 			'Content-Type': 'application/json',
-			'X-Gladia-Key': process.env.GLADIO_API_KEY || ''
+			'X-Gladia-Key': apiKey
 		});
 
 		const response = await fetch('https://api.gladia.io/v2/live', {
 			method: 'POST',
 			headers,
 			body: JSON.stringify({
-				endpointing: 0.05,
-				maximum_duration_without_endpointing: 5,
+				endpointing: config.endpointing,
+				maximum_duration_without_endpointing: config.maximumDurationWithoutEndpointing,
 				pre_processing: {
-					audio_enhancer: false,
-					speech_threshold: 0.8
+					audio_enhancer: config.audioEnhancer,
+					speech_threshold: config.speechThreshold
+				},
+				post_processing: {
+					chapterization: config.chapterization
 				},
 				encoding: 'wav/pcm',
 				sample_rate: 16000,

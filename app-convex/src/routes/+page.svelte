@@ -9,6 +9,7 @@
 	import Home from '$lib/pages/Home.svelte';
 	import Results from '$lib/pages/Results.svelte';
 	import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
+	import { config } from '$lib/config.svelte';
 
 	const client = useConvexClient();
 
@@ -34,7 +35,7 @@
 
 	async function launchSession() {
 		isLaunching = true;
-		const sessionId = await client.action(api.session.create, { clientId });
+		const sessionId = await client.action(api.session.create, { clientId, config });
 
 		// Add session ID to URL
 		const url = new URL(window.location.href);

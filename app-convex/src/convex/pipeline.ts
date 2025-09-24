@@ -3,6 +3,7 @@ import { v } from 'convex/values';
 import { components, internal } from './_generated/api';
 import { Doc } from './_generated/dataModel';
 import { internalAction } from './_generated/server';
+import { anthropicConfigSchema, configSchema } from './config';
 
 export const workflow = new WorkflowManager(components.workflow);
 
@@ -71,8 +72,8 @@ class CaptionBuffer {
 }
 
 export const sessionWorker = workflow.define({
-	args: { session: v.id('sessions') },
-	handler: async (step, { session }): Promise<void> => {
+	args: { session: v.id('sessions'), config: configSchema },
+	handler: async (step, { session, config }): Promise<void> => {
 		const captionBuffer = new CaptionBuffer(500, 50);
 
 		while (await step.runQuery(internal.session.isRunning, { session })) {
@@ -95,7 +96,9 @@ export const sessionWorker = workflow.define({
 			// console.log('Collected text:', text);
 			const statements = await step.runAction(internal.statement.extract, {
 				session,
-				text: prompt
+				text: prompt,
+				apiKey: config.anthropicApiKey,
+				config: config.statementExtraction
 			});
 			// console.log('Extracted statements:', statements);
 
@@ -103,7 +106,12 @@ export const sessionWorker = workflow.define({
 				captionBuffer.flushQuery();
 				await Promise.all(
 					statements.map(({ _id, claim }) =>
-						step.runAction(internal.pipeline.runFactChecker, { _id, claim })
+						step.runAction(internal.pipeline.runFactChecker, {
+							statement: _id,
+							claim,
+							apiKey: config.anthropicApiKey,
+							config: config.factChecking
+						})
 					)
 				);
 			}
@@ -112,15 +120,25 @@ export const sessionWorker = workflow.define({
 });
 
 export const factChecker = workflow.define({
-	args: { _id: v.id('statements'), claim: v.string() },
-	handler: async (step, { _id, claim }): Promise<void> => {
-		await step.runAction(internal.check.check, { statement: _id, claim });
+	args: {
+		statement: v.id('statements'),
+		claim: v.string(),
+		apiKey: v.string(),
+		config: anthropicConfigSchema
+	},
+	handler: async (step, args): Promise<void> => {
+		await step.runAction(internal.check.check, args);
 	}
 });
 
 export const runFactChecker = internalAction({
-	args: { _id: v.id('statements'), claim: v.string() },
-	handler: async (ctx, statement): Promise<void> => {
-		await workflow.start(ctx, internal.pipeline.factChecker, statement);
+	args: {
+		statement: v.id('statements'),
+		claim: v.string(),
+		apiKey: v.string(),
+		config: anthropicConfigSchema
+	},
+	handler: async (ctx, args): Promise<void> => {
+		await workflow.start(ctx, internal.pipeline.factChecker, args);
 	}
 });

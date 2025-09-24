@@ -4,8 +4,7 @@ import { internalAction, internalMutation, internalQuery } from './_generated/se
 
 import Anthropic from '@anthropic-ai/sdk';
 import { Doc } from './_generated/dataModel';
-
-const anthropic = new Anthropic();
+import { anthropicConfigSchema, type AnthropicConfig } from './config';
 
 const SYSTEM_PROMPT = `
 You extract statements from the <query> section.
@@ -55,7 +54,14 @@ function buildStatementSchema(topics: Set<string>) {
 	};
 }
 
-async function runClaimExtraction(text: string, topics?: Set<string>) {
+async function runClaimExtraction(
+	text: string,
+	apiKey: string,
+	config: AnthropicConfig,
+	topics?: Set<string>
+) {
+	const anthropic = new Anthropic({ apiKey });
+
 	topics = topics ?? new Set<string>();
 	const topicsString = topics?.size
 		? Array.from(topics)
@@ -72,9 +78,9 @@ async function runClaimExtraction(text: string, topics?: Set<string>) {
 	// @ts-ignore
 	return await anthropic.messages.create({
 		// model: 'claude-3-5-haiku-latest',
-		model: 'claude-sonnet-4-0',
-		max_tokens: 8192,
-		temperature: 0,
+		model: config.model,
+		max_tokens: config.maxTokens,
+		temperature: config.temperature,
 		system: SYSTEM_PROMPT,
 		messages: [prompt],
 		tools: [
@@ -123,17 +129,22 @@ function collectStatements(response: any) {
 	return statements;
 }
 
-export async function extractClaimsFromText(text: string, topics?: Set<string>) {
+export async function extractClaimsFromText(
+	text: string,
+	apiKey: string,
+	config: AnthropicConfig,
+	topics?: Set<string>
+) {
 	topics = topics ?? new Set<string>();
 
-	let response = await runClaimExtraction(text, topics);
+	let response = await runClaimExtraction(text, apiKey, config, topics);
 
 	// Add new topics to the topic set
 	const { topics: updatedTopics, new: newTopics } = collectTopics(response, topics);
 
 	// If new topics were found, re-run the extraction to find statements under the new topics
 	if (newTopics.size > 0) {
-		response = await runClaimExtraction(text, updatedTopics);
+		response = await runClaimExtraction(text, apiKey, config, updatedTopics);
 	}
 
 	// Extract statements from the response
@@ -149,9 +160,14 @@ export const insert = internalMutation({
 });
 
 export const extract = internalAction({
-	args: { session: v.id('sessions'), text: v.string() },
-	handler: async (ctx, { session, text }): Promise<Array<Doc<'statements'>>> => {
-		const statements = await extractClaimsFromText(text);
+	args: {
+		session: v.id('sessions'),
+		text: v.string(),
+		apiKey: v.string(),
+		config: anthropicConfigSchema
+	},
+	handler: async (ctx, { session, text, apiKey, config }): Promise<Array<Doc<'statements'>>> => {
+		const statements = await extractClaimsFromText(text, apiKey, config);
 
 		const docs = [];
 		for (const stmt of statements) {

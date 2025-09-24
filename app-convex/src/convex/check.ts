@@ -4,8 +4,7 @@ import { internalAction } from './_generated/server';
 
 import Anthropic from '@anthropic-ai/sdk';
 import { Doc } from './_generated/dataModel';
-
-const anthropic = new Anthropic();
+import { AnthropicConfig, anthropicConfigSchema } from './config';
 
 const SYSTEM_PROMPT =
 	'You are a fact checker. You search the web for sources to confirm or refute a given statement. Write a short summary for each source and a general conclusion in less than 200 words. \n\nCall the FactCheckingResult tool with the result. \n\nThink carefully and select the most relevant sources.';
@@ -50,7 +49,9 @@ const FactCheckingResultSchema = {
 	}
 };
 
-async function runFactCheck(claim: string) {
+async function runFactCheck(claim: string, apiKey: string, config: AnthropicConfig) {
+	const anthropic = new Anthropic({ apiKey });
+
 	const prompt = {
 		role: 'user',
 		content: [{ type: 'text', text: claim }]
@@ -59,9 +60,9 @@ async function runFactCheck(claim: string) {
 
 	// @ts-ignore
 	return await anthropic.beta.messages.create({
-		model: 'claude-sonnet-4-20250514',
-		max_tokens: 20000,
-		temperature: 1, // Must be 1 for thinking
+		model: config.model,
+		max_tokens: config.maxTokens,
+		temperature: config.temperature, // Must be 1 for thinking
 		system: SYSTEM_PROMPT,
 		messages: [prompt],
 		tools: [
@@ -76,10 +77,9 @@ async function runFactCheck(claim: string) {
 				type: 'web_search_20250305'
 			}
 		],
-		// thinking: {
-		// 	type: 'enabled',
-		// 	budget_tokens: 16000
-		// },
+		thinking: config.enableThinking
+			? { type: 'enabled', budget_tokens: config.thinkingBudgetTokens || 16000 }
+			: { type: 'disabled' },
 		betas: ['web-search-2025-03-05']
 	});
 }
@@ -96,15 +96,20 @@ function collectFactCheckingResult(response: any) {
 	return null;
 }
 
-export async function checkFactualClaim(claim: string) {
-	const response = await runFactCheck(claim);
+export async function checkFactualClaim(claim: string, apiKey: string, config: AnthropicConfig) {
+	const response = await runFactCheck(claim, apiKey, config);
 	return collectFactCheckingResult(response);
 }
 
 export const check = internalAction({
-	args: { statement: v.id('statements'), claim: v.string() },
-	handler: async (ctx, { statement, claim }): Promise<Doc<'statements'> | null> => {
-		const result = await checkFactualClaim(claim);
+	args: {
+		statement: v.id('statements'),
+		claim: v.string(),
+		apiKey: v.string(),
+		config: anthropicConfigSchema
+	},
+	handler: async (ctx, { statement, claim, apiKey, config }): Promise<Doc<'statements'> | null> => {
+		const result = await checkFactualClaim(claim, apiKey, config);
 
 		if (!result) {
 			console.log('No fact checking result found');
