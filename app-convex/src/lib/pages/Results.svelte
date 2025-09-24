@@ -119,10 +119,7 @@
 	<div class="flex items-center justify-end gap-6 h-full">
 		{#if sessionState === 'running'}
 			<AudioWaveform barCount={5} bind:this={waveform} />
-
-			{#if sessionStartTime}
-				<ElapsedTimeClock startTime={sessionStartTime} />
-			{/if}
+			<ElapsedTimeClock startTime={sessionStartTime} />
 		{:else if sessionState === 'stopped'}
 			<!-- TODO: Toolbar for stopped session -->
 		{/if}
