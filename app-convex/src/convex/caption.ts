@@ -43,14 +43,15 @@ export const list = internalQuery({
 
 export const recent = query({
 	args: {
-		session: v.id('sessions')
+		session: v.id('sessions'),
+		n: v.number()
 	},
-	handler: async (ctx, { session }): Promise<Array<Doc<'captions'>>> => {
+	handler: async (ctx, { session, n }): Promise<Array<Doc<'captions'>>> => {
 		return await ctx.db
 			.query('captions')
 			.withIndex('by_session', (q) => q.eq('session', session))
 			.order('desc')
-			.take(10);
+			.take(n);
 	}
 });
 
