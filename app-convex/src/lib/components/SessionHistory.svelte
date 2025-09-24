@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useQuery } from 'convex-svelte';
+	import { fly } from 'svelte/transition';
 	import { api } from '../../convex/_generated/api.js';
 	import type { Id } from '../../convex/_generated/dataModel.js';
 
@@ -11,6 +12,19 @@
 	}
 
 	let { clientId, isOpen, onClose, onSessionSelect }: Props = $props();
+
+	let shouldRender = $state(false);
+	let isAnimating = $state(false);
+
+	$effect(() => {
+		if (isOpen) {
+			shouldRender = true;
+			setTimeout(() => isAnimating = true, 10);
+		} else {
+			isAnimating = false;
+			setTimeout(() => shouldRender = false, 300);
+		}
+	});
 
 	const ITEMS_PER_PAGE = 10;
 	let currentPage = $state(0);
@@ -80,14 +94,15 @@
 {/if}
 
 <!-- Sidebar -->
+{#if shouldRender}
 <div
-	class="fixed top-0 right-0 h-full w-80 bg-stone-950 border-l border-stone-800 z-50 transform transition-transform duration-300 ease-in-out flex flex-col"
-	class:translate-x-full={!isOpen}
-	class:translate-x-0={isOpen}
+	class="fixed top-0 right-0 h-screen w-80 bg-stone-950 border-l border-stone-800 z-50 flex flex-col transform transition-transform duration-300 ease-in-out"
+	class:translate-x-0={isAnimating}
+	class:translate-x-full={!isAnimating}
 >
 	<!-- Header -->
 	<div class="flex items-center justify-between p-4 border-b border-stone-800">
-		<h2 class="text-lg font-geist font-semibold text-white">Session History</h2>
+		<h2 class="text-md font-geist font-semibold text-white">Session History</h2>
 		<button
 			onclick={onClose}
 			class="p-1 rounded-lg hover:bg-stone-700 text-gray-400 hover:text-white transition-colors"
@@ -200,3 +215,4 @@
 		</div>
 	{/if}
 </div>
+{/if}
