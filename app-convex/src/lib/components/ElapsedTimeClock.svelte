@@ -1,16 +1,20 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	let elapsedTimeMS = $state(0);
+	interface Props {
+		startTime: number; // Timestamp in milliseconds
+	}
+
+	let { startTime }: Props = $props();
+
+	let elapsedTimeMS = $state(Math.floor(Date.now() - startTime));
 	let minutes = $derived(Math.floor(elapsedTimeMS / 60000));
 	let seconds = $derived(Math.floor((elapsedTimeMS % 60000) / 1000));
 	let paddedSeconds = $derived(seconds.toString().padStart(2, '0'));
 
 	onMount(() => {
-		const creationTime = Date.now();
-
 		const interval = setInterval(() => {
-			elapsedTimeMS = Math.floor(Date.now() - creationTime);
+			elapsedTimeMS = Math.floor(Date.now() - startTime);
 		}, 1000);
 
 		return () => clearInterval(interval);

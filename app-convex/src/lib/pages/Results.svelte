@@ -32,11 +32,12 @@
 	const statements = $derived(session ? session.statements : []);
 
 	const sessionState = $derived(session ? session.state : 'loading');
+	const sessionStartTime = $derived(session ? session._creationTime : Date.now());
 	const websocket = $derived(
 		session && sessionState === 'running' ? session.transcription.websocket : null
 	);
 
-	let waveform: AudioWaveform;
+	let waveform = $state<AudioWaveform>();
 	const audioSessionManager = new AudioSessionManager();
 
 	audioSessionManager.addEventListener('connected', () => {
@@ -58,7 +59,7 @@
 		if (sessionState === 'running' && audioSessionManager.audioSource) {
 			audioSessionManager.audioSource.addEventListener('level', (event) => {
 				const level = (event as MessageEvent).data;
-				waveform.addLevel(level.value);
+				waveform?.addLevel(level.value);
 			});
 
 			// When audio ends, keep adding zero levels to simulate silence
@@ -116,13 +117,22 @@
 
 	<!-- Right: Volume and Timer -->
 	<div class="flex items-center justify-end gap-6 h-full">
-		<AudioWaveform barCount={5} bind:this={waveform} />
-		<ElapsedTimeClock />
+		{#if sessionState === 'running'}
+			<AudioWaveform barCount={5} bind:this={waveform} />
+
+			{#if sessionStartTime}
+				<ElapsedTimeClock startTime={sessionStartTime} />
+			{/if}
+		{:else if sessionState === 'stopped'}
+			<!-- TODO: Toolbar for stopped session -->
+		{/if}
 	</div>
 </header>
 
-<!-- Caption Ticker -->
-<CaptionTicker {sessionId} />
+{#if sessionState === 'running'}
+	<!-- Caption Ticker -->
+	<CaptionTicker {sessionId} />
+{/if}
 
 <main class="flex-1 flex flex-col overflow-y-scroll">
 	{#if !statements.length}

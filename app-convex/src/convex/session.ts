@@ -10,7 +10,10 @@ export const create = action({
 	args: { clientId: v.string() },
 	handler: async (ctx, { clientId }): Promise<Id<'sessions'>> => {
 		const transcription = await ctx.runAction(internal.caption.startTranscription);
-		const session = await ctx.runMutation(internal.session.saveSession, { clientId, transcription });
+		const session = await ctx.runMutation(internal.session.saveSession, {
+			clientId,
+			transcription
+		});
 
 		const worker = await workflow.start(ctx, internal.pipeline.sessionWorker, { session });
 		await ctx.runMutation(internal.session.updateWorker, { session, worker });
@@ -62,7 +65,7 @@ export const stop = action({
 	handler: async (ctx, { session }) => {
 		console.log(`Stopping session ${session}`);
 
-		const sess = await ctx.runQuery(api.session.get, { session });
+		const sess = await ctx.runQuery(api.session.view, { session });
 		if (sess.state !== 'running') {
 			console.warn('Attempt to stop non-running session.');
 			return;
@@ -78,6 +81,43 @@ export const stop = action({
 			transcription: { ...sess.transcription, websocket: '' },
 			worker: undefined
 		});
+
+		// Delete empty sessions
+		if (!sess.statements.length) {
+			await ctx.runMutation(internal.session.delete_, { id: session });
+		}
+	}
+});
+
+export const delete_ = internalMutation({
+	args: { id: v.id('sessions') },
+	handler: async (ctx, { id }) => {
+		// Delete related statements
+		const statements = await ctx.db
+			.query('statements')
+			.withIndex('by_session', (q) => q.eq('session', id))
+			.collect();
+
+		await Promise.all(
+			statements.map(async (statement) => {
+				await ctx.db.delete(statement._id);
+			})
+		);
+
+		// Delete related captions
+		const captions = await ctx.db
+			.query('captions')
+			.withIndex('by_session', (q) => q.eq('session', id))
+			.collect();
+
+		await Promise.all(
+			captions.map(async (caption) => {
+				await ctx.db.delete(caption._id);
+			})
+		);
+
+		// Delete the session itself
+		await ctx.db.delete(id);
 	}
 });
 
@@ -148,7 +188,7 @@ export const getWithTopics = query({
 					.withIndex('by_session', (q) => q.eq('session', session._id))
 					.collect();
 
-				const topics = [...new Set(statements.map(s => s.topic))]; // Unique topics only
+				const topics = [...new Set(statements.map((s) => s.topic))]; // Unique topics only
 
 				return {
 					...session,

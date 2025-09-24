@@ -42,11 +42,6 @@
 		isLaunching = true;
 		sessionId = await client.action(api.session.create, { clientId });
 
-		// Store in localStorage
-		if (typeof window !== 'undefined') {
-			localStorage.setItem('sessionId', sessionId);
-		}
-
 		// Add session ID to URL
 		const url = new URL(window.location.href);
 		url.searchParams.set('session', sessionId);
@@ -82,7 +77,13 @@
 
 <div class="h-screen bg-app-bg flex flex-col">
 	{#if !sessionId}
-		<Home bind:audioSource dim={isLaunching} launch={launchSession} {clientId} onSessionSelect={handleSessionSelect} />
+		<Home
+			bind:audioSource
+			dim={isLaunching}
+			launch={launchSession}
+			{clientId}
+			onSessionSelect={handleSessionSelect}
+		/>
 	{:else}
 		<Results {sessionId} {audioSource} onReady={sessionReady} stop={stopSession} />
 	{/if}
