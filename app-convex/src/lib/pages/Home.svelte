@@ -3,14 +3,31 @@
 	import AudioSourceChooser, {
 		type AudioSourceSelection
 	} from '$lib/components/AudioSourceChooser.svelte';
+	import SessionHistory from '$lib/components/SessionHistory.svelte';
+	import type { Id } from '../../convex/_generated/dataModel.js';
 
 	interface Props {
 		audioSource: AudioSourceSelection;
 		dim?: boolean;
 		launch: () => void;
+		clientId: string;
+		onSessionSelect?: (sessionId: Id<'sessions'>) => void;
 	}
 
-	let { audioSource = $bindable(), dim = false, launch }: Props = $props();
+	let { audioSource = $bindable(), dim = false, launch, clientId, onSessionSelect }: Props = $props();
+	let isHistoryOpen = $state(false);
+
+	function openHistory() {
+		isHistoryOpen = true;
+	}
+
+	function closeHistory() {
+		isHistoryOpen = false;
+	}
+
+	function handleSessionSelect(sessionId: Id<'sessions'>) {
+		onSessionSelect?.(sessionId);
+	}
 </script>
 
 <main class="flex-1 flex flex-col" style="height: calc(100vh - 96px);">
@@ -71,7 +88,8 @@
 		</button>
 
 		<button
-			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary transition-colors cursor-pointer"
+			onclick={openHistory}
+			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary hover:opacity-100 transition-all cursor-pointer"
 		>
 			<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -81,3 +99,11 @@
 		</button>
 	</nav>
 </footer>
+
+<!-- Session History Sidebar -->
+<SessionHistory
+	{clientId}
+	isOpen={isHistoryOpen}
+	onClose={closeHistory}
+	onSessionSelect={handleSessionSelect}
+/>

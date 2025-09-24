@@ -13,13 +13,14 @@ export const captionSchema = {
 
 export default defineSchema({
 	sessions: defineTable({
+		clientId: v.string(),
 		state: v.union(v.literal('running'), v.literal('stopped')),
 		transcription: v.object({
 			id: v.string(),
 			websocket: v.string()
 		}),
 		worker: v.optional(vWorkflowId)
-	}),
+	}).index('by_client', ['clientId']),
 	statements: defineTable({
 		session: v.id('sessions'),
 		topic: v.string(),

@@ -7,9 +7,10 @@ import { vWorkflowId } from '@convex-dev/workflow';
 import { workflow } from './pipeline';
 
 export const create = action({
-	handler: async (ctx): Promise<Id<'sessions'>> => {
+	args: { clientId: v.string() },
+	handler: async (ctx, { clientId }): Promise<Id<'sessions'>> => {
 		const transcription = await ctx.runAction(internal.caption.startTranscription);
-		const session = await ctx.runMutation(internal.session.saveSession, { transcription });
+		const session = await ctx.runMutation(internal.session.saveSession, { clientId, transcription });
 
 		const worker = await workflow.start(ctx, internal.pipeline.sessionWorker, { session });
 		await ctx.runMutation(internal.session.updateWorker, { session, worker });
@@ -22,9 +23,13 @@ export const create = action({
 });
 
 export const saveSession = internalMutation({
-	args: { transcription: v.object({ id: v.string(), websocket: v.string() }) },
-	handler: async (ctx, { transcription }) => {
+	args: {
+		clientId: v.string(),
+		transcription: v.object({ id: v.string(), websocket: v.string() })
+	},
+	handler: async (ctx, { clientId, transcription }) => {
 		const session = await ctx.db.insert('sessions', {
+			clientId,
 			state: 'running',
 			transcription
 		});
@@ -35,6 +40,7 @@ export const saveSession = internalMutation({
 export const update = internalMutation({
 	args: {
 		id: v.id('sessions'),
+		clientId: v.optional(v.string()),
 		state: v.union(v.literal('running'), v.literal('stopped')),
 		transcription: v.object({ id: v.string(), websocket: v.string() }),
 		worker: v.optional(vWorkflowId)
@@ -109,5 +115,52 @@ export const isRunning = internalQuery({
 	handler: async (ctx, { session }) => {
 		const sess = await ctx.db.get(session);
 		return sess && sess.state === 'running';
+	}
+});
+
+export const getByClient = query({
+	args: { clientId: v.string() },
+	handler: async (ctx, { clientId }) => {
+		return await ctx.db
+			.query('sessions')
+			.withIndex('by_client', (q) => q.eq('clientId', clientId))
+			.order('desc')
+			.collect();
+	}
+});
+
+export const getWithTopics = query({
+	args: { clientId: v.string(), limit: v.optional(v.number()), offset: v.optional(v.number()) },
+	handler: async (ctx, { clientId, limit = 10, offset = 0 }) => {
+		const sessions = await ctx.db
+			.query('sessions')
+			.withIndex('by_client', (q) => q.eq('clientId', clientId))
+			.order('desc')
+			.collect();
+
+		const paginatedSessions = sessions.slice(offset, offset + limit);
+
+		// Get topics for each session
+		const sessionsWithTopics = await Promise.all(
+			paginatedSessions.map(async (session) => {
+				const statements = await ctx.db
+					.query('statements')
+					.withIndex('by_session', (q) => q.eq('session', session._id))
+					.collect();
+
+				const topics = [...new Set(statements.map(s => s.topic))]; // Unique topics only
+
+				return {
+					...session,
+					topics
+				};
+			})
+		);
+
+		return {
+			sessions: sessionsWithTopics,
+			total: sessions.length,
+			hasMore: offset + limit < sessions.length
+		};
 	}
 });
