@@ -8,16 +8,21 @@ import { Doc } from './_generated/dataModel';
 const anthropic = new Anthropic();
 
 const SYSTEM_PROMPT = `
-You extract statements that contain a verifiable/falsifiable claim from the text.
+You extract statements from the <query> section.
+Each statement is a full sentence that contains a single verifiable/falsifiable claim.
+
+The previous context of the text is given in <context> tags; do not extract statements from the <context> section.
+Use the <context> to resolve and replace pronouns and other references in the <query>.
+
 You also state the topic of the conversational context of the statements.
 Existing topics are given as set in <topic> tags.
 Prefer using existing topics, but add new topics when the conversation can not be classified as an existing one.
 Keep the topics as general as possible.
 Each topic should comprise a single idea and apply to a large portion of the input.
+
 Use the NewTopic tool to emit new topics.
 Use the ReturnStatement tool to emit a found statement.
 If no statements are found, do not output anything.
-Resolve pronouns and other references in the statements.
 `.trim();
 
 const NewTopicSchema = {
