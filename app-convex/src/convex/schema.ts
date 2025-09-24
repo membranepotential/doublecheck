@@ -11,6 +11,29 @@ export const captionSchema = {
 	text: v.string()
 };
 
+export const statementSchema = {
+	session: v.id('sessions'),
+	topic: v.string(),
+	claim: v.string(),
+	check: v.optional(
+		v.object({
+			factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
+			conclusion: v.string(),
+			sources: v.array(
+				v.object({
+					url: v.string(),
+					summary: v.string(),
+					corroboration: v.union(
+						v.literal('confirms'),
+						v.literal('refutes'),
+						v.literal('uncertain')
+					)
+				})
+			)
+		})
+	)
+};
+
 export default defineSchema({
 	sessions: defineTable({
 		clientId: v.string(),
@@ -21,28 +44,7 @@ export default defineSchema({
 		}),
 		worker: v.optional(vWorkflowId)
 	}).index('by_client', ['clientId']),
-	statements: defineTable({
-		session: v.id('sessions'),
-		topic: v.string(),
-		claim: v.string(),
-		check: v.optional(
-			v.object({
-				factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
-				conclusion: v.string(),
-				sources: v.array(
-					v.object({
-						url: v.string(),
-						summary: v.string(),
-						corroboration: v.union(
-							v.literal('confirms'),
-							v.literal('refutes'),
-							v.literal('uncertain')
-						)
-					})
-				)
-			})
-		)
-	}).index('by_session', ['session']),
+	statements: defineTable(statementSchema).index('by_session', ['session']),
 	captions: defineTable(captionSchema)
 		.index('by_session', ['session', 'start'])
 		.index('by_utterance', ['session', 'id'])

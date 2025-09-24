@@ -2,8 +2,7 @@ import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { internalAction } from './_generated/server';
 
-import Anthropic from '@anthropic-ai/sdk';
-import { Doc } from './_generated/dataModel';
+import { getAnthropicClient } from './anthropic';
 import { AnthropicConfig, anthropicConfigSchema } from './config';
 
 const SYSTEM_PROMPT =
@@ -50,7 +49,7 @@ const FactCheckingResultSchema = {
 };
 
 async function runFactCheck(claim: string, apiKey: string, config: AnthropicConfig) {
-	const anthropic = new Anthropic({ apiKey: apiKey || process.env.ANTHROPIC_API_KEY || '' });
+	const anthropic = getAnthropicClient(apiKey);
 
 	const prompt = {
 		role: 'user',
@@ -96,11 +95,6 @@ function collectFactCheckingResult(response: any) {
 	return null;
 }
 
-export async function checkFactualClaim(claim: string, apiKey: string, config: AnthropicConfig) {
-	const response = await runFactCheck(claim, apiKey, config);
-	return collectFactCheckingResult(response);
-}
-
 export const check = internalAction({
 	args: {
 		statement: v.id('statements'),
@@ -108,8 +102,9 @@ export const check = internalAction({
 		apiKey: v.string(),
 		config: anthropicConfigSchema
 	},
-	handler: async (ctx, { statement, claim, apiKey, config }): Promise<Doc<'statements'> | null> => {
-		const result = await checkFactualClaim(claim, apiKey, config);
+	handler: async (ctx, { statement, claim, apiKey, config }) => {
+		const response = await runFactCheck(claim, apiKey, config);
+		const result = collectFactCheckingResult(response);
 
 		if (!result) {
 			console.log('No fact checking result found');
@@ -117,6 +112,6 @@ export const check = internalAction({
 		}
 
 		console.log('Fact checking result:', result);
-		return await ctx.runMutation(internal.statement.updateCheck, { statement, ...result });
+		await ctx.runMutation(internal.statement.updateCheck, { statement, ...result });
 	}
 });

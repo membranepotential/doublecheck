@@ -2,8 +2,8 @@ import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { internalAction, internalMutation, internalQuery } from './_generated/server';
 
-import Anthropic from '@anthropic-ai/sdk';
 import { Doc } from './_generated/dataModel';
+import { getAnthropicClient } from './anthropic';
 import { anthropicConfigSchema, type AnthropicConfig } from './config';
 
 const SYSTEM_PROMPT = `
@@ -60,7 +60,7 @@ async function runClaimExtraction(
 	config: AnthropicConfig,
 	topics?: Set<string>
 ) {
-	const anthropic = new Anthropic({ apiKey: apiKey || process.env.ANTHROPIC_API_KEY || '' });
+	const anthropic = getAnthropicClient(apiKey);
 
 	topics = topics ?? new Set<string>();
 	const topicsString = topics?.size
@@ -200,7 +200,6 @@ export const updateCheck = internalMutation({
 	},
 	handler: async (ctx, { statement, ...check }) => {
 		await ctx.db.patch(statement, { check });
-		return await ctx.db.get(statement);
 	}
 });
 

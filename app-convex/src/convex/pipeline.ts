@@ -13,7 +13,7 @@ class CaptionBuffer {
 
 	maxContextLength: number;
 	minQueryLength: number;
-
+	queryLength: number = 0;
 	cursor: number = 0;
 
 	constructor(maxContextLength: number, minQueryLength: number) {
@@ -24,17 +24,20 @@ class CaptionBuffer {
 	addCaptions(captions: Doc<'captions'>[]) {
 		for (const caption of captions) {
 			this.query.push(caption);
+			this.queryLength += caption.text.length;
 			this.cursor = caption.end;
 		}
 	}
 
 	pruneContext() {
-		this.context = this.context.slice(-this.maxContextLength);
+		if (this.context.length > this.maxContextLength) {
+			this.context = this.context.slice(-this.maxContextLength);
 
-		// Split on word boundary to avoid cutting words in half
-		const firstSpace = this.context.match(/\s/);
-		if (firstSpace && firstSpace.index) {
-			this.context = this.context.slice(firstSpace.index + 1);
+			// Split on word boundary to avoid cutting words in half
+			const firstSpace = this.context.match(/\s/);
+			if (firstSpace && firstSpace.index) {
+				this.context = this.context.slice(firstSpace.index + 1);
+			}
 		}
 	}
 
@@ -45,20 +48,12 @@ class CaptionBuffer {
 			.trim();
 	}
 
-	queryLength(): number {
-		return this.query.reduce((acc, c) => acc + c.text.length, 0);
+	queryReady(): boolean {
+		return this.queryLength >= this.minQueryLength;
 	}
 
-	isValid(): boolean {
+	getPrompt(): string {
 		this.pruneContext();
-		return this.queryLength() >= this.minQueryLength;
-	}
-
-	getPrompt(): string | null {
-		if (!this.isValid()) {
-			return null;
-		}
-
 		const contextPrompt = this.context.length ? `<context>${this.context}</context>\n` : ``;
 		const queryPrompt = `<query>${this.concatQuery()}</query>`;
 		return `${contextPrompt}${queryPrompt}`;
@@ -67,7 +62,9 @@ class CaptionBuffer {
 	flushQuery() {
 		this.context += ' ' + this.concatQuery();
 		this.pruneContext();
+
 		this.query = [];
+		this.queryLength = 0;
 	}
 }
 
@@ -89,38 +86,32 @@ export const sessionWorker = workflow.define({
 
 			captionBuffer.addCaptions(captions);
 
-			const prompt = captionBuffer.getPrompt();
-			if (!prompt) {
-				continue;
-			}
+			if (captionBuffer.queryReady()) {
+				const prompt = captionBuffer.getPrompt();
 
-			// console.log('Collected text:', text);
-			const statements = await step.runAction(internal.statement.extract, {
-				session,
-				text: prompt,
-				apiKey: config.anthropicApiKey,
-				config: config.statementExtraction,
-				topics: Array.from(topics)
-			});
-			// console.log('Extracted statements:', statements);
+				// console.log('Collected text:', text);
+				const statements = await step.runAction(internal.statement.extract, {
+					session,
+					text: prompt,
+					apiKey: config.anthropicApiKey,
+					config: config.statementExtraction,
+					topics: Array.from(topics)
+				});
+				// console.log('Extracted statements:', statements);
 
-			if (statements.length) {
-				captionBuffer.flushQuery();
+				if (statements.length) {
+					captionBuffer.flushQuery();
 
-				for (const stmt of statements) {
-					topics.add(stmt.topic);
+					for (const stmt of statements) {
+						topics.add(stmt.topic);
+					}
+
+					await step.runAction(internal.pipeline.runFactChecker, {
+						statements: statements.map((s) => ({ _id: s._id, claim: s.claim })),
+						apiKey: config.anthropicApiKey,
+						config: config.factChecking
+					});
 				}
-
-				await Promise.all(
-					statements.map(({ _id, claim }) =>
-						step.runAction(internal.pipeline.runFactChecker, {
-							statement: _id,
-							claim,
-							apiKey: config.anthropicApiKey,
-							config: config.factChecking
-						})
-					)
-				);
 			}
 		}
 	}
@@ -128,20 +119,27 @@ export const sessionWorker = workflow.define({
 
 export const factChecker = workflow.define({
 	args: {
-		statement: v.id('statements'),
-		claim: v.string(),
+		statements: v.array(v.object({ _id: v.id('statements'), claim: v.string() })),
 		apiKey: v.string(),
 		config: anthropicConfigSchema
 	},
-	handler: async (step, args): Promise<void> => {
-		await step.runAction(internal.check.check, args);
+	handler: async (step, { statements, apiKey, config }): Promise<void> => {
+		await Promise.all(
+			statements.map(({ _id, claim }) =>
+				step.runAction(internal.check.check, {
+					statement: _id,
+					claim,
+					apiKey,
+					config
+				})
+			)
+		);
 	}
 });
 
 export const runFactChecker = internalAction({
 	args: {
-		statement: v.id('statements'),
-		claim: v.string(),
+		statements: v.array(v.object({ _id: v.id('statements'), claim: v.string() })),
 		apiKey: v.string(),
 		config: anthropicConfigSchema
 	},

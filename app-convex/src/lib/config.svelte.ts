@@ -11,13 +11,13 @@ export let config = $state<Config>({
 		chapterization: false
 	},
 	statementExtraction: {
-		model: 'claude-sonnet-4-0',
-		maxTokens: 8192,
+		model: 'claude-3-5-haiku-latest',
+		maxTokens: 2048,
 		temperature: 0
 	},
 	factChecking: {
 		model: 'claude-sonnet-4-20250514',
-		maxTokens: 20000,
+		maxTokens: 16000,
 		temperature: 1,
 		enableThinking: false,
 		thinkingBudgetTokens: 16000

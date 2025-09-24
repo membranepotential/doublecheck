@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as anthropic from "../anthropic.js";
 import type * as caption from "../caption.js";
 import type * as check from "../check.js";
 import type * as config from "../config.js";
@@ -30,6 +31,7 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  anthropic: typeof anthropic;
   caption: typeof caption;
   check: typeof check;
   config: typeof config;
