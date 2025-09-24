@@ -9,6 +9,7 @@
 
 	import { AudioSessionManager } from '$lib/audioSession.svelte';
 	import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
+	import AudioWaveform from '$lib/components/AudioWaveform.svelte';
 	import ElapsedTimeClock from '$lib/components/ElapsedTimeClock.svelte';
 	import FactCounter from '$lib/components/FactCounter.svelte';
 	import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
@@ -34,6 +35,7 @@
 		session && sessionState === 'running' ? session.transcription.websocket : null
 	);
 
+	let waveform: AudioWaveform;
 	const audioSessionManager = new AudioSessionManager();
 
 	audioSessionManager.addEventListener('connected', () => {
@@ -52,6 +54,15 @@
 	});
 
 	$effect(() => {
+		if (sessionState === 'running' && audioSessionManager.audioSource) {
+			audioSessionManager.audioSource.addEventListener('level', (event) => {
+				const level = (event as MessageEvent).data;
+				waveform.addLevel(level.value);
+			});
+		}
+	});
+
+	$effect(() => {
 		if (sessionState === 'running' && websocket) {
 			return untrack(() => {
 				audioSessionManager.connect(websocket, sessionId);
@@ -64,33 +75,33 @@
 </script>
 
 <header
-	class="flex items-center justify-between p-4 bg-card-bg/50 backdrop-blur border-b border-gray-600"
+	class="grid grid-cols-3 items-center p-4 bg-card-bg/50 backdrop-blur border-b border-gray-600"
 >
-	<!-- Back Button -->
-	<button
-		onclick={stop}
-		class="flex items-center gap-2 text-app-secondary hover:text-app-primary transition-colors"
-		aria-label="Stop session and go back"
-	>
-		<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-			<polyline points="15 18 9 12 15 6"></polyline>
-		</svg>
-	</button>
-
-	<!-- Checks Counter -->
-	<div class="flex items-center gap-1.5 text-app-primary">
-		<!-- <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-						d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-					/>
-				</svg> -->
-		<span class="font-afacad font-medium"> Doublecheck </span>
+	<!-- Left: Back Button -->
+	<div class="flex items-center justify-start">
+		<button
+			onclick={stop}
+			class="flex items-center gap-2 text-app-secondary hover:text-app-primary transition-colors"
+			aria-label="Stop session and go back"
+		>
+			<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+				<polyline points="15 18 9 12 15 6"></polyline>
+			</svg>
+		</button>
 	</div>
 
-	<ElapsedTimeClock />
+	<!-- Center: Heading -->
+	<div class="flex items-center justify-center">
+		<div class="flex items-center gap-1.5 text-app-primary">
+			<span class="font-afacad font-medium"> Doublecheck </span>
+		</div>
+	</div>
+
+	<!-- Right: Volume and Timer -->
+	<div class="flex items-center justify-end gap-6 h-full">
+		<AudioWaveform barCount={5} bind:this={waveform} />
+		<ElapsedTimeClock />
+	</div>
 </header>
 
 <main class="flex-1 flex flex-col">

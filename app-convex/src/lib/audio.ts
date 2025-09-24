@@ -1,10 +1,12 @@
-import audioProcessorUrl from '$lib/resample.js?url';
+import audioProcessorUrl from '$lib/audio/resample.js?url';
+import levelProcessorUrl from '$lib/audio/level.js?url';
 
 export class AudioSource extends EventTarget {
 	audioContext: AudioContext;
 
 	source: AudioNode | null = null;
 	processor: AudioWorkletNode | null = null;
+	meter: AudioWorkletNode | null = null;
 
 	closing: boolean = false;
 
@@ -44,6 +46,7 @@ export class AudioSource extends EventTarget {
 
 	async init(source: AudioNode) {
 		await this.audioContext.audioWorklet.addModule(audioProcessorUrl);
+		await this.audioContext.audioWorklet.addModule(levelProcessorUrl);
 
 		this.processor = new AudioWorkletNode(this.audioContext, 'resample-processor', {
 			numberOfInputs: 1,
@@ -53,8 +56,21 @@ export class AudioSource extends EventTarget {
 			channelInterpretation: 'speakers'
 		});
 
+		this.meter = new AudioWorkletNode(this.audioContext, 'level-processor', {
+			numberOfInputs: 1,
+			numberOfOutputs: 1,
+			channelCount: 2,
+			channelCountMode: 'explicit',
+			channelInterpretation: 'speakers'
+		});
+
 		this.source = source;
-		this.source.connect(this.processor);
+		this.source.connect(this.meter);
+		this.meter.connect(this.processor);
+
+		this.meter.port.onmessage = (event: MessageEvent<{ level: number }>) => {
+			this.dispatchEvent(new MessageEvent<{ level: number }>('level', { data: event.data }));
+		};
 
 		this.processor.port.onmessage = (event: MessageEvent<ArrayBuffer>) => {
 			this.dispatchEvent(new MessageEvent<ArrayBuffer>('audio', { data: event.data }));
