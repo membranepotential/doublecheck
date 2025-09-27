@@ -1,5 +1,5 @@
 {
-	"name": "factbuddy",
+	"name": "doublecheck",
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
@@ -41,8 +41,6 @@
 	"dependencies": {
 		"@alexanderolsen/libsamplerate-js": "^2.1.2",
 		"@anthropic-ai/sdk": "^0.63.0",
-		"@auth/core": "^0.37.0",
-		"@convex-dev/auth": "^0.0.90",
 		"@convex-dev/workflow": "^0.2.6",
 		"convex": "^1.27.3",
 		"convex-svelte": "^0.0.11"
