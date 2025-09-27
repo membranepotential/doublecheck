@@ -1,5 +1,6 @@
-import audioProcessorUrl from '$lib/audio/resample.js?url';
 import levelProcessorUrl from '$lib/audio/level.js?url';
+import audioProcessorUrl from '$lib/audio/resample.js?url';
+import libsamplerateUrl from '@alexanderolsen/libsamplerate-js/dist/libsamplerate.worklet.js?url';
 
 export class AudioSource extends EventTarget {
 	audioContext: AudioContext;
@@ -49,6 +50,7 @@ export class AudioSource extends EventTarget {
 	}
 
 	async init(source: AudioNode) {
+		await this.audioContext.audioWorklet.addModule(libsamplerateUrl);
 		await this.audioContext.audioWorklet.addModule(audioProcessorUrl);
 		await this.audioContext.audioWorklet.addModule(levelProcessorUrl);
 

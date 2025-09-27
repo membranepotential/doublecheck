@@ -1,4 +1,4 @@
-import { create, ConverterType } from '@alexanderolsen/libsamplerate-js';
+const { create, ConverterType } = globalThis.LibSampleRate;
 
 class ResampleProcessor extends AudioWorkletProcessor {
 	resampler = null;
