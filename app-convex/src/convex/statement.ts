@@ -152,7 +152,7 @@ export async function extractClaimsFromText(
 }
 
 export const insert = internalMutation({
-	args: { session: v.id('sessions'), topic: v.string(), claim: v.string() },
+	args: { user: v.string(), session: v.id('sessions'), topic: v.string(), claim: v.string() },
 	handler: async (ctx, statement): Promise<Doc<'statements'>> => {
 		const _id = await ctx.db.insert('statements', statement);
 		return (await ctx.db.get(_id))!;
@@ -161,6 +161,7 @@ export const insert = internalMutation({
 
 export const extract = internalAction({
 	args: {
+		user: v.string(),
 		session: v.id('sessions'),
 		text: v.string(),
 		topics: v.optional(v.array(v.string())),
@@ -169,7 +170,7 @@ export const extract = internalAction({
 	},
 	handler: async (
 		ctx,
-		{ session, text, topics, apiKey, config }
+		{ user, session, text, topics, apiKey, config }
 	): Promise<Array<Doc<'statements'>>> => {
 		const topicSet = topics ? new Set<string>(topics) : undefined;
 		const statements = await extractClaimsFromText(text, apiKey, config, topicSet);
@@ -177,7 +178,7 @@ export const extract = internalAction({
 		const docs = [];
 		for (const stmt of statements) {
 			console.log('Extracted statement:', stmt);
-			const doc = await ctx.runMutation(internal.statement.insert, { session, ...stmt });
+			const doc = await ctx.runMutation(internal.statement.insert, { user, session, ...stmt });
 			docs.push(doc);
 		}
 

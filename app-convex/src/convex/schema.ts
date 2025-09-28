@@ -3,6 +3,7 @@ import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
 export const captionSchema = {
+	user: v.string(),
 	session: v.id('sessions'),
 	id: v.string(),
 	final: v.boolean(),
@@ -12,6 +13,7 @@ export const captionSchema = {
 };
 
 export const statementSchema = {
+	user: v.string(),
 	session: v.id('sessions'),
 	topic: v.string(),
 	claim: v.string(),
@@ -36,16 +38,16 @@ export const statementSchema = {
 
 export default defineSchema({
 	sessions: defineTable({
-		clientId: v.string(),
+		user: v.string(),
 		state: v.union(v.literal('running'), v.literal('stopped')),
 		transcription: v.object({
 			id: v.string(),
 			websocket: v.string()
 		}),
 		worker: v.optional(vWorkflowId)
-	}).index('by_client', ['clientId']),
-	statements: defineTable(statementSchema).index('by_session', ['session']),
+	}).index('by_user', ['user']),
+	statements: defineTable(statementSchema).index('by_session', ['user', 'session']),
 	captions: defineTable(captionSchema)
-		.index('by_session', ['session', 'start'])
-		.index('by_utterance', ['session', 'id'])
+		.index('by_session', ['user', 'session', 'start'])
+		.index('by_utterance', ['user', 'session', 'id'])
 });

@@ -5,13 +5,12 @@
 	import type { Id } from '../../convex/_generated/dataModel.js';
 
 	interface Props {
-		clientId: string;
 		isOpen: boolean;
 		onClose: () => void;
 		onSessionSelect: (sessionId: Id<'sessions'>) => void;
 	}
 
-	let { clientId, isOpen, onClose, onSessionSelect }: Props = $props();
+	let { isOpen, onClose, onSessionSelect }: Props = $props();
 
 	const ITEMS_PER_PAGE = 10;
 	let currentPage = $state(0);
@@ -19,7 +18,6 @@
 	// Query sessions with topics for this client
 	const query = $derived(
 		useQuery(api.session.getWithTopics, {
-			clientId,
 			limit: ITEMS_PER_PAGE,
 			offset: currentPage * ITEMS_PER_PAGE
 		})

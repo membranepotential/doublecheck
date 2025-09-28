@@ -69,13 +69,14 @@ class CaptionBuffer {
 }
 
 export const sessionWorker = workflow.define({
-	args: { session: v.id('sessions'), config: configSchema },
-	handler: async (step, { session, config }): Promise<void> => {
+	args: { user: v.string(), session: v.id('sessions'), config: configSchema },
+	handler: async (step, { user, session, config }): Promise<void> => {
 		const captionBuffer = new CaptionBuffer(500, 50);
 		const topics = new Set<string>();
 
 		while (await step.runQuery(internal.session.isRunning, { session })) {
 			const captions = await step.runQuery(internal.caption.list, {
+				user,
 				session,
 				after: captionBuffer.cursor
 			});
@@ -91,6 +92,7 @@ export const sessionWorker = workflow.define({
 
 				// console.log('Collected text:', text);
 				const statements = await step.runAction(internal.statement.extract, {
+					user,
 					session,
 					text: prompt,
 					apiKey: config.anthropicApiKey,

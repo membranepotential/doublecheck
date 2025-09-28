@@ -4,8 +4,8 @@
 	import { quintOut } from 'svelte/easing';
 	import { fly } from 'svelte/transition';
 
-	import { api } from '../../convex/_generated/api.js';
-	import type { Id } from '../../convex/_generated/dataModel.js';
+	import { api } from '$convex/_generated/api.js';
+	import type { Id } from '$convex/_generated/dataModel.js';
 
 	import { AudioSessionManager } from '$lib/audioSession.svelte';
 	import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';

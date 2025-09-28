@@ -1,27 +1,28 @@
 <script lang="ts">
+	import { useQuery } from 'convex-svelte';
+
+	import { api } from '$convex/_generated/api.js';
+	import type { Id } from '$convex/_generated/dataModel.js';
 	import logo from '$lib/assets/logo.svg';
 	import AudioSourceChooser, {
 		type AudioSourceSelection
 	} from '$lib/components/AudioSourceChooser.svelte';
 	import SessionHistory from '$lib/components/SessionHistory.svelte';
 	import Settings from '$lib/components/Settings.svelte';
-	import type { Id } from '../../convex/_generated/dataModel.js';
+	import UserBadge from '$lib/components/auth/UserBadge.svelte';
 
 	interface Props {
 		audioSource: AudioSourceSelection;
 		dim?: boolean;
 		launch: () => void;
-		clientId: string;
 		onSessionSelect?: (sessionId: Id<'sessions'>) => void;
 	}
 
-	let {
-		audioSource = $bindable(),
-		dim = false,
-		launch,
-		clientId,
-		onSessionSelect
-	}: Props = $props();
+	// Get current user data
+	const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
+	let user = $derived(currentUserResponse.data);
+
+	let { audioSource = $bindable(), dim = false, launch, onSessionSelect }: Props = $props();
 	let isHistoryOpen = $state(false);
 	let isSettingsOpen = $state(false);
 
@@ -51,6 +52,18 @@
 		class="h-full flex flex-col items-center p-6 text-center transition-opacity duration-500"
 		class:opacity-0={dim}
 	>
+		<!-- User Badge - Mobile: stacked above logo, Desktop: badge in top right -->
+		{#if user}
+			<!-- Mobile: stacked layout -->
+			<div class="w-full mb-4 sm:hidden">
+				<UserBadge {user} layout="stacked" />
+			</div>
+			<!-- Desktop: badge layout -->
+			<div class="hidden sm:block absolute top-4 right-4 z-20">
+				<UserBadge {user} layout="badge" />
+			</div>
+		{/if}
+
 		<!-- Logo -->
 		<div
 			class="flex-1 flex items-center justify-center animate-pulse min-h-0 w-full max-h-1/3 py-4"
@@ -93,7 +106,7 @@
 	<nav class="w-full flex items-center justify-between p-6 bg-card-bg/30">
 		<button
 			onclick={openSettings}
-			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary hover:opacity-100 transition-all cursor-pointer"
+			class="flex flex-col items-center opacity-50 gap-1 text-app-secondary hover:text-app-primary hover:opacity-100 transition-all cursor-pointer"
 		>
 			<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<circle cx="12" cy="12" r="3"></circle>
@@ -106,7 +119,7 @@
 
 		<button
 			onclick={openHistory}
-			class="flex flex-col items-center opacity-25 gap-1 text-app-secondary hover:text-app-primary hover:opacity-100 transition-all cursor-pointer"
+			class="flex flex-col items-center opacity-50 gap-1 text-app-secondary hover:text-app-primary hover:opacity-100 transition-all cursor-pointer"
 		>
 			<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -122,7 +135,6 @@
 
 <!-- Session History Sidebar -->
 <SessionHistory
-	{clientId}
 	isOpen={isHistoryOpen}
 	onClose={closeHistory}
 	onSessionSelect={handleSessionSelect}

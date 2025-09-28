@@ -1,15 +1,16 @@
 <script lang="ts">
-	import { useConvexClient } from 'convex-svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { useConvexClient } from 'convex-svelte';
 
-	import { api } from '../convex/_generated/api.js';
-	import type { Id } from '../convex/_generated/dataModel.js';
+	import { api } from '$convex/_generated/api.js';
+	import type { Id } from '$convex/_generated/dataModel.js';
 
+	import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
+	import AuthGuard from '$lib/components/auth/AuthGuard.svelte';
+	import { config } from '$lib/config.svelte';
 	import Home from '$lib/pages/Home.svelte';
 	import Results from '$lib/pages/Results.svelte';
-	import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
-	import { config } from '$lib/config.svelte';
 
 	const client = useConvexClient();
 
@@ -19,20 +20,6 @@
 	let audioSource = $state<AudioSourceSelection>({ type: 'microphone' });
 	let isLaunching = $state(false);
 
-	// Client ID management
-	function getOrCreateClientId(): string {
-		if (typeof window === 'undefined') return '';
-
-		let clientId = localStorage.getItem('clientId');
-		if (!clientId) {
-			clientId = crypto.randomUUID();
-			localStorage.setItem('clientId', clientId);
-		}
-		return clientId;
-	}
-
-	const clientId = getOrCreateClientId();
-
 	async function launchSession() {
 		if (audioSource.type === 'file' && !audioSource.file) {
 			console.error('Select an audio file before launching the session.');
@@ -40,12 +27,19 @@
 		}
 
 		isLaunching = true;
-		const sessionId = await client.action(api.session.create, { clientId, config });
 
-		// Add session ID to URL
-		const url = new URL(window.location.href);
-		url.searchParams.set('session', sessionId);
-		goto(url.pathname + url.search, { replaceState: false });
+		try {
+			const sessionId = await client.action(api.session.create, { config });
+			//
+			// Add session ID to URL
+			const url = new URL(window.location.href);
+			url.searchParams.set('session', sessionId);
+			goto(url.pathname + url.search, { replaceState: false });
+		} catch (error) {
+			console.error('Failed to create session:', error);
+			isLaunching = false;
+			return;
+		}
 	}
 
 	function sessionReady() {
@@ -72,16 +66,15 @@
 	}
 </script>
 
-<div class="h-screen bg-app-bg flex flex-col">
+<AuthGuard>
 	{#if !sessionId}
 		<Home
 			bind:audioSource
 			dim={isLaunching}
 			launch={launchSession}
-			{clientId}
 			onSessionSelect={handleSessionSelect}
 		/>
 	{:else}
 		<Results {sessionId} {audioSource} onReady={sessionReady} stop={stopSession} />
 	{/if}
-</div>
+</AuthGuard>
