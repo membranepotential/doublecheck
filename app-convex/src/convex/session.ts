@@ -108,11 +108,6 @@ export const internalStop = internalAction({
 		if (session.worker) {
 			await workflow.cleanup(ctx, session.worker);
 		}
-
-		// Delete empty sessions
-		if (!session.statements.length) {
-			await ctx.runMutation(internal.session.delete_, { id: args.session });
-		}
 	}
 });
 

@@ -1,7 +1,4 @@
 <script lang="ts">
-	import { useQuery } from 'convex-svelte';
-
-	import { api } from '$convex/_generated/api.js';
 	import type { Id } from '$convex/_generated/dataModel.js';
 	import type { User } from '$convex/auth';
 	import logo from '$lib/assets/logo.svg';

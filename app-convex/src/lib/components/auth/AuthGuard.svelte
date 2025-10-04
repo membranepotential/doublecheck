@@ -14,10 +14,8 @@
 
 	// Auth state store
 	const auth = useAuth();
-	const isLoading = $derived(auth.isLoading && !currentUser);
+	const isLoading = $derived(auth.isLoading);
 	const isAuthenticated = $derived(auth.isAuthenticated);
-	$inspect(isLoading, 'isLoading');
-	$inspect(isAuthenticated, 'isAuthenticated');
 </script>
 
 {#if isLoading}

@@ -10,6 +10,20 @@ export const add = mutation({
 	}
 });
 
+export const redeem = mutation({
+	args: { code: v.id('credits') },
+	handler: async (ctx, { code }) => {
+		const user = await authComponent.getAuthUser(ctx);
+
+		const credit = await ctx.db.get(code);
+		if (credit?.user == '') {
+			await ctx.db.patch(code, { user: user._id });
+		} else {
+			throw new Error('Invalid or already redeemed code');
+		}
+	}
+});
+
 export const internalBalance = internalQuery({
 	args: { user: v.string() },
 	handler: async (ctx, { user }): Promise<number> => {
@@ -24,18 +38,13 @@ export const internalBalance = internalQuery({
 			.withIndex('by_user', (q) => q.eq('user', user))
 			.collect();
 		const now = Date.now();
-		const totalRuntimeMs = sessions.reduce((sum, session) => {
-			if (session.stopped) {
-				const runtime = session.stopped - session._creationTime;
-				return sum + Number(runtime);
-			} else {
-				const runtime = now - session._creationTime;
-				return sum + runtime;
-			}
+		const totalRuntime = sessions.reduce((sum, session) => {
+			const end = session.stopped ?? now;
+			const runtime = Math.ceil((end - session._creationTime) / 60000);
+			return sum + runtime;
 		}, 0);
-		const totalRuntimeMins = Math.ceil(totalRuntimeMs / 60000);
 
-		return totalCredit - totalRuntimeMins;
+		return totalCredit - totalRuntime;
 	}
 });
 
