@@ -13,6 +13,7 @@ import type * as auth from "../auth.js";
 import type * as caption from "../caption.js";
 import type * as check from "../check.js";
 import type * as config from "../config.js";
+import type * as credit from "../credit.js";
 import type * as http from "../http.js";
 import type * as pipeline from "../pipeline.js";
 import type * as session from "../session.js";
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   caption: typeof caption;
   check: typeof check;
   config: typeof config;
+  credit: typeof credit;
   http: typeof http;
   pipeline: typeof pipeline;
   session: typeof session;

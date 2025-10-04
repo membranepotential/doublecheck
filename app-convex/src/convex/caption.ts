@@ -1,5 +1,5 @@
 import { v } from 'convex/values';
-import { Doc } from './_generated/dataModel';
+import { type Doc } from './_generated/dataModel';
 import { internalAction, internalQuery, mutation, query } from './_generated/server';
 
 import { authComponent } from './auth';
@@ -73,13 +73,16 @@ export const recent = query({
 
 export const startTranscription = internalAction({
 	args: {
-		apiKey: v.string(),
 		config: transcriptionConfigSchema
 	},
-	handler: async (ctx, { apiKey, config }) => {
+	handler: async (ctx, { config }) => {
+		if (!process.env.GLADIA_API_KEY) {
+			throw new Error('GLADIA_API_KEY is not set in environment variables');
+		}
+
 		const headers: HeadersInit = new Headers({
 			'Content-Type': 'application/json',
-			'X-Gladia-Key': apiKey || process.env.GLADIA_API_KEY || ''
+			'X-Gladia-Key': process.env.GLADIA_API_KEY
 		});
 
 		const response = await fetch('https://api.gladia.io/v2/live', {

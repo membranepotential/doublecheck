@@ -1,12 +1,19 @@
 <script lang="ts">
+	import { api } from '$convex/_generated/api.js';
 	import { authClient } from '$lib/auth-client';
+	import { useQuery } from 'convex-svelte';
+
+	import type { User } from '$convex/auth';
 
 	interface Props {
-		user: any;
+		user: User;
 		layout?: 'badge' | 'stacked';
 	}
 
 	let { user, layout = 'badge' }: Props = $props();
+
+	let balanceResponse = useQuery(api.credit.balance, {});
+	let balance = $derived(balanceResponse.data);
 
 	// Sign out function
 	async function signOut() {
@@ -20,9 +27,14 @@
 {#if layout === 'stacked'}
 	<!-- Stacked Layout: username left, sign out button right -->
 	<div class="w-full flex items-center justify-between">
-		<!-- User name -->
-		<div class="text-md text-app-primary font-afacad font-medium">
-			{user?.name || user?.email}
+		<!-- User info -->
+		<div class="text-left">
+			<div class="text-md text-app-primary font-afacad font-medium">
+				{user?.name || user?.email}
+			</div>
+			<div class="text-sm text-app-secondary font-afacad">
+				{balance ?? 0} credits
+			</div>
 		</div>
 
 		<!-- Sign out button -->
@@ -45,9 +57,14 @@
 {:else}
 	<!-- Badge Layout: right aligned two row layout -->
 	<div class="bg-card-bg/80 backdrop-blur-sm rounded-lg px-3 py-3">
-		<!-- User name -->
-		<div class="text-md text-right text-app-primary font-afacad font-medium mb-2">
-			{user?.name || user?.email}
+		<!-- User info -->
+		<div class="text-right mb-2">
+			<div class="text-md text-app-primary font-afacad font-medium">
+				{user?.name || user?.email}
+			</div>
+			<div class="text-sm text-app-secondary font-afacad">
+				{balance ?? 0} credits
+			</div>
 		</div>
 
 		<!-- Sign out button -->

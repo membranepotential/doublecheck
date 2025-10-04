@@ -15,37 +15,10 @@
 		'claude-3-5-haiku-latest',
 		'claude-3-5-sonnet-latest'
 	];
-
-	const encodingOptions = ['wav/pcm', 'mp3', 'flac'];
 </script>
 
 <Sidebar {isOpen} {onClose} title="Configuration" side="left">
 	<div class="space-y-6">
-		<!-- API Keys -->
-		<div>
-			<h3 class="text-sm font-geist font-semibold text-white mb-3">API Keys</h3>
-			<div class="space-y-3">
-				<div>
-					<label class="block text-sm text-stone-300 font-afacad mb-1">Gladia API Key</label>
-					<input
-						type="password"
-						bind:value={config.gladiaApiKey}
-						placeholder="Enter Gladia API key"
-						class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad focus:ring-1 focus:ring-app-primary focus:border-app-primary"
-					/>
-				</div>
-				<div>
-					<label class="block text-sm text-stone-300 font-afacad mb-1">Anthropic API Key</label>
-					<input
-						type="password"
-						bind:value={config.anthropicApiKey}
-						placeholder="Enter Anthropic API key"
-						class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad focus:ring-1 focus:ring-app-primary focus:border-app-primary"
-					/>
-				</div>
-			</div>
-		</div>
-
 		<!-- Gladia Transcription -->
 		<div>
 			<h3 class="text-sm font-geist font-semibold text-white mb-3">Transcription Settings</h3>

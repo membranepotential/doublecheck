@@ -14,7 +14,7 @@
 	import ElapsedTimeClock from '$lib/components/ElapsedTimeClock.svelte';
 	import FactCounter from '$lib/components/FactCounter.svelte';
 	import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
-	import PopularTopics from '$lib/components/PopularTopics.svelte';
+	// import PopularTopics from '$lib/components/PopularTopics.svelte';
 	import ResultRow from '$lib/components/ResultRow.svelte';
 	import { untrack } from 'svelte';
 
@@ -31,7 +31,7 @@
 	const session = $derived(!query.isLoading ? query.data : null);
 	const statements = $derived(session ? session.statements : []);
 
-	const sessionState = $derived(session ? session.state : 'loading');
+	const sessionState = $derived(session ? (session.stopped ? 'stopped' : 'running') : 'loading');
 	const sessionStartTime = $derived(session ? session._creationTime : Date.now());
 	const websocket = $derived(
 		session && sessionState === 'running' ? session.transcription.websocket : null
@@ -163,7 +163,7 @@
 				<div class="hidden lg:block lg:col-span-1">
 					<div class="sticky top-4 space-y-6">
 						<FactCounter {statements} />
-						<PopularTopics {statements} />
+						<!-- <PopularTopics {statements} /> -->
 					</div>
 				</div>
 			</div>

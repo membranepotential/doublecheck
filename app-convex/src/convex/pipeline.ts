@@ -1,7 +1,7 @@
 import { WorkflowManager } from '@convex-dev/workflow';
 import { v } from 'convex/values';
 import { components, internal } from './_generated/api';
-import { Doc } from './_generated/dataModel';
+import { type Doc } from './_generated/dataModel';
 import { internalAction } from './_generated/server';
 import { anthropicConfigSchema, configSchema } from './config';
 
@@ -75,6 +75,13 @@ export const sessionWorker = workflow.define({
 		const topics = new Set<string>();
 
 		while (await step.runQuery(internal.session.isRunning, { session })) {
+			const creditBalance = await step.runQuery(internal.credit.internalBalance, { user });
+			if (creditBalance <= 0) {
+				console.log(`User ${user} has insufficient credits. Stopping session worker.`);
+				await step.runAction(internal.session.internalStop, { session });
+				break;
+			}
+
 			const captions = await step.runQuery(internal.caption.list, {
 				user,
 				session,
@@ -95,7 +102,6 @@ export const sessionWorker = workflow.define({
 					user,
 					session,
 					text: prompt,
-					apiKey: config.anthropicApiKey,
 					config: config.statementExtraction,
 					topics: Array.from(topics)
 				});
@@ -110,7 +116,6 @@ export const sessionWorker = workflow.define({
 
 					await step.runAction(internal.pipeline.runFactChecker, {
 						statements: statements.map((s) => ({ _id: s._id, claim: s.claim })),
-						apiKey: config.anthropicApiKey,
 						config: config.factChecking
 					});
 				}
@@ -122,16 +127,14 @@ export const sessionWorker = workflow.define({
 export const factChecker = workflow.define({
 	args: {
 		statements: v.array(v.object({ _id: v.id('statements'), claim: v.string() })),
-		apiKey: v.string(),
 		config: anthropicConfigSchema
 	},
-	handler: async (step, { statements, apiKey, config }): Promise<void> => {
+	handler: async (step, { statements, config }): Promise<void> => {
 		await Promise.all(
 			statements.map(({ _id, claim }) =>
 				step.runAction(internal.check.check, {
 					statement: _id,
 					claim,
-					apiKey,
 					config
 				})
 			)
@@ -142,7 +145,6 @@ export const factChecker = workflow.define({
 export const runFactChecker = internalAction({
 	args: {
 		statements: v.array(v.object({ _id: v.id('statements'), claim: v.string() })),
-		apiKey: v.string(),
 		config: anthropicConfigSchema
 	},
 	handler: async (ctx, args): Promise<void> => {

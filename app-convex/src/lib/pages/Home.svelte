@@ -3,6 +3,7 @@
 
 	import { api } from '$convex/_generated/api.js';
 	import type { Id } from '$convex/_generated/dataModel.js';
+	import type { User } from '$convex/auth';
 	import logo from '$lib/assets/logo.svg';
 	import AudioSourceChooser, {
 		type AudioSourceSelection
@@ -12,17 +13,20 @@
 	import UserBadge from '$lib/components/auth/UserBadge.svelte';
 
 	interface Props {
+		currentUser: User;
 		audioSource: AudioSourceSelection;
 		dim?: boolean;
 		launch: () => void;
 		onSessionSelect?: (sessionId: Id<'sessions'>) => void;
 	}
 
-	// Get current user data
-	const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
-	let user = $derived(currentUserResponse.data);
-
-	let { audioSource = $bindable(), dim = false, launch, onSessionSelect }: Props = $props();
+	let {
+		currentUser,
+		audioSource = $bindable(),
+		dim = false,
+		launch,
+		onSessionSelect
+	}: Props = $props();
 	let isHistoryOpen = $state(false);
 	let isSettingsOpen = $state(false);
 
@@ -53,16 +57,14 @@
 		class:opacity-0={dim}
 	>
 		<!-- User Badge - Mobile: stacked above logo, Desktop: badge in top right -->
-		{#if user}
-			<!-- Mobile: stacked layout -->
-			<div class="w-full mb-4 sm:hidden">
-				<UserBadge {user} layout="stacked" />
-			</div>
-			<!-- Desktop: badge layout -->
-			<div class="hidden sm:block absolute top-4 right-4 z-20">
-				<UserBadge {user} layout="badge" />
-			</div>
-		{/if}
+		<!-- Mobile: stacked layout -->
+		<div class="w-full mb-4 sm:hidden">
+			<UserBadge user={currentUser} layout="stacked" />
+		</div>
+		<!-- Desktop: badge layout -->
+		<div class="hidden sm:block absolute top-4 right-4 z-20">
+			<UserBadge user={currentUser} layout="badge" />
+		</div>
 
 		<!-- Logo -->
 		<div

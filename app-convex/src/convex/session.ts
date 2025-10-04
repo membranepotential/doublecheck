@@ -1,12 +1,20 @@
-import { v } from 'convex/values';
-import { api, internal } from './_generated/api';
-import { Id, Doc } from './_generated/dataModel';
-import { action, internalMutation, internalQuery, query } from './_generated/server';
-
 import { vWorkflowId } from '@convex-dev/workflow';
-import { workflow } from './pipeline';
-import { configSchema } from './config';
+import { v } from 'convex/values';
+
+import { api, internal } from './_generated/api';
+import type { Doc, Id } from './_generated/dataModel';
+import {
+	action,
+	internalAction,
+	internalMutation,
+	internalQuery,
+	query
+} from './_generated/server';
+
 import { authComponent } from './auth';
+import { configSchema } from './config';
+import { workflow } from './pipeline';
+import { usageSchema } from './schema';
 
 export const create = action({
 	args: { config: configSchema },
@@ -16,8 +24,12 @@ export const create = action({
 			throw new Error('Unauthenticated');
 		}
 
+		const credit = await ctx.runQuery(internal.credit.internalBalance, { user: user._id });
+		if (credit < 1) {
+			throw new Error('Insufficient credit to start a session. Please add more credit.');
+		}
+
 		const transcription = await ctx.runAction(internal.caption.startTranscription, {
-			apiKey: config.gladiaApiKey,
 			config: config.transcription
 		});
 		const session = await ctx.runMutation(internal.session.saveSession, {
@@ -47,7 +59,6 @@ export const saveSession = internalMutation({
 	handler: async (ctx, { user, transcription }) => {
 		const session = await ctx.db.insert('sessions', {
 			user,
-			state: 'running',
 			transcription
 		});
 		return session;
@@ -56,14 +67,13 @@ export const saveSession = internalMutation({
 
 export const update = internalMutation({
 	args: {
-		id: v.id('sessions'),
-		user: v.optional(v.string()),
-		state: v.union(v.literal('running'), v.literal('stopped')),
+		session: v.id('sessions'),
+		stopped: v.optional(v.number()),
 		transcription: v.object({ id: v.string(), websocket: v.string() }),
 		worker: v.optional(vWorkflowId)
 	},
-	handler: async (ctx, { id, ...updates }) => {
-		return await ctx.db.patch(id, updates);
+	handler: async (ctx, { session, ...updates }) => {
+		return await ctx.db.patch(session, updates);
 	}
 });
 
@@ -74,35 +84,53 @@ export const updateWorker = internalMutation({
 	}
 });
 
-export const stop = action({
+export const internalStop = internalAction({
 	args: { session: v.id('sessions') },
-	handler: async (ctx, args) => {
+	handler: async (ctx, args): Promise<void> => {
 		console.log(`Stopping session ${args.session}`);
 
 		const session = await ctx.runQuery(internal.session.viewInternal, { session: args.session });
 		if (!session) {
 			throw new Error('Session not found or access denied');
 		}
-		if (session.state !== 'running') {
+		if (session.stopped) {
 			console.warn('Attempt to stop non-running session.');
 			return;
 		}
+
+		await ctx.runMutation(internal.session.update, {
+			session: args.session,
+			stopped: Date.now(),
+			transcription: { ...session.transcription, websocket: '' },
+			worker: undefined
+		});
 
 		if (session.worker) {
 			await workflow.cleanup(ctx, session.worker);
 		}
 
-		await ctx.runMutation(internal.session.update, {
-			id: args.session,
-			state: 'stopped',
-			transcription: { ...session.transcription, websocket: '' },
-			worker: undefined
-		});
-
 		// Delete empty sessions
 		if (!session.statements.length) {
 			await ctx.runMutation(internal.session.delete_, { id: args.session });
 		}
+	}
+});
+
+export const stop = action({
+	args: { session: v.id('sessions') },
+	handler: async (ctx, args): Promise<void> => {
+		// Authenticate user and authorize for session
+		const session = await ctx.runQuery(api.session.get, { session: args.session });
+
+		// Stop session
+		await ctx.runAction(internal.session.internalStop, { session: session._id });
+	}
+});
+
+export const addUsage = internalMutation({
+	args: { ...usageSchema },
+	handler: async (ctx, args) => {
+		await ctx.db.insert('usage', args);
 	}
 });
 
@@ -191,7 +219,7 @@ export const isRunning = internalQuery({
 	args: { session: v.id('sessions') },
 	handler: async (ctx, { session }) => {
 		const sess = await ctx.db.get(session);
-		return sess && sess.state === 'running';
+		return sess && !sess.stopped;
 	}
 });
 

@@ -110,10 +110,10 @@
 							<div class="flex items-center gap-2 text-xs text-stone-400 font-afacad">
 								<div
 									class="w-2 h-2 rounded-full"
-									class:bg-green-500={session.state === 'running'}
-									class:bg-stone-500={session.state === 'stopped'}
+									class:bg-green-500={!Boolean(session.stopped)}
+									class:bg-stone-500={Boolean(session.stopped)}
 								></div>
-								{session.state}
+								{session.stopped ? 'Stopped' : 'Running'}
 							</div>
 						</div>
 

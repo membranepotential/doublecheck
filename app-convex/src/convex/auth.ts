@@ -35,11 +35,13 @@ export const createAuth = (
 	});
 };
 
+export type User = Awaited<ReturnType<typeof authComponent.getAuthUser>>;
+
 // Example function for getting the current user
 // Feel free to edit, omit, etc.
 export const getCurrentUser = query({
 	args: {},
-	handler: async (ctx) => {
+	handler: async (ctx): Promise<User | null> => {
 		try {
 			return await authComponent.getAuthUser(ctx);
 		} catch (e) {

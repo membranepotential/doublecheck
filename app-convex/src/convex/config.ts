@@ -1,4 +1,4 @@
-import { Infer, v } from 'convex/values';
+import { type Infer, v } from 'convex/values';
 
 export const transcriptionConfigSchema = v.object({
 	endpointing: v.number(),
@@ -21,11 +21,31 @@ export const anthropicConfigSchema = v.object({
 export type AnthropicConfig = Infer<typeof anthropicConfigSchema>;
 
 export const configSchema = v.object({
-	anthropicApiKey: v.string(),
-	gladiaApiKey: v.string(),
 	transcription: transcriptionConfigSchema,
 	statementExtraction: anthropicConfigSchema,
 	factChecking: anthropicConfigSchema
 });
 
 export type Config = Infer<typeof configSchema>;
+
+export const defaultConfig: Config = {
+	transcription: {
+		endpointing: 0.05,
+		maximumDurationWithoutEndpointing: 5,
+		audioEnhancer: false,
+		speechThreshold: 0.8,
+		chapterization: false
+	},
+	statementExtraction: {
+		model: 'claude-3-5-haiku-latest',
+		maxTokens: 2048,
+		temperature: 0
+	},
+	factChecking: {
+		model: 'claude-sonnet-4-5-20250929',
+		maxTokens: 16000,
+		temperature: 1,
+		enableThinking: false,
+		thinkingBudgetTokens: 16000
+	}
+};

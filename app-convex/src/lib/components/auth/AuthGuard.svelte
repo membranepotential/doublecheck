@@ -1,17 +1,23 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { useAuth } from '@mmailaender/convex-better-auth-svelte/svelte';
 	import AuthForm from './AuthForm.svelte';
 
+	import type { User } from '$convex/auth';
+
 	interface Props {
-		children?: any;
+		currentUser: User | null;
+		children: Snippet<[User]>;
 	}
 
-	let { children }: Props = $props();
+	let { currentUser, children }: Props = $props();
 
 	// Auth state store
 	const auth = useAuth();
-	const isLoading = $derived(auth.isLoading);
+	const isLoading = $derived(auth.isLoading && !currentUser);
 	const isAuthenticated = $derived(auth.isAuthenticated);
+	$inspect(isLoading, 'isLoading');
+	$inspect(isAuthenticated, 'isAuthenticated');
 </script>
 
 {#if isLoading}
@@ -30,6 +36,6 @@
 {:else}
 	<!-- Authenticated - Show Content -->
 	<div class="h-screen bg-app-bg flex flex-col">
-		{@render children?.()}
+		{@render children(currentUser!)}
 	</div>
 {/if}

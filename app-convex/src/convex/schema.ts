@@ -2,6 +2,35 @@ import { vWorkflowId } from '@convex-dev/workflow';
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
+export const usageSchema = {
+	session: v.id('sessions'),
+	model: v.string(),
+	usage: v.object({
+		cache_creation: v.optional(
+			v.object({ ephemeral_1h_input_tokens: v.int64(), ephemeral_5m_input_tokens: v.int64() })
+		),
+		cache_creation_input_tokens: v.optional(v.int64()),
+		cache_read_input_tokens: v.optional(v.int64()),
+		input_tokens: v.int64(),
+		output_tokens: v.int64(),
+		server_tool_use: v.optional(
+			v.object({
+				web_search_requests: v.int64()
+			})
+		)
+	})
+};
+
+export const sessionSchema = {
+	user: v.string(),
+	stopped: v.optional(v.number()),
+	transcription: v.object({
+		id: v.string(),
+		websocket: v.string()
+	}),
+	worker: v.optional(vWorkflowId)
+};
+
 export const captionSchema = {
 	user: v.string(),
 	session: v.id('sessions'),
@@ -37,17 +66,14 @@ export const statementSchema = {
 };
 
 export default defineSchema({
-	sessions: defineTable({
-		user: v.string(),
-		state: v.union(v.literal('running'), v.literal('stopped')),
-		transcription: v.object({
-			id: v.string(),
-			websocket: v.string()
-		}),
-		worker: v.optional(vWorkflowId)
-	}).index('by_user', ['user']),
+	sessions: defineTable(sessionSchema).index('by_user', ['user']),
 	statements: defineTable(statementSchema).index('by_session', ['user', 'session']),
 	captions: defineTable(captionSchema)
 		.index('by_session', ['user', 'session', 'start'])
-		.index('by_utterance', ['user', 'session', 'id'])
+		.index('by_utterance', ['user', 'session', 'id']),
+	credits: defineTable({
+		user: v.string(),
+		credit: v.int64()
+	}).index('by_user', ['user']),
+	usage: defineTable(usageSchema).index('by_session', ['session'])
 });

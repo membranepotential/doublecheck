@@ -3,7 +3,7 @@ import { internal } from './_generated/api';
 import { internalAction } from './_generated/server';
 
 import { getAnthropicClient } from './anthropic';
-import { AnthropicConfig, anthropicConfigSchema } from './config';
+import { type AnthropicConfig, anthropicConfigSchema } from './config';
 
 const SYSTEM_PROMPT =
 	'You are a fact checker. You search the web for sources to confirm or refute a given statement. Write a short summary for each source and a general conclusion in less than 200 words. \n\nCall the FactCheckingResult tool with the result. \n\nThink carefully and select the most relevant sources.';
@@ -48,8 +48,8 @@ const FactCheckingResultSchema = {
 	}
 };
 
-async function runFactCheck(claim: string, apiKey: string, config: AnthropicConfig) {
-	const anthropic = getAnthropicClient(apiKey);
+async function runFactCheck(claim: string, config: AnthropicConfig) {
+	const anthropic = getAnthropicClient();
 
 	const prompt = {
 		role: 'user',
@@ -99,11 +99,10 @@ export const check = internalAction({
 	args: {
 		statement: v.id('statements'),
 		claim: v.string(),
-		apiKey: v.string(),
 		config: anthropicConfigSchema
 	},
-	handler: async (ctx, { statement, claim, apiKey, config }) => {
-		const response = await runFactCheck(claim, apiKey, config);
+	handler: async (ctx, { statement, claim, config }) => {
+		const response = await runFactCheck(claim, config);
 		const result = collectFactCheckingResult(response);
 
 		if (!result) {

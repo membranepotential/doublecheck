@@ -11,8 +11,11 @@
 	import { config } from '$lib/config.svelte';
 	import Home from '$lib/pages/Home.svelte';
 	import Results from '$lib/pages/Results.svelte';
+	import { type PageProps } from './$types';
 
 	const client = useConvexClient();
+
+	let { data }: PageProps = $props();
 
 	let sessionId = $derived<Id<'sessions'> | null>(
 		page.url.searchParams.get('session') as Id<'sessions'> | null
@@ -66,15 +69,18 @@
 	}
 </script>
 
-<AuthGuard>
-	{#if !sessionId}
-		<Home
-			bind:audioSource
-			dim={isLaunching}
-			launch={launchSession}
-			onSessionSelect={handleSessionSelect}
-		/>
-	{:else}
-		<Results {sessionId} {audioSource} onReady={sessionReady} stop={stopSession} />
-	{/if}
+<AuthGuard currentUser={data.currentUser}>
+	{#snippet children(currentUser)}
+		{#if !sessionId}
+			<Home
+				bind:audioSource
+				{currentUser}
+				dim={isLaunching}
+				launch={launchSession}
+				onSessionSelect={handleSessionSelect}
+			/>
+		{:else}
+			<Results {sessionId} {audioSource} onReady={sessionReady} stop={stopSession} />
+		{/if}
+	{/snippet}
 </AuthGuard>

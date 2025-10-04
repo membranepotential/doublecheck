@@ -8,29 +8,26 @@
 	let { statements }: Props = $props();
 
 	// Get individual completed fact checks
-	const completedFacts = $derived(() => {
-		return statements?.filter(s => s.check) || [];
-	});
+	const completedFacts = $derived(statements?.filter((s) => s.check) || []);
 
 	const colors = {
 		confirmed: '#16a34a', // green-600 - stronger green
-		refuted: '#dc2626', // red-600 - stronger red  
+		refuted: '#dc2626', // red-600 - stronger red
 		uncertain: '#ca8a04' // yellow-600 - stronger yellow
 	};
 
 	// Individual bar items for each completed fact
-	const barItems = $derived(() => {
-		return completedFacts.map((statement, index) => {
+	const barItems = $derived.by(() => {
+		return completedFacts.map((statement) => {
 			const factual = statement.check!.factual;
 			const color = colors[factual] || '#6b7280';
-			
+
 			return {
 				id: statement._id,
 				topic: statement.topic || 'Unknown Topic',
 				claim: statement.claim,
 				result: factual,
-				color,
-				index
+				color
 			};
 		});
 	});
@@ -46,7 +43,9 @@
 	{:else}
 		<div class="space-y-3 max-h-96 overflow-y-auto">
 			{#each barItems as item (item.id)}
-				<div class="space-y-2 p-3 bg-stone-900/30 rounded-lg hover:bg-stone-900/50 transition-all duration-300">
+				<div
+					class="space-y-2 p-3 bg-stone-900/30 rounded-lg hover:bg-stone-900/50 transition-all duration-300"
+				>
 					<!-- Topic and Result -->
 					<div class="flex items-center justify-between">
 						<span class="font-afacad text-xs text-gray-400 truncate flex-1 mr-2">{item.topic}</span>
@@ -57,15 +56,15 @@
 							</span>
 						</div>
 					</div>
-					
+
 					<!-- Claim (truncated) -->
 					<p class="font-afacad text-xs text-gray-300 leading-relaxed line-clamp-2">
 						{item.claim}
 					</p>
-					
+
 					<!-- Full-width bar -->
 					<div class="w-full h-2 bg-stone-700/50 rounded-full overflow-hidden">
-						<div 
+						<div
 							class="h-full w-full rounded-full transition-all duration-500"
 							style="background: linear-gradient(90deg, {item.color} 0%, {item.color}cc 100%);"
 						></div>
