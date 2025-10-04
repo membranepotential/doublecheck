@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { useConvexClient } from 'convex-svelte';
+	import { useConvexClient, useQuery } from 'convex-svelte';
 
 	import { api } from '$convex/_generated/api.js';
 	import type { Id } from '$convex/_generated/dataModel.js';
@@ -22,6 +22,9 @@
 	);
 	let audioSource = $state<AudioSourceSelection>({ type: 'microphone' });
 	let isLaunching = $state(false);
+
+	const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
+	let currentUser = $derived(currentUserResponse.data ?? data.currentUser);
 
 	async function launchSession() {
 		if (audioSource.type === 'file' && !audioSource.file) {
@@ -69,7 +72,7 @@
 	}
 </script>
 
-<AuthGuard currentUser={data.currentUser}>
+<AuthGuard {currentUser}>
 	{#snippet children(currentUser)}
 		{#if !sessionId}
 			<Home
