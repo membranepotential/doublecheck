@@ -23,11 +23,23 @@
 		onSignOut();
 		onClose();
 	}
+
+	function handleKeyDown(event: KeyboardEvent) {
+		if (event.key === 'Escape') {
+			onClose();
+		}
+	}
 </script>
 
 {#if isOpen}
 	<!-- Backdrop -->
-	<div class="fixed inset-0 z-50" onclick={onClose} role="button" tabindex="0"></div>
+	<div
+		class="fixed inset-0 z-50"
+		onclick={onClose}
+		onkeydown={handleKeyDown}
+		role="button"
+		tabindex="0"
+	></div>
 
 	<!-- Menu -->
 	<div
