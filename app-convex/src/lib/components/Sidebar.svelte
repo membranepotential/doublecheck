@@ -27,21 +27,20 @@
 	let currentPage = $state(0);
 
 	// Get balance for authenticated user
+	$inspect(currentUser);
 	let balanceResponse = useQuery(api.credit.balance, {});
-	let balance = $derived(balanceResponse.data);
+	let balance = $derived(balanceResponse?.data ?? null);
 
 	// Query sessions with topics for this client
-	const query = $derived(
-		useQuery(api.session.getWithTopics, {
-			limit: ITEMS_PER_PAGE,
-			offset: currentPage * ITEMS_PER_PAGE
-		})
-	);
+	const sessionsResponse = useQuery(api.session.getWithTopics, () => ({
+		limit: ITEMS_PER_PAGE,
+		offset: currentPage * ITEMS_PER_PAGE
+	}));
 
 	// Pagination
-	const totalSessions = $derived(query?.data?.total || 0);
+	const totalSessions = $derived(sessionsResponse?.data?.total || 0);
 	const totalPages = $derived(Math.ceil(totalSessions / ITEMS_PER_PAGE));
-	const sessions = $derived(query?.data?.sessions || []);
+	const sessions = $derived(sessionsResponse?.data?.sessions ?? []);
 
 	// Get user initials
 	const userInitials = $derived.by(() => {
@@ -109,11 +108,19 @@
 	>
 		<SidebarHeader onToggle={toggleSidebar} />
 
-		<div class="flex-1 overflow-y-auto p-4">
-			<SessionHistoryList {sessions} isLoading={!query} onSessionClick={handleSessionClick} />
+		{#if currentUser}
+			<div class="flex-1 overflow-y-auto p-4">
+				<SessionHistoryList
+					{sessions}
+					isLoading={!sessionsResponse?.data}
+					onSessionClick={handleSessionClick}
+				/>
 
-			<SidebarPagination {currentPage} {totalPages} onPrevPage={prevPage} onNextPage={nextPage} />
-		</div>
+				<SidebarPagination {currentPage} {totalPages} onPrevPage={prevPage} onNextPage={nextPage} />
+			</div>
+		{:else}
+			<div class="flex-1"></div>
+		{/if}
 
 		<SidebarUserSection {currentUser} {userInitials} {balance} {onAuthClick} />
 	</div>

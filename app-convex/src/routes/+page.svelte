@@ -6,9 +6,9 @@
 	import { api } from '$convex/_generated/api.js';
 	import type { Id } from '$convex/_generated/dataModel.js';
 
+	import AuthModal from '$lib/components/AuthModal.svelte';
 	import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
-	import AuthModal from '$lib/components/auth/AuthModal.svelte';
 	import { config } from '$lib/config.svelte';
 	import Home from '$lib/pages/Home.svelte';
 	import Results from '$lib/pages/Results.svelte';
@@ -25,13 +25,12 @@
 	let isLaunching = $state(false);
 
 	let isAuthModalOpen = $state(false);
+	let signInCallback = $state<(() => void) | undefined>(undefined);
 	let isSidebarExpanded = $state(false);
 	const sidebarMargin = $derived(isSidebarExpanded ? 'md:ml-80' : 'ml-0 md:ml-12');
 
 	const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
-	let currentUser = $derived(
-		(currentUserResponse.isLoading ? data.currentUser : currentUserResponse.data) ?? null
-	);
+	let currentUser = $derived(currentUserResponse.data ?? data.currentUser ?? null);
 
 	function openAuthModal() {
 		isAuthModalOpen = true;
@@ -43,6 +42,16 @@
 
 	function handleStart() {
 		if (!currentUser) {
+			signInCallback = () => {
+				const interval = setInterval(() => {
+					if (currentUser) {
+						clearInterval(interval);
+						signInCallback = undefined;
+						launchSession();
+					}
+				}, 200);
+			};
+
 			openAuthModal();
 		} else {
 			launchSession();
@@ -59,7 +68,7 @@
 
 		try {
 			const sessionId = await client.action(api.session.create, { config });
-			//
+
 			// Add session ID to URL
 			const url = new URL(window.location.href);
 			url.searchParams.set('session', sessionId);
@@ -102,7 +111,12 @@
 	onAuthClick={openAuthModal}
 />
 
-<AuthModal isOpen={isAuthModalOpen} {currentUser} onClose={closeAuthModal} />
+<AuthModal
+	isOpen={isAuthModalOpen}
+	{currentUser}
+	onClose={closeAuthModal}
+	onSignIn={signInCallback}
+/>
 
 <div class="transition-all duration-300 {sidebarMargin}">
 	{#if !sessionId}

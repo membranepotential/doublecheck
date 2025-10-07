@@ -2,16 +2,15 @@
 	import { authClient } from '$lib/auth-client';
 	import logo from '$lib/assets/logo.svg';
 	import type { User } from '$convex/auth';
-	import { api } from '$convex/_generated/api.js';
-	import { useQuery } from 'convex-svelte';
 
 	interface Props {
 		isOpen: boolean;
 		currentUser: User | null;
 		onClose: () => void;
+		onSignIn?: () => void;
 	}
 
-	let { isOpen, currentUser, onClose }: Props = $props();
+	let { isOpen, currentUser, onClose, onSignIn }: Props = $props();
 
 	// Sign in/up form state
 	let showSignIn = $state(true);
@@ -19,10 +18,6 @@
 	let email = $state('');
 	let password = $state('');
 	let isSubmitting = $state(false);
-
-	// Get balance for authenticated user
-	let balanceResponse = useQuery(api.credit.balance, {});
-	let balance = $derived(balanceResponse.data);
 
 	// Handle form submission
 	async function handlePasswordSubmit(event: Event) {
@@ -36,6 +31,9 @@
 				await authClient.signIn.email(
 					{ email, password },
 					{
+						onSuccess: () => {
+							onSignIn?.();
+						},
 						onError: (ctx) => {
 							alert(ctx.error.message);
 						}
@@ -46,6 +44,9 @@
 				await authClient.signUp.email(
 					{ name, email, password },
 					{
+						onSuccess: () => {
+							onSignIn?.();
+						},
 						onError: (ctx) => {
 							alert(ctx.error.message);
 						}
@@ -138,7 +139,6 @@
 							<h2 class="text-2xl font-geist font-semibold text-app-primary mb-2">
 								{currentUser.name || currentUser.email}
 							</h2>
-							<p class="text-gray-400 font-afacad text-lg">{balance ?? 0} credits</p>
 						</div>
 
 						<!-- Sign Out Button -->
