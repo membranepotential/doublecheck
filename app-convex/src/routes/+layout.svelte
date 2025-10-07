@@ -4,6 +4,8 @@
 	import { createSvelteAuthClient } from '@mmailaender/convex-better-auth-svelte/svelte';
 	import { authClient } from '$lib/auth-client';
 
+	export const trailingSlash = 'always';
+
 	let { children } = $props();
 
 	createSvelteAuthClient({ authClient });
