@@ -1,8 +1,8 @@
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
-import { Id } from './_generated/dataModel';
-import { ActionCtx, internalAction } from './_generated/server';
+import type { Id } from './_generated/dataModel';
+import { type ActionCtx, internalAction } from './_generated/server';
 
 import { type AnthropicConfig, anthropicConfigSchema } from './config';
 

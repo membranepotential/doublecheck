@@ -1,11 +1,12 @@
-import { WorkflowManager, WorkflowStep } from '@convex-dev/workflow';
+import { WorkflowManager, type WorkflowStep } from '@convex-dev/workflow';
 import { v } from 'convex/values';
+
 import { components, internal } from './_generated/api';
+import type { Id } from './_generated/dataModel';
 import { internalAction } from './_generated/server';
-import { anthropicConfigSchema, configSchema } from './config';
+
 import { CaptionBuffer } from './captionBuffer';
-import { Id } from './_generated/dataModel';
-import { type Config } from './config';
+import { anthropicConfigSchema, configSchema, type Config } from './config';
 
 export const workflow = new WorkflowManager(components.workflow);
 

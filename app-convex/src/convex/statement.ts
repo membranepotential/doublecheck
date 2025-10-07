@@ -2,7 +2,12 @@ import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { ActionCtx, internalAction, internalMutation, internalQuery } from './_generated/server';
+import {
+	type ActionCtx,
+	internalAction,
+	internalMutation,
+	internalQuery
+} from './_generated/server';
 
 import { anthropicConfigSchema, type AnthropicConfig } from './config';
 
