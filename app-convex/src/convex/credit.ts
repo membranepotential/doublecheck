@@ -1,6 +1,6 @@
 import { v } from 'convex/values';
 import { internal } from './_generated/api';
-import { internalQuery, mutation, query } from './_generated/server';
+import { internalMutation, internalQuery, mutation, query } from './_generated/server';
 import { authComponent } from './auth';
 
 export const add = mutation({
@@ -10,17 +10,30 @@ export const add = mutation({
 	}
 });
 
+export const generate = internalMutation({
+	args: { credit: v.number() },
+	handler: async (ctx, { credit }) => {
+		return ctx.db.insert('credits', { user: '', credit: BigInt(credit) });
+	}
+});
+
 export const redeem = mutation({
-	args: { code: v.id('credits') },
+	args: { code: v.string() },
 	handler: async (ctx, { code }) => {
 		const user = await authComponent.getAuthUser(ctx);
 
-		const credit = await ctx.db.get(code);
-		if (credit?.user == '') {
-			await ctx.db.patch(code, { user: user._id });
-		} else {
-			throw new Error('Invalid or already redeemed code');
+		const id = ctx.db.normalizeId('credits', code);
+		if (!id) {
+			return { success: false };
 		}
+
+		const credit = await ctx.db.get(id);
+		if (!credit || credit.user != '') {
+			return { success: false };
+		}
+
+		await ctx.db.patch(id, { user: user._id });
+		return { success: true, credits: credit.credit };
 	}
 });
 

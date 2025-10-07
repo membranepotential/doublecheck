@@ -27,7 +27,6 @@
 	let currentPage = $state(0);
 
 	// Get balance for authenticated user
-	$inspect(currentUser);
 	let balanceResponse = useQuery(api.credit.balance, {});
 	let balance = $derived(balanceResponse?.data ?? null);
 

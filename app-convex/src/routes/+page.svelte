@@ -6,7 +6,7 @@
 	import { api } from '$convex/_generated/api.js';
 	import type { Id } from '$convex/_generated/dataModel.js';
 
-	import AuthModal from '$lib/components/AuthModal.svelte';
+	import AuthModal from '$lib/components/modals/AuthModal.svelte';
 	import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import { config } from '$lib/config.svelte';
@@ -24,7 +24,7 @@
 	let audioSource = $state<AudioSourceSelection>({ type: 'microphone' });
 	let isLaunching = $state(false);
 
-	let isAuthModalOpen = $state(false);
+	let authModal: AuthModal;
 	let signInCallback = $state<(() => void) | undefined>(undefined);
 	let isSidebarExpanded = $state(false);
 	const sidebarMargin = $derived(isSidebarExpanded ? 'md:ml-80' : 'ml-0 md:ml-12');
@@ -33,11 +33,7 @@
 	let currentUser = $derived(currentUserResponse.data ?? data.currentUser ?? null);
 
 	function openAuthModal() {
-		isAuthModalOpen = true;
-	}
-
-	function closeAuthModal() {
-		isAuthModalOpen = false;
+		authModal.open();
 	}
 
 	function handleStart() {
@@ -111,12 +107,7 @@
 	onAuthClick={openAuthModal}
 />
 
-<AuthModal
-	isOpen={isAuthModalOpen}
-	{currentUser}
-	onClose={closeAuthModal}
-	onSignIn={signInCallback}
-/>
+<AuthModal bind:this={authModal} {currentUser} onSignIn={signInCallback} />
 
 <div class="transition-all duration-300 {sidebarMargin}">
 	{#if !sessionId}
