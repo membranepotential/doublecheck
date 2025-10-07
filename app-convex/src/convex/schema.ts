@@ -26,13 +26,13 @@ export const sessionSchema = {
 	stopped: v.optional(v.number()),
 	transcription: v.object({
 		id: v.string(),
-		websocket: v.string()
+		websocket: v.string(),
+		billingTime: v.optional(v.number())
 	}),
 	worker: v.optional(vWorkflowId)
 };
 
 export const captionSchema = {
-	user: v.string(),
 	session: v.id('sessions'),
 	id: v.string(),
 	final: v.boolean(),
@@ -66,11 +66,13 @@ export const statementSchema = {
 };
 
 export default defineSchema({
-	sessions: defineTable(sessionSchema).index('by_user', ['user']),
+	sessions: defineTable(sessionSchema)
+		.index('by_user', ['user'])
+		.index('by_transcription', ['transcription.id']),
 	statements: defineTable(statementSchema).index('by_session', ['user', 'session']),
 	captions: defineTable(captionSchema)
-		.index('by_session', ['user', 'session', 'start'])
-		.index('by_utterance', ['user', 'session', 'id']),
+		.index('by_session', ['session', 'start'])
+		.index('by_utterance', ['session', 'id']),
 	credits: defineTable({
 		user: v.string(),
 		credit: v.int64()

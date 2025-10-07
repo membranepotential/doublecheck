@@ -12,6 +12,7 @@ export class AudioSessionManager extends EventTarget {
 	constructor() {
 		super();
 		this.handleAudio = this.handleAudio.bind(this);
+		this.handleEnded = this.handleEnded.bind(this);
 
 		$effect(() => {
 			if (this.audioSource && this.transcriptionSocket) {
@@ -34,6 +35,7 @@ export class AudioSessionManager extends EventTarget {
 			}
 
 			this.audioSource.addEventListener('audio', this.handleAudio);
+			this.audioSource.addEventListener('ended', this.handleEnded);
 
 			this.dispatchEvent(new Event('sourceConnected'));
 		} catch (err) {
@@ -46,6 +48,11 @@ export class AudioSessionManager extends EventTarget {
 		this.transcriptionSocket?.send((event as MessageEvent).data);
 	}
 
+	handleEnded() {
+		this.close();
+		this.disconnect();
+	}
+
 	async connect(url: string, sessionId: Id<'sessions'>) {
 		this.disconnect();
 		this.transcriptionSocket = new TranscriptionSocket(url, sessionId);
@@ -55,7 +62,6 @@ export class AudioSessionManager extends EventTarget {
 
 	disconnect() {
 		if (this.transcriptionSocket) {
-			console.log('Disconnecting transcription socket');
 			this.transcriptionSocket.close();
 			this.transcriptionSocket = null;
 

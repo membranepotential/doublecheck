@@ -1,23 +1,26 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-
 	interface Props {
 		startTime: number; // Timestamp in milliseconds
+		endTime?: number; // Optional end time to stop the clock
 	}
 
-	let { startTime }: Props = $props();
+	let { startTime, endTime }: Props = $props();
 
-	let elapsedTimeMS = $state(Math.floor(Date.now() - startTime));
+	let dueTime = $state(endTime ?? Date.now());
+	let elapsedTimeMS = $derived(Math.floor(dueTime - startTime));
 	let minutes = $derived(Math.floor(elapsedTimeMS / 60000));
 	let seconds = $derived(Math.floor((elapsedTimeMS % 60000) / 1000));
 	let paddedSeconds = $derived(seconds.toString().padStart(2, '0'));
 
-	onMount(() => {
-		const interval = setInterval(() => {
-			elapsedTimeMS = Math.floor(Date.now() - startTime);
-		}, 1000);
-
-		return () => clearInterval(interval);
+	$effect(() => {
+		if (endTime) {
+			dueTime = endTime;
+		} else {
+			const interval = setInterval(() => {
+				dueTime = Date.now();
+			}, 1000);
+			return () => clearInterval(interval);
+		}
 	});
 </script>
 

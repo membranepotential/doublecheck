@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { useQuery } from 'convex-svelte';
+	import { untrack } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { quintOut } from 'svelte/easing';
 	import { fly } from 'svelte/transition';
@@ -16,17 +17,15 @@
 	import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
 	// import PopularTopics from '$lib/components/PopularTopics.svelte';
 	import ResultRow from '$lib/components/ResultRow.svelte';
-	import { untrack } from 'svelte';
-	import type { User } from '$convex/auth';
 
 	interface Props {
 		sessionId: Id<'sessions'>;
 		audioSource: AudioSourceSelection;
 		onReady?: () => void;
-		stop: () => void;
+		exit: () => void;
 	}
 
-	let { sessionId, audioSource, onReady, stop }: Props = $props();
+	let { sessionId, audioSource, onReady, exit }: Props = $props();
 
 	const query = useQuery(api.session.view, { session: sessionId });
 	const session = $derived(!query.isLoading ? query.data : null);
@@ -59,25 +58,23 @@
 	$effect(() => {
 		if (sessionState === 'running' && audioSessionManager.audioSource) {
 			audioSessionManager.audioSource.addEventListener('level', (event) => {
-				const level = (event as MessageEvent).data;
-				waveform?.addLevel(level.level);
+				const level = (event as MessageEvent).data.level;
+				waveform?.addLevel(level);
 			});
 
-			// When audio ends, keep adding zero levels to simulate silence
-			let intervalId: ReturnType<typeof setInterval>;
-			audioSessionManager.audioSource.addEventListener('ended', () => {
-				intervalId = setInterval(() => {
-					if (waveform) {
-						waveform.addLevel(0);
+			audioSessionManager.addEventListener('socketDisconnected', () => {
+				let counter = 0;
+
+				const afterDisconnect = () => {
+					waveform?.addLevel(0);
+					counter++;
+					if (counter < 5) {
+						setTimeout(afterDisconnect, 200);
 					}
-				}, 200);
-			});
+				};
 
-			return () => {
-				if (intervalId) {
-					clearInterval(intervalId);
-				}
-			};
+				setTimeout(afterDisconnect, 200);
+			});
 		}
 	});
 
@@ -99,7 +96,7 @@
 	<!-- Left: Back Button -->
 	<div class="flex items-center justify-start">
 		<button
-			onclick={stop}
+			onclick={exit}
 			class="flex items-center gap-2 text-app-secondary hover:text-app-primary transition-colors cursor-pointer"
 			aria-label="Stop session and go back"
 		>
@@ -120,10 +117,11 @@
 	<div class="flex items-center justify-end gap-6 h-full">
 		{#if sessionState === 'running'}
 			<AudioWaveform barCount={5} bind:this={waveform} />
-			<ElapsedTimeClock startTime={sessionStartTime} />
 		{:else if sessionState === 'stopped'}
 			<!-- TODO: Toolbar for stopped session -->
 		{/if}
+
+		<ElapsedTimeClock startTime={sessionStartTime} endTime={session?.stopped} />
 	</div>
 </header>
 

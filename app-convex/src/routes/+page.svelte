@@ -87,10 +87,7 @@
 		goto(url.pathname + url.search, { replaceState: false });
 	}
 
-	async function stopSession() {
-		if (sessionId) {
-			await client.action(api.session.stop, { session: sessionId });
-		}
+	function exitSession() {
 		isLaunching = false;
 
 		// Clear session ID from URL
@@ -113,6 +110,6 @@
 	{#if !sessionId}
 		<Home bind:audioSource dim={isLaunching} onStart={handleStart} />
 	{:else}
-		<Results {sessionId} {audioSource} onReady={sessionReady} stop={stopSession} />
+		<Results {sessionId} {audioSource} onReady={sessionReady} exit={exitSession} />
 	{/if}
 </div>

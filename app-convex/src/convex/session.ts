@@ -45,7 +45,7 @@ export const create = action({
 		await ctx.runMutation(internal.session.updateWorker, { session, worker });
 
 		const duration = 60 * 60 * 1000; // 1 hour in milliseconds
-		await ctx.scheduler.runAfter(duration, api.session.stop, { session });
+		await ctx.scheduler.runAfter(duration, internal.session.stop, { session });
 
 		return session;
 	}
@@ -69,7 +69,11 @@ export const update = internalMutation({
 	args: {
 		session: v.id('sessions'),
 		stopped: v.optional(v.number()),
-		transcription: v.object({ id: v.string(), websocket: v.string() }),
+		transcription: v.object({
+			id: v.string(),
+			websocket: v.string(),
+			billingTime: v.optional(v.number())
+		}),
 		worker: v.optional(vWorkflowId)
 	},
 	handler: async (ctx, { session, ...updates }) => {
@@ -84,8 +88,8 @@ export const updateWorker = internalMutation({
 	}
 });
 
-export const internalStop = internalAction({
-	args: { session: v.id('sessions') },
+export const stop = internalAction({
+	args: { session: v.id('sessions'), billingTime: v.optional(v.number()) },
 	handler: async (ctx, args): Promise<void> => {
 		console.log(`Stopping session ${args.session}`);
 
@@ -111,21 +115,14 @@ export const internalStop = internalAction({
 	}
 });
 
-export const stop = action({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, args): Promise<void> => {
-		// Authenticate user and authorize for session
-		const session = await ctx.runQuery(api.session.get, { session: args.session });
-
-		// Stop session
-		await ctx.runAction(internal.session.internalStop, { session: session._id });
-	}
-});
-
-export const addUsage = internalMutation({
-	args: { ...usageSchema },
-	handler: async (ctx, args) => {
-		await ctx.db.insert('usage', args);
+export const setTranscriptionBillingTime = internalMutation({
+	args: { session: v.id('sessions'), billingTime: v.number() },
+	handler: async (ctx, { session, billingTime }) => {
+		const sess = await ctx.db.get(session);
+		if (!sess) {
+			throw new Error('Session not found');
+		}
+		return await ctx.db.patch(session, { transcription: { ...sess.transcription, billingTime } });
 	}
 });
 
@@ -152,7 +149,7 @@ export const delete_ = internalMutation({
 		// Delete related captions
 		const captions = await ctx.db
 			.query('captions')
-			.withIndex('by_session', (q) => q.eq('user', session.user).eq('session', id))
+			.withIndex('by_session', (q) => q.eq('session', id))
 			.collect();
 
 		await Promise.all(
@@ -227,6 +224,16 @@ export const getByUser = query({
 			.withIndex('by_user', (q) => q.eq('user', user._id))
 			.order('desc')
 			.collect();
+	}
+});
+
+export const getByTranscription = internalQuery({
+	args: { transcription: v.string() },
+	handler: async (ctx, { transcription }) => {
+		return await ctx.db
+			.query('sessions')
+			.withIndex('by_transcription', (q) => q.eq('transcription.id', transcription))
+			.first();
 	}
 });
 

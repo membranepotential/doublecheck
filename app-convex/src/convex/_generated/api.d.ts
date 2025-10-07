@@ -11,6 +11,7 @@
 import type * as anthropic from "../anthropic.js";
 import type * as auth from "../auth.js";
 import type * as caption from "../caption.js";
+import type * as captionBuffer from "../captionBuffer.js";
 import type * as check from "../check.js";
 import type * as config from "../config.js";
 import type * as credit from "../credit.js";
@@ -37,6 +38,7 @@ declare const fullApi: ApiFromModules<{
   anthropic: typeof anthropic;
   auth: typeof auth;
   caption: typeof caption;
+  captionBuffer: typeof captionBuffer;
   check: typeof check;
   config: typeof config;
   credit: typeof credit;

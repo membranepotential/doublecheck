@@ -1,71 +1,54 @@
-import { WorkflowManager } from '@convex-dev/workflow';
+import { WorkflowManager, WorkflowStep } from '@convex-dev/workflow';
 import { v } from 'convex/values';
 import { components, internal } from './_generated/api';
-import { type Doc } from './_generated/dataModel';
 import { internalAction } from './_generated/server';
 import { anthropicConfigSchema, configSchema } from './config';
+import { CaptionBuffer } from './captionBuffer';
+import { Id } from './_generated/dataModel';
+import { type Config } from './config';
 
 export const workflow = new WorkflowManager(components.workflow);
 
-class CaptionBuffer {
-	context: string = '';
-	query: Doc<'captions'>[] = [];
+async function collectCaptions(
+	step: WorkflowStep,
+	session: Id<'sessions'>,
+	captionBuffer: CaptionBuffer
+) {
+	const captions = await step.runQuery(internal.caption.list, {
+		session,
+		after: captionBuffer.cursor
+	});
+	captionBuffer.addCaptions(captions);
+}
 
-	maxContextLength: number;
-	minQueryLength: number;
-	queryLength: number = 0;
-	cursor: number = 0;
+async function processStatements(
+	step: WorkflowStep,
+	user: string,
+	session: Id<'sessions'>,
+	topics: Set<string>,
+	captionBuffer: CaptionBuffer,
+	config: Config
+) {
+	const prompt = captionBuffer.getPrompt();
 
-	constructor(maxContextLength: number, minQueryLength: number) {
-		this.maxContextLength = maxContextLength;
-		this.minQueryLength = minQueryLength;
+	const statements = await step.runAction(internal.statement.extract, {
+		user,
+		session,
+		text: prompt,
+		topics: Array.from(topics),
+		config: config.statementExtraction
+	});
+
+	if (statements.length) {
+		captionBuffer.flushQuery();
+
+		await step.runAction(internal.pipeline.runFactChecker, {
+			statements: statements.map((s) => ({ _id: s._id, claim: s.claim })),
+			config: config.factChecking
+		});
 	}
 
-	addCaptions(captions: Doc<'captions'>[]) {
-		for (const caption of captions) {
-			this.query.push(caption);
-			this.queryLength += caption.text.length;
-			this.cursor = caption.end;
-		}
-	}
-
-	pruneContext() {
-		if (this.context.length > this.maxContextLength) {
-			this.context = this.context.slice(-this.maxContextLength);
-
-			// Split on word boundary to avoid cutting words in half
-			const firstSpace = this.context.match(/\s/);
-			if (firstSpace && firstSpace.index) {
-				this.context = this.context.slice(firstSpace.index + 1);
-			}
-		}
-	}
-
-	concatQuery(): string {
-		return this.query
-			.map((c) => c.text)
-			.join(' ')
-			.trim();
-	}
-
-	queryReady(): boolean {
-		return this.queryLength >= this.minQueryLength;
-	}
-
-	getPrompt(): string {
-		this.pruneContext();
-		const contextPrompt = this.context.length ? `<context>${this.context}</context>\n` : ``;
-		const queryPrompt = `<query>${this.concatQuery()}</query>`;
-		return `${contextPrompt}${queryPrompt}`;
-	}
-
-	flushQuery() {
-		this.context += ' ' + this.concatQuery();
-		this.pruneContext();
-
-		this.query = [];
-		this.queryLength = 0;
-	}
+	return statements;
 }
 
 export const sessionWorker = workflow.define({
@@ -78,49 +61,31 @@ export const sessionWorker = workflow.define({
 			const creditBalance = await step.runQuery(internal.credit.internalBalance, { user });
 			if (creditBalance <= 0) {
 				console.log(`User ${user} has insufficient credits. Stopping session worker.`);
-				await step.runAction(internal.session.internalStop, { session });
+				await step.runAction(internal.session.stop, { session });
 				break;
 			}
 
-			const captions = await step.runQuery(internal.caption.list, {
-				user,
-				session,
-				after: captionBuffer.cursor
-			});
-
-			if (!captions.length) {
-				continue;
-			}
-
-			captionBuffer.addCaptions(captions);
+			await collectCaptions(step, session, captionBuffer);
 
 			if (captionBuffer.queryReady()) {
-				const prompt = captionBuffer.getPrompt();
-
-				// console.log('Collected text:', text);
-				const statements = await step.runAction(internal.statement.extract, {
+				const statements = await processStatements(
+					step,
 					user,
 					session,
-					text: prompt,
-					config: config.statementExtraction,
-					topics: Array.from(topics)
-				});
-				// console.log('Extracted statements:', statements);
+					topics,
+					captionBuffer,
+					config
+				);
 
-				if (statements.length) {
-					captionBuffer.flushQuery();
-
-					for (const stmt of statements) {
-						topics.add(stmt.topic);
-					}
-
-					await step.runAction(internal.pipeline.runFactChecker, {
-						statements: statements.map((s) => ({ _id: s._id, claim: s.claim })),
-						config: config.factChecking
-					});
+				for (const stmt of statements) {
+					topics.add(stmt.topic);
 				}
 			}
 		}
+
+		// Final processing after session ends
+		await collectCaptions(step, session, captionBuffer);
+		await processStatements(step, user, session, topics, captionBuffer, config);
 	}
 });
 

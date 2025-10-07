@@ -1,8 +1,14 @@
 import { v } from 'convex/values';
+import { api, internal } from './_generated/api';
 import { type Doc } from './_generated/dataModel';
-import { internalAction, internalQuery, mutation, query } from './_generated/server';
+import {
+	httpAction,
+	internalAction,
+	internalMutation,
+	internalQuery,
+	query
+} from './_generated/server';
 
-import { authComponent } from './auth';
 import { transcriptionConfigSchema } from './config';
 
 const captionCreateSchema = {
@@ -14,43 +20,84 @@ const captionCreateSchema = {
 	text: v.string()
 };
 
-export const add = mutation({
+export const upsert = internalMutation({
 	args: captionCreateSchema,
 	handler: async (ctx, caption) => {
-		const user = await authComponent.getAuthUser(ctx);
-		await ctx.db.insert('captions', { user: user._id, ...caption });
-	}
-});
-
-export const upsert = mutation({
-	args: captionCreateSchema,
-	handler: async (ctx, caption) => {
-		const user = await authComponent.getAuthUser(ctx);
 		const captionResult = await ctx.db
 			.query('captions')
-			.withIndex('by_utterance', (q) =>
-				q.eq('user', user._id).eq('session', caption.session).eq('id', caption.id)
-			)
+			.withIndex('by_utterance', (q) => q.eq('session', caption.session).eq('id', caption.id))
 			.first();
 
 		if (captionResult) {
-			await ctx.db.replace(captionResult._id, { user: user._id, ...caption });
+			await ctx.db.replace(captionResult._id, caption);
 		} else {
-			await ctx.db.insert('captions', { user: user._id, ...caption });
+			await ctx.db.insert('captions', caption);
 		}
 	}
 });
 
+export const gladiaCallback = httpAction(async (ctx, request) => {
+	const { event, payload } = await request.json();
+	// console.log('Received Gladia callback:', event, payload);
+
+	const findSession = async () => {
+		const session = await ctx.runQuery(internal.session.getByTranscription, {
+			transcription: payload.session_id
+		});
+
+		if (!session) {
+			throw new Error(`No session found for transcription ID: ${payload.session_id}`);
+		}
+
+		return session._id;
+	};
+
+	try {
+		switch (event) {
+			case 'live.transcript': {
+				const session = await findSession();
+				const { id, is_final, utterance } = payload.data;
+				const caption = {
+					session,
+					id,
+					final: is_final,
+					text: utterance.text.trim(),
+					start: utterance.start,
+					end: utterance.end
+				};
+				await ctx.runMutation(internal.caption.upsert, caption);
+				break;
+			}
+			case 'live.end_session': {
+				const session = await findSession();
+				await ctx.runAction(internal.session.stop, { session });
+				break;
+			}
+			case 'live.post_final_transcript': {
+				const session = await findSession();
+				await ctx.runMutation(internal.session.setTranscriptionBillingTime, {
+					session,
+					billingTime: payload.data.metadata.billing_time
+				});
+				break;
+			}
+		}
+	} catch (error) {
+		console.error('Error processing Gladia callback:', error);
+	}
+
+	return new Response('OK', { status: 200 });
+});
+
 export const list = internalQuery({
 	args: {
-		user: v.string(),
 		session: v.id('sessions'),
 		after: v.number()
 	},
-	handler: async (ctx, { user, session, after }): Promise<Array<Doc<'captions'>>> => {
+	handler: async (ctx, { session, after }): Promise<Array<Doc<'captions'>>> => {
 		return await ctx.db
 			.query('captions')
-			.withIndex('by_session', (q) => q.eq('user', user).eq('session', session).gte('start', after))
+			.withIndex('by_session', (q) => q.eq('session', session).gte('start', after))
 			.order('asc')
 			.collect();
 	}
@@ -62,10 +109,15 @@ export const recent = query({
 		n: v.number()
 	},
 	handler: async (ctx, { session, n }): Promise<Array<Doc<'captions'>>> => {
-		const user = await authComponent.getAuthUser(ctx);
+		try {
+			await ctx.runQuery(api.session.get, { session });
+		} catch {
+			throw new Error('Session not found or access denied');
+		}
+
 		return await ctx.db
 			.query('captions')
-			.withIndex('by_session', (q) => q.eq('user', user._id).eq('session', session))
+			.withIndex('by_session', (q) => q.eq('session', session))
 			.order('desc')
 			.take(n);
 	}
@@ -104,9 +156,18 @@ export const startTranscription = internalAction({
 				channels: 1,
 				messages_config: {
 					receive_partial_transcripts: false,
-					receive_final_transcripts: true,
-					receive_realtime_processing_events: true,
+					receive_final_transcripts: false,
+					receive_realtime_processing_events: false,
 					receive_acknowledgments: false
+				},
+				callback: true,
+				callback_config: {
+					url: `${process.env.CONVEX_SITE_URL}/transcription`,
+					receive_partial_transcripts: false,
+					receive_final_transcripts: true,
+					receive_realtime_processing_events: false,
+					receive_acknowledgments: false,
+					receive_lifecycle_events: true
 				}
 			})
 		});
