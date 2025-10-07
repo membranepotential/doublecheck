@@ -58,7 +58,7 @@
 					<div class="text-sm text-white font-afacad font-medium truncate">
 						{currentUser.name || currentUser.email}
 					</div>
-					<div class="text-sm text-stone-400 font-afacad">{balance ?? 0} credits</div>
+					<div class="text-sm text-stone-400 font-afacad">{Math.round(balance ?? 0)} credits</div>
 				</div>
 				<svg
 					class="w-4 h-4 text-stone-400 flex-shrink-0 transition-transform"
@@ -67,7 +67,12 @@
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M19 9l-7 7-7-7"
+					/>
 				</svg>
 			</button>
 

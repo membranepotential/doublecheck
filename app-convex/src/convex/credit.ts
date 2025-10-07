@@ -53,7 +53,7 @@ export const internalBalance = internalQuery({
 		const now = Date.now();
 		const totalRuntime = sessions.reduce((sum, session) => {
 			const end = session.stopped ?? now;
-			const runtime = Math.ceil((end - session._creationTime) / 60000);
+			const runtime = (end - session._creationTime) / 60000;
 			return sum + runtime;
 		}, 0);
 
