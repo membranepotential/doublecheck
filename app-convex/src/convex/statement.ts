@@ -12,6 +12,7 @@ Each statement is a full sentence that contains a single verifiable/falsifiable 
 
 The previous context of the text is given in <context> tags; do not extract statements from the <context> section.
 Use the <context> to resolve and replace pronouns and other references in the <query>.
+Do not extract duplicate statements.
 
 You also state the topic of the conversational context of the statements.
 Existing topics are given as set in <topic> tags.
