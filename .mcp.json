@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "svelte": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "@sveltejs/mcp"
+      ],
+      "env": {}
+    },
+    "convex": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "convex",
+        "mcp",
+        "start"
+      ]
+    }
+  }
+}

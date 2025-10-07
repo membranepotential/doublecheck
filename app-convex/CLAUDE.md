@@ -1,4 +1,6 @@
-# FactBuddy - SvelteKit + Convex Project
+# DoubleCheck
+
+DoubleCheck is a live fact checking web app.
 
 ## Tech Stack
 
@@ -48,11 +50,6 @@ npx convex deploy    # Deploy Convex functions to production
 - **Database**: NoSQL document database
 - **Real-time**: Automatic subscription updates
 - Always run `npx convex dev` alongside `npm run dev` for full functionality
-
-## Current Known Issues
-
-- Convex configuration was pointing to wrong functions directory (`src/convex/` vs `convex/`)
-- Make sure to run both dev servers: SvelteKit (`npm run dev`) and Convex (`npx convex dev`)
 
 ## SvelteKit Conventions
 
