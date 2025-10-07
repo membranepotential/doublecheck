@@ -17,6 +17,7 @@
 	// import PopularTopics from '$lib/components/PopularTopics.svelte';
 	import ResultRow from '$lib/components/ResultRow.svelte';
 	import { untrack } from 'svelte';
+	import type { User } from '$convex/auth';
 
 	interface Props {
 		sessionId: Id<'sessions'>;

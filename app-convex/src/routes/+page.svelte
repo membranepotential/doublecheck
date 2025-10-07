@@ -7,7 +7,8 @@
 	import type { Id } from '$convex/_generated/dataModel.js';
 
 	import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
-	import AuthGuard from '$lib/components/auth/AuthGuard.svelte';
+	import Sidebar from '$lib/components/Sidebar.svelte';
+	import AuthModal from '$lib/components/auth/AuthModal.svelte';
 	import { config } from '$lib/config.svelte';
 	import Home from '$lib/pages/Home.svelte';
 	import Results from '$lib/pages/Results.svelte';
@@ -23,8 +24,30 @@
 	let audioSource = $state<AudioSourceSelection>({ type: 'microphone' });
 	let isLaunching = $state(false);
 
+	let isAuthModalOpen = $state(false);
+	let isSidebarExpanded = $state(false);
+	const sidebarMargin = $derived(isSidebarExpanded ? 'md:ml-80' : 'ml-0 md:ml-12');
+
 	const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
-	let currentUser = $derived(currentUserResponse.data ?? data.currentUser);
+	let currentUser = $derived(
+		(currentUserResponse.isLoading ? data.currentUser : currentUserResponse.data) ?? null
+	);
+
+	function openAuthModal() {
+		isAuthModalOpen = true;
+	}
+
+	function closeAuthModal() {
+		isAuthModalOpen = false;
+	}
+
+	function handleStart() {
+		if (!currentUser) {
+			openAuthModal();
+		} else {
+			launchSession();
+		}
+	}
 
 	async function launchSession() {
 		if (audioSource.type === 'file' && !audioSource.file) {
@@ -72,18 +95,19 @@
 	}
 </script>
 
-<AuthGuard {currentUser}>
-	{#snippet children(currentUser)}
-		{#if !sessionId}
-			<Home
-				bind:audioSource
-				{currentUser}
-				dim={isLaunching}
-				launch={launchSession}
-				onSessionSelect={handleSessionSelect}
-			/>
-		{:else}
-			<Results {sessionId} {audioSource} onReady={sessionReady} stop={stopSession} />
-		{/if}
-	{/snippet}
-</AuthGuard>
+<Sidebar
+	{currentUser}
+	bind:isExpanded={isSidebarExpanded}
+	onSessionSelect={handleSessionSelect}
+	onAuthClick={openAuthModal}
+/>
+
+<AuthModal isOpen={isAuthModalOpen} {currentUser} onClose={closeAuthModal} />
+
+<div class="transition-all duration-300 {sidebarMargin}">
+	{#if !sessionId}
+		<Home bind:audioSource dim={isLaunching} onStart={handleStart} />
+	{:else}
+		<Results {sessionId} {audioSource} onReady={sessionReady} stop={stopSession} />
+	{/if}
+</div>

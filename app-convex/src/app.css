@@ -1,6 +1,24 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
+@theme {
+	/* Custom colors */
+	--color-app-primary: #d2d2d2;
+	--color-app-secondary: #9ca3af;
+	--color-app-muted: #6b7370;
+	--color-app-bg: #0c0f0e;
+	--color-app-border: #2a332e;
+
+	--color-card-bg: #1a1f1c;
+
+	--color-accent-500: #ef4444;
+	--color-accent-600: #dc2626;
+
+	/* Custom font families */
+	--font-family-geist: 'Geist Mono', monospace;
+	--font-family-afacad: 'Afacad', sans-serif;
+}
+
 html,
 body {
 	height: 100%;
@@ -9,7 +27,7 @@ body {
 }
 
 body {
-	font-family: 'Afacad', sans-serif;
+	font-family: var(--font-family-afacad);
 	background-color: #070e0e;
 	color: rgb(210, 210, 210);
 }
@@ -20,16 +38,10 @@ h3,
 h4,
 h5,
 h6 {
-	font-family: 'Geist Mono', monospace;
-}
-
-.font-geist-mono {
-	font-family: 'Geist Mono', monospace;
+	font-family: var(--font-family-geist);
 }
 
 .truncate-text {
 	display: -webkit-box;
-	/* -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1; */
 	overflow: hidden;
 }

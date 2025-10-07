@@ -1,91 +1,138 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { useQuery } from 'convex-svelte';
+	import { api } from '$convex/_generated/api.js';
+	import type { Id } from '$convex/_generated/dataModel.js';
+	import type { User } from '$convex/auth';
+	import SidebarCollapsed from './sidebar/SidebarCollapsed.svelte';
+	import SidebarHeader from './sidebar/SidebarHeader.svelte';
+	import SessionHistoryList from './sidebar/SessionHistoryList.svelte';
+	import SidebarPagination from './sidebar/SidebarPagination.svelte';
+	import SidebarUserSection from './sidebar/SidebarUserSection.svelte';
 
 	interface Props {
-		isOpen: boolean;
-		onClose: () => void;
-		title: string;
-		side?: 'left' | 'right';
-		children: Snippet;
+		currentUser: User | null;
+		onSessionSelect: (sessionId: Id<'sessions'>) => void;
+		onAuthClick: () => void;
+		isExpanded?: boolean;
 	}
 
-	let { isOpen, onClose, title, side = 'right', children }: Props = $props();
+	let {
+		currentUser,
+		onSessionSelect,
+		onAuthClick,
+		isExpanded = $bindable(false)
+	}: Props = $props();
 
-	let shouldRender = $state(false);
-	let isAnimating = $state(false);
+	const ITEMS_PER_PAGE = 10;
+	let currentPage = $state(0);
 
-	$effect(() => {
-		if (isOpen) {
-			shouldRender = true;
-			setTimeout(() => (isAnimating = true), 10);
-		} else {
-			isAnimating = false;
-			setTimeout(() => (shouldRender = false), 300);
+	// Get balance for authenticated user
+	let balanceResponse = useQuery(api.credit.balance, {});
+	let balance = $derived(balanceResponse.data);
+
+	// Query sessions with topics for this client
+	const query = $derived(
+		useQuery(api.session.getWithTopics, {
+			limit: ITEMS_PER_PAGE,
+			offset: currentPage * ITEMS_PER_PAGE
+		})
+	);
+
+	// Pagination
+	const totalSessions = $derived(query?.data?.total || 0);
+	const totalPages = $derived(Math.ceil(totalSessions / ITEMS_PER_PAGE));
+	const sessions = $derived(query?.data?.sessions || []);
+
+	// Get user initials
+	const userInitials = $derived.by(() => {
+		if (!currentUser) return '';
+		const name = currentUser.name || currentUser.email || '';
+		const parts = name.split(' ');
+		if (parts.length >= 2) {
+			return (parts[0][0] + parts[1][0]).toUpperCase();
 		}
+		return name.slice(0, 2).toUpperCase();
 	});
 
-	const sideClasses = $derived(
-		{
-			left: 'left-0 border-r',
-			right: 'right-0 border-l'
-		}[side]
-	);
+	function nextPage() {
+		if (currentPage < totalPages - 1) {
+			currentPage++;
+		}
+	}
 
-	const transformClasses = $derived(
-		{
-			left: {
-				open: 'translate-x-0',
-				closed: '-translate-x-full'
-			},
-			right: {
-				open: 'translate-x-0',
-				closed: 'translate-x-full'
-			}
-		}[side]
-	);
+	function prevPage() {
+		if (currentPage > 0) {
+			currentPage--;
+		}
+	}
+
+	function handleSessionClick(sessionId: Id<'sessions'>) {
+		onSessionSelect(sessionId);
+	}
+
+	function toggleSidebar() {
+		isExpanded = !isExpanded;
+	}
 </script>
 
-<!-- Backdrop -->
-{#if isOpen}
+<!-- Backdrop for mobile -->
+{#if isExpanded}
 	<div
-		class="fixed inset-0 bg-black/50 z-40 transition-opacity"
-		onclick={onClose}
+		class="md:hidden fixed inset-0 bg-black/50 z-40 transition-opacity"
+		onclick={toggleSidebar}
 		role="button"
 		tabindex="0"
-		onkeydown={(e) => e.key === 'Escape' && onClose()}
+		onkeydown={(e) => e.key === 'Escape' && toggleSidebar()}
 	></div>
 {/if}
 
-<!-- Sidebar -->
-{#if shouldRender}
+<aside
+	class="fixed top-0 left-0 h-screen bg-stone-950 border-r border-stone-800 z-50 transition-all duration-300 ease-in-out"
+	class:w-80={isExpanded}
+	class:w-0={!isExpanded}
+	class:md:w-12={!isExpanded}
+>
+	<!-- Collapsed state (always rendered, positioned absolutely) -->
 	<div
-		class="fixed top-0 h-screen w-80 bg-stone-950 border-stone-800 z-50 flex flex-col transform transition-transform duration-300 ease-in-out {sideClasses}"
-		class:translate-x-0={isAnimating && transformClasses.open}
-		class:-translate-x-full={!isAnimating && side === 'left'}
-		class:translate-x-full={!isAnimating && side === 'right'}
+		class="absolute inset-0 flex flex-col transition-opacity duration-300"
+		class:opacity-0={isExpanded}
+		class:pointer-events-none={isExpanded}
 	>
-		<!-- Header -->
-		<div class="flex items-center justify-between p-4 border-b border-stone-800">
-			<h2 class="text-md font-geist font-semibold text-white">{title}</h2>
-			<button
-				onclick={onClose}
-				class="p-1 rounded-lg hover:bg-stone-700 text-gray-400 hover:text-white transition-colors"
-				aria-label="Close {title.toLowerCase()}"
-			>
-				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-						d="M6 18L18 6M6 6l12 12"
-					></path>
-				</svg>
-			</button>
+		<SidebarCollapsed {currentUser} {userInitials} onToggle={toggleSidebar} />
+	</div>
+
+	<!-- Expanded state (always rendered, positioned absolutely) -->
+	<div
+		class="absolute inset-0 flex flex-col transition-opacity duration-300"
+		class:opacity-0={!isExpanded}
+		class:pointer-events-none={!isExpanded}
+	>
+		<SidebarHeader onToggle={toggleSidebar} />
+
+		<div class="flex-1 overflow-y-auto p-4">
+			<SessionHistoryList {sessions} isLoading={!query} onSessionClick={handleSessionClick} />
+
+			<SidebarPagination {currentPage} {totalPages} onPrevPage={prevPage} onNextPage={nextPage} />
 		</div>
 
-		<!-- Content -->
-		<div class="flex-1 overflow-y-auto p-4">
-			{@render children()}
-		</div>
+		<SidebarUserSection {currentUser} {userInitials} {balance} {onAuthClick} />
 	</div>
+</aside>
+
+<!-- Mobile expand button (only shown when collapsed on mobile) -->
+{#if !isExpanded}
+	<button
+		onclick={toggleSidebar}
+		class="md:hidden fixed top-4 left-4 z-50 p-2 bg-stone-950 border border-stone-800 rounded-lg hover:bg-stone-900 transition-colors"
+		aria-label="Open sidebar"
+	>
+		<svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+			<path
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				stroke-width="2"
+				d="M4 6h16M4 12h16M4 18h16"
+			></path>
+		</svg>
+	</button>
 {/if}
