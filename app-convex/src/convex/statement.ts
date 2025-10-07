@@ -1,10 +1,9 @@
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
-import type { Doc } from './_generated/dataModel';
-import { internalAction, internalMutation, internalQuery } from './_generated/server';
+import type { Doc, Id } from './_generated/dataModel';
+import { ActionCtx, internalAction, internalMutation, internalQuery } from './_generated/server';
 
-import { getAnthropicClient } from './anthropic';
 import { anthropicConfigSchema, type AnthropicConfig } from './config';
 
 const SYSTEM_PROMPT = `
@@ -55,9 +54,13 @@ function buildStatementSchema(topics: Set<string>) {
 	};
 }
 
-async function runClaimExtraction(text: string, config: AnthropicConfig, topics?: Set<string>) {
-	const anthropic = getAnthropicClient();
-
+async function runClaimExtraction(
+	ctx: ActionCtx,
+	session: Id<'sessions'>,
+	text: string,
+	config: AnthropicConfig,
+	topics?: Set<string>
+) {
 	topics = topics ?? new Set<string>();
 	const topicsString = topics?.size
 		? Array.from(topics)
@@ -72,27 +75,30 @@ async function runClaimExtraction(text: string, config: AnthropicConfig, topics?
 	console.debug('Running claim extraction with prompt:', prompt.content[0].text);
 
 	// @ts-ignore
-	return anthropic.messages.create({
-		// model: 'claude-3-5-haiku-latest',
-		model: config.model,
-		max_tokens: config.maxTokens,
-		temperature: config.temperature,
-		system: SYSTEM_PROMPT,
-		messages: [prompt],
-		tools: [
-			{
-				type: 'custom',
-				name: 'NewTopic',
-				description: 'Emit a new topic',
-				input_schema: NewTopicSchema
-			},
-			{
-				type: 'custom',
-				name: 'ReturnStatement',
-				description: 'Emit a verifiable/falsifiable statement',
-				input_schema: buildStatementSchema(topics)
-			}
-		]
+	return await ctx.runAction(internal.anthropic.message, {
+		session,
+		query: {
+			// model: 'claude-3-5-haiku-latest',
+			model: config.model,
+			max_tokens: config.maxTokens,
+			temperature: config.temperature,
+			system: SYSTEM_PROMPT,
+			messages: [prompt],
+			tools: [
+				{
+					type: 'custom',
+					name: 'NewTopic',
+					description: 'Emit a new topic',
+					input_schema: NewTopicSchema
+				},
+				{
+					type: 'custom',
+					name: 'ReturnStatement',
+					description: 'Emit a verifiable/falsifiable statement',
+					input_schema: buildStatementSchema(topics)
+				}
+			]
+		}
 	});
 }
 
@@ -126,20 +132,22 @@ function collectStatements(response: any) {
 }
 
 export async function extractClaimsFromText(
+	ctx: ActionCtx,
+	session: Id<'sessions'>,
 	text: string,
 	config: AnthropicConfig,
 	topics?: Set<string>
 ) {
 	topics = topics ?? new Set<string>();
 
-	let response = await runClaimExtraction(text, config, topics);
+	let response = await runClaimExtraction(ctx, session, text, config, topics);
 
 	// Add new topics to the topic set
 	const { topics: updatedTopics, new: newTopics } = collectTopics(response, topics);
 
 	// If new topics were found, re-run the extraction to find statements under the new topics
 	if (newTopics.size > 0) {
-		response = await runClaimExtraction(text, config, updatedTopics);
+		response = await runClaimExtraction(ctx, session, text, config, updatedTopics);
 	}
 
 	// Extract statements from the response
@@ -167,7 +175,7 @@ export const extract = internalAction({
 		{ user, session, text, topics, config }
 	): Promise<Array<Doc<'statements'>>> => {
 		const topicSet = topics ? new Set<string>(topics) : undefined;
-		const statements = await extractClaimsFromText(text, config, topicSet);
+		const statements = await extractClaimsFromText(ctx, session, text, config, topicSet);
 
 		const docs = [];
 		for (const stmt of statements) {

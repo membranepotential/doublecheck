@@ -43,7 +43,7 @@ async function processStatements(
 		captionBuffer.flushQuery();
 
 		await step.runAction(internal.pipeline.runFactChecker, {
-			statements: statements.map((s) => ({ _id: s._id, claim: s.claim })),
+			statements: statements.map(({ _id, session, claim }) => ({ _id, session, claim })),
 			config: config.factChecking
 		});
 	}
@@ -91,13 +91,16 @@ export const sessionWorker = workflow.define({
 
 export const factChecker = workflow.define({
 	args: {
-		statements: v.array(v.object({ _id: v.id('statements'), claim: v.string() })),
+		statements: v.array(
+			v.object({ _id: v.id('statements'), session: v.id('sessions'), claim: v.string() })
+		),
 		config: anthropicConfigSchema
 	},
 	handler: async (step, { statements, config }): Promise<void> => {
 		await Promise.all(
-			statements.map(({ _id, claim }) =>
+			statements.map(({ _id, session, claim }) =>
 				step.runAction(internal.check.check, {
+					session,
 					statement: _id,
 					claim,
 					config
@@ -109,7 +112,9 @@ export const factChecker = workflow.define({
 
 export const runFactChecker = internalAction({
 	args: {
-		statements: v.array(v.object({ _id: v.id('statements'), claim: v.string() })),
+		statements: v.array(
+			v.object({ _id: v.id('statements'), session: v.id('sessions'), claim: v.string() })
+		),
 		config: anthropicConfigSchema
 	},
 	handler: async (ctx, args): Promise<void> => {

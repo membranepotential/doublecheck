@@ -7,15 +7,15 @@ export const usageSchema = {
 	model: v.string(),
 	usage: v.object({
 		cache_creation: v.optional(
-			v.object({ ephemeral_1h_input_tokens: v.int64(), ephemeral_5m_input_tokens: v.int64() })
+			v.object({ ephemeral_1h_input_tokens: v.number(), ephemeral_5m_input_tokens: v.number() })
 		),
-		cache_creation_input_tokens: v.optional(v.int64()),
-		cache_read_input_tokens: v.optional(v.int64()),
-		input_tokens: v.int64(),
-		output_tokens: v.int64(),
+		cache_creation_input_tokens: v.optional(v.number()),
+		cache_read_input_tokens: v.optional(v.number()),
+		input_tokens: v.number(),
+		output_tokens: v.number(),
 		server_tool_use: v.optional(
 			v.object({
-				web_search_requests: v.int64()
+				web_search_requests: v.number()
 			})
 		)
 	})
