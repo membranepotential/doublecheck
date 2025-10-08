@@ -85,7 +85,7 @@
 {/if}
 
 <aside
-	class="fixed top-0 left-0 h-screen bg-stone-950 border-r border-stone-800 z-50 transition-all duration-300 ease-in-out"
+	class="fixed top-0 left-0 h-dvh bg-stone-950 border-r border-stone-800 z-50 transition-all duration-300 ease-in-out"
 	class:w-80={isExpanded}
 	class:w-0={!isExpanded}
 	class:md:w-12={!isExpanded}
