@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { invalidate } from '$app/navigation';
 	import type { User } from '$convex/auth';
 	import { authClient } from '$lib/auth-client';
-	import UserMenu from './UserMenu.svelte';
-	import SettingsModal from '../modals/SettingsModal.svelte';
 	import RedeemCreditsModal from '../modals/RedeemCreditsModal.svelte';
+	import SettingsModal from '../modals/SettingsModal.svelte';
+	import UserMenu from './UserMenu.svelte';
 
 	interface Props {
 		currentUser: User | null;
@@ -39,6 +40,7 @@
 		if (result.error) {
 			console.error('Sign out error:', result.error);
 		}
+		await invalidate('app:token');
 	}
 </script>
 

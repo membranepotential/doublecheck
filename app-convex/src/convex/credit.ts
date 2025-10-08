@@ -64,7 +64,11 @@ export const internalBalance = internalQuery({
 export const balance = query({
 	args: {},
 	handler: async (ctx, {}): Promise<number> => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
+		if (!user) {
+			return 0;
+		}
+
 		return await ctx.runQuery(internal.credit.internalBalance, { user: user._id });
 	}
 });

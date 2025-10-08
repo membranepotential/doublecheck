@@ -89,7 +89,7 @@ export const updateWorker = internalMutation({
 });
 
 export const stop = internalAction({
-	args: { session: v.id('sessions'), billingTime: v.optional(v.number()) },
+	args: { session: v.id('sessions') },
 	handler: async (ctx, args): Promise<void> => {
 		console.log(`Stopping session ${args.session}`);
 
@@ -240,7 +240,11 @@ export const getByTranscription = internalQuery({
 export const getWithTopics = query({
 	args: { limit: v.optional(v.number()), offset: v.optional(v.number()) },
 	handler: async (ctx, { limit = 10, offset = 0 }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
+		if (!user) {
+			return { sessions: [], total: 0, hasMore: false };
+		}
+
 		const sessions = await ctx.db
 			.query('sessions')
 			.withIndex('by_user', (q) => q.eq('user', user._id))

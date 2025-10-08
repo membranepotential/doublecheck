@@ -4,7 +4,11 @@ import type { PageServerLoad } from './$types';
 
 import type { User } from '$convex/auth';
 
-export const load: PageServerLoad = async ({ locals }): Promise<{ currentUser: User | null }> => {
+export const load: PageServerLoad = async ({
+	locals,
+	depends
+}): Promise<{ currentUser: User | null }> => {
+	depends('app:token');
 	const client = createConvexHttpClient({ token: locals.token });
 
 	const currentUser = await client.query(api.auth.getCurrentUser, {});
