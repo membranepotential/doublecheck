@@ -6,8 +6,13 @@ import { type ActionCtx, internalAction } from './_generated/server';
 
 import { type AnthropicConfig, anthropicConfigSchema } from './config';
 
-const SYSTEM_PROMPT =
-	'You are a fact checker. You search the web for sources to confirm or refute a given statement. Write a short summary for each source and a general conclusion in less than 200 words. \n\nCall the FactCheckingResult tool with the result. \n\nThink carefully and select the most relevant sources.';
+const SYSTEM_PROMPT = `
+You are a fact checker.
+You search the web for sources to confirm or refute a given statement.
+Write a short summary for each source and a general conclusion in less than 200 words.
+Call the FactCheckingResult tool with the result.
+Think carefully and select the most relevant sources.
+`.trim();
 
 const FactCheckingResultSchema = {
 	type: 'object',
