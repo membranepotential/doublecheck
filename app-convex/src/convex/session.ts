@@ -14,7 +14,6 @@ import {
 import { authComponent } from './auth';
 import { configSchema } from './config';
 import { workflow } from './pipeline';
-import { usageSchema } from './schema';
 
 export const create = action({
 	args: { config: configSchema },
@@ -29,12 +28,11 @@ export const create = action({
 			throw new Error('Insufficient credit to start a session. Please add more credit.');
 		}
 
-		const transcription = await ctx.runAction(internal.caption.startTranscription, {
+		const session = await ctx.runMutation(internal.session.insert, { user: user._id });
+
+		const transcription = await ctx.runAction(internal.transcription.create, {
+			session,
 			config: config.transcription
-		});
-		const session = await ctx.runMutation(internal.session.saveSession, {
-			user: user._id,
-			transcription
 		});
 
 		const worker = await workflow.start(ctx, internal.pipeline.sessionWorker, {
@@ -51,17 +49,10 @@ export const create = action({
 	}
 });
 
-export const saveSession = internalMutation({
-	args: {
-		user: v.string(),
-		transcription: v.object({ id: v.string(), websocket: v.string() })
-	},
-	handler: async (ctx, { user, transcription }) => {
-		const session = await ctx.db.insert('sessions', {
-			user,
-			transcription
-		});
-		return session;
+export const insert = internalMutation({
+	args: { user: v.string() },
+	handler: async (ctx, { user }) => {
+		return await ctx.db.insert('sessions', { user });
 	}
 });
 
@@ -69,11 +60,6 @@ export const update = internalMutation({
 	args: {
 		session: v.id('sessions'),
 		stopped: v.optional(v.number()),
-		transcription: v.object({
-			id: v.string(),
-			websocket: v.string(),
-			billingTime: v.optional(v.number())
-		}),
 		worker: v.optional(vWorkflowId)
 	},
 	handler: async (ctx, { session, ...updates }) => {
@@ -105,24 +91,12 @@ export const stop = internalAction({
 		await ctx.runMutation(internal.session.update, {
 			session: args.session,
 			stopped: Date.now(),
-			transcription: { ...session.transcription, websocket: '' },
 			worker: undefined
 		});
 
 		if (session.worker) {
 			await workflow.cleanup(ctx, session.worker);
 		}
-	}
-});
-
-export const setTranscriptionBillingTime = internalMutation({
-	args: { session: v.id('sessions'), billingTime: v.number() },
-	handler: async (ctx, { session, billingTime }) => {
-		const sess = await ctx.db.get(session);
-		if (!sess) {
-			throw new Error('Session not found');
-		}
-		return await ctx.db.patch(session, { transcription: { ...sess.transcription, billingTime } });
 	}
 });
 
@@ -224,16 +198,6 @@ export const getByUser = query({
 			.withIndex('by_user', (q) => q.eq('user', user._id))
 			.order('desc')
 			.collect();
-	}
-});
-
-export const getByTranscription = internalQuery({
-	args: { transcription: v.string() },
-	handler: async (ctx, { transcription }) => {
-		return await ctx.db
-			.query('sessions')
-			.withIndex('by_transcription', (q) => q.eq('transcription.id', transcription))
-			.first();
 	}
 });
 

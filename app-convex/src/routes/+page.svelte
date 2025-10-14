@@ -21,6 +21,7 @@
 	let sessionId = $derived<Id<'sessions'> | null>(
 		page.url.searchParams.get('session') as Id<'sessions'> | null
 	);
+
 	let audioSource = $state<AudioSourceSelection>({ type: 'microphone' });
 	let isLaunching = $state(false);
 

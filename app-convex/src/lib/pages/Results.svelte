@@ -27,15 +27,16 @@
 
 	let { sessionId, audioSource, onReady, exit }: Props = $props();
 
-	const query = useQuery(api.session.view, { session: sessionId });
-	const session = $derived(!query.isLoading ? query.data : null);
+	const sessionQuery = useQuery(api.session.view, () => ({ session: sessionId }));
+	const session = $derived(sessionQuery?.data);
+
+	const websocketQuery = useQuery(api.transcription.websocket, () => ({ session: sessionId }));
+	const websocket = $derived(websocketQuery?.data);
+
 	const statements = $derived(session ? session.statements : []);
 
 	const sessionState = $derived(session ? (session.stopped ? 'stopped' : 'running') : 'loading');
 	const sessionStartTime = $derived(session ? session._creationTime : Date.now());
-	const websocket = $derived(
-		session && sessionState === 'running' ? session.transcription.websocket : null
-	);
 
 	let waveform = $state<AudioWaveform>();
 	const audioSessionManager = new AudioSessionManager();

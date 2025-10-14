@@ -25,17 +25,21 @@ export const usageSchema = {
 export const sessionSchema = {
 	user: v.string(),
 	stopped: v.optional(v.number()),
-	transcription: v.object({
-		id: v.string(),
-		websocket: v.string(),
-		billingTime: v.optional(v.number())
-	}),
+	transcription: v.optional(
+		v.object({
+			id: v.string(),
+			websocket: v.string(),
+			billingTime: v.optional(v.number())
+		})
+	),
 	worker: v.optional(vWorkflowId)
 };
 
 export const captionSchema = {
 	session: v.id('sessions'),
-	id: v.string(),
+	transcription: v.optional(v.string()),
+	id: v.optional(v.string()), // legacy field, use utterance
+	utterance: v.optional(v.string()),
 	final: v.boolean(),
 	start: v.number(),
 	end: v.number(),
@@ -66,6 +70,14 @@ export const statementSchema = {
 	)
 };
 
+export const transcriptionSchema = {
+	session: v.id('sessions'),
+	id: v.string(),
+	url: v.string(),
+	completedAt: v.optional(v.number()),
+	billingTime: v.optional(v.number())
+};
+
 export default defineSchema({
 	sessions: defineTable(sessionSchema)
 		.index('by_user', ['user'])
@@ -73,10 +85,11 @@ export default defineSchema({
 	statements: defineTable(statementSchema).index('by_session', ['user', 'session']),
 	captions: defineTable(captionSchema)
 		.index('by_session', ['session', 'start'])
-		.index('by_utterance', ['session', 'id']),
+		.index('by_utterance', ['session', 'utterance']),
 	credits: defineTable({
 		user: v.string(),
 		credit: v.int64()
 	}).index('by_user', ['user']),
-	usage: defineTable(usageSchema).index('by_session', ['session'])
+	usage: defineTable(usageSchema).index('by_session', ['session']),
+	transcriptions: defineTable(transcriptionSchema).index('by_session', ['session', 'id'])
 });
