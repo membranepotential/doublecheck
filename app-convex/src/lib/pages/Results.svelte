@@ -145,10 +145,9 @@
 				<!-- Results Rows - Left Column -->
 				<div class="lg:col-span-2">
 					<div class="space-y-4">
-						{#each statements as statement, index (statement._id)}
+						{#each statements as statement (statement._id)}
 							<div
-								class="transition-opacity duration-300 ease-out hover:!opacity-100"
-								style="opacity: {Math.max(0.3, 1 - index * 0.1)}"
+								class="transition-opacity duration-300 ease-out"
 								animate:flip={{ duration: 500, easing: quintOut }}
 								in:fly={{ y: -30, duration: 400, easing: quintOut }}
 							>

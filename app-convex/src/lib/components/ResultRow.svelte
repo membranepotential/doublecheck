@@ -59,7 +59,7 @@
 	const sources = $derived(statement?.check?.sources?.length ?? 0);
 	const explanation = $derived(statement?.check?.conclusion ?? '');
 
-	// // Ensure config always has a fallback value
+	// Ensure config always has a fallback value
 	const config = $derived(statusConfig[status] || statusConfig.processing);
 	const canExpand = $derived(status !== 'processing' && explanation && explanation.length > 0);
 	const hasSources = $derived(sources > 0);
