@@ -221,6 +221,24 @@ export const insert = internalMutation({
 	}
 });
 
+// Get a statement by ID
+export const get = internalQuery({
+	args: { statement: v.id('statements') },
+	handler: async (ctx, { statement }) => {
+		return await ctx.db.get(statement);
+	}
+});
+
+export const list = internalQuery({
+	args: { user: v.string(), session: v.id('sessions') },
+	handler: async (ctx, { user, session }) => {
+		return await ctx.db
+			.query('statements')
+			.withIndex('by_session', (q) => q.eq('user', user).eq('session', session))
+			.collect();
+	}
+});
+
 export const extract = internalAction({
 	args: {
 		user: v.string(),
@@ -249,42 +267,6 @@ export const extract = internalAction({
 	}
 });
 
-export const updateCheck = internalMutation({
-	args: {
-		statement: v.id('statements'),
-		factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
-		conclusion: v.string(),
-		sources: v.array(
-			v.object({
-				url: v.string(),
-				summary: v.string(),
-				corroboration: v.union(v.literal('confirms'), v.literal('refutes'), v.literal('uncertain'))
-			})
-		)
-	},
-	handler: async (ctx, { statement, ...check }) => {
-		await ctx.db.patch(statement, { check });
-	}
-});
-
-// Get a statement by ID
-export const get = internalQuery({
-	args: { statement: v.id('statements') },
-	handler: async (ctx, { statement }) => {
-		return await ctx.db.get(statement);
-	}
-});
-
-export const list = internalQuery({
-	args: { user: v.string(), session: v.id('sessions') },
-	handler: async (ctx, { user, session }) => {
-		return await ctx.db
-			.query('statements')
-			.withIndex('by_session', (q) => q.eq('user', user).eq('session', session))
-			.collect();
-	}
-});
-
 export const create = internalAction({
 	args: { user: v.string(), session: v.id('sessions'), topic: v.string(), claim: v.string() },
 	handler: async (ctx, statement): Promise<Doc<'statements'> | null> => {
@@ -310,5 +292,23 @@ export const create = internalAction({
 		});
 
 		return await ctx.runQuery(internal.statement.get, { statement: statementId });
+	}
+});
+
+export const updateCheck = internalMutation({
+	args: {
+		statement: v.id('statements'),
+		factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
+		conclusion: v.string(),
+		sources: v.array(
+			v.object({
+				url: v.string(),
+				summary: v.string(),
+				corroboration: v.union(v.literal('confirms'), v.literal('refutes'), v.literal('uncertain'))
+			})
+		)
+	},
+	handler: async (ctx, { statement, ...check }) => {
+		await ctx.db.patch(statement, { check });
 	}
 });
