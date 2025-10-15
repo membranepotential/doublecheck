@@ -196,9 +196,10 @@ export const callback = httpAction(async (ctx, request) => {
 					transcription: transcriptionId,
 					utterance: id,
 					final: is_final,
-					text: utterance.text.trim(),
 					start: utterance.start,
-					end: utterance.end
+					end: utterance.end,
+					language: utterance.language,
+					text: utterance.text.trim()
 				};
 				await ctx.runMutation(internal.caption.upsert, caption);
 				break;

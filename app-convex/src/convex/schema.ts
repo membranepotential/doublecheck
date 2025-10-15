@@ -43,6 +43,7 @@ export const captionSchema = {
 	final: v.boolean(),
 	start: v.number(),
 	end: v.number(),
+	language: v.optional(v.string()),
 	text: v.string()
 };
 

@@ -11,6 +11,7 @@ export const upsert = internalMutation({
 		final: v.boolean(),
 		start: v.number(),
 		end: v.number(),
+		language: v.string(),
 		text: v.string()
 	},
 	handler: async (ctx, caption) => {
