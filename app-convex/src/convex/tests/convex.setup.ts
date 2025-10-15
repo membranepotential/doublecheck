@@ -3,17 +3,25 @@
 import { convexTest } from 'convex-test';
 import { test as baseTest } from 'vitest';
 
+import { internal } from '../_generated/api';
+import type { Id } from '../_generated/dataModel';
+
 import { createAuth } from '../auth';
 import authSchema from '../betterAuth/schema';
 import schema from '../schema';
 
 process.env['SITE_URL'] = 'http://localhost:5173';
+process.env['ANTHROPIC_API_KEY'] = 'sk-1234';
 
 const modules = import.meta.glob('../**/!(*.*.*)*.*s');
 
 interface ConvexTestContext {
 	client: ReturnType<typeof convexTest>;
 	user: { id: string; name: string; email: string };
+	identity: { subject: string };
+	foreignUser: { id: string; name: string; email: string };
+	foreignIdentity: { subject: string };
+	session: Id<'sessions'>;
 }
 
 export const test = baseTest.extend<ConvexTestContext>({
@@ -29,12 +37,31 @@ export const test = baseTest.extend<ConvexTestContext>({
 	user: async ({ client }, use) => {
 		const user = await client.run(async (ctx) => {
 			const auth = createAuth(ctx);
-			(await auth.$context).tables;
 			const { user } = await auth.api.signUpEmail({
 				body: { name: 'tom', email: 'tom@example.com', password: 'hunter1!' }
 			});
 			return user;
 		});
 		await use(user);
+	},
+	identity: async ({ user }, use) => {
+		await use({ subject: user.id });
+	},
+	foreignUser: async ({ client }, use) => {
+		const user = await client.run(async (ctx) => {
+			const auth = createAuth(ctx);
+			const { user } = await auth.api.signUpEmail({
+				body: { name: 'jane', email: 'jane@apple.com', password: 'hunter1!' }
+			});
+			return user;
+		});
+		await use(user);
+	},
+	foreignIdentity: async ({ foreignUser }, use) => {
+		await use({ subject: foreignUser.id });
+	},
+	session: async ({ client, user }, use) => {
+		const sessionId = await client.mutation(internal.session.insert, { user: user.id });
+		await use(sessionId);
 	}
 });
