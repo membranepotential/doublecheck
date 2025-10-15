@@ -1,6 +1,6 @@
 import { v } from 'convex/values';
-import { api, internal } from './_generated/api';
-import type { Id, Doc } from './_generated/dataModel';
+import { internal } from './_generated/api';
+import type { Doc, Id } from './_generated/dataModel';
 import {
 	httpAction,
 	internalAction,
@@ -9,97 +9,15 @@ import {
 	query
 } from './_generated/server';
 
-import { transcriptionConfigSchema, type TranscriptionConfig } from './config';
-
-type GladiaRealTimeInitiateResponse = {
-	id: string;
-	created_at: string;
-	url: string;
-};
-
-async function initateGladiaRealTime(session: Id<'sessions'>, config: TranscriptionConfig) {
-	if (!process.env.GLADIA_API_KEY) {
-		throw new Error('GLADIA_API_KEY is not set in environment variables');
-	}
-
-	const headers: HeadersInit = new Headers({
-		'Content-Type': 'application/json',
-		'X-Gladia-Key': process.env.GLADIA_API_KEY
-	});
-
-	const callbackUrl = new URL(`/transcription?session=${session}`, process.env.CONVEX_SITE_URL);
-	const response = await fetch('https://api.gladia.io/v2/live', {
-		method: 'POST',
-		headers,
-		body: JSON.stringify({
-			endpointing: config.endpointing,
-			maximum_duration_without_endpointing: config.maximumDurationWithoutEndpointing,
-			pre_processing: {
-				audio_enhancer: config.audioEnhancer,
-				speech_threshold: config.speechThreshold
-			},
-			post_processing: {
-				chapterization: config.chapterization
-			},
-			encoding: 'wav/pcm',
-			sample_rate: 16000,
-			bit_depth: 16,
-			channels: 1,
-			messages_config: {
-				receive_partial_transcripts: false,
-				receive_final_transcripts: false,
-				receive_realtime_processing_events: false,
-				receive_acknowledgments: false
-			},
-			callback: true,
-			callback_config: {
-				url: callbackUrl.toString(),
-				receive_partial_transcripts: false,
-				receive_final_transcripts: true,
-				receive_realtime_processing_events: false,
-				receive_acknowledgments: false,
-				receive_lifecycle_events: true
-			}
-		})
-	});
-
-	if (!response.ok) {
-		throw new Error(
-			`Failed to create gladia session: ${response.status}: ${(await response.text()) || response.statusText}`
-		);
-	}
-
-	return response.json() as Promise<GladiaRealTimeInitiateResponse>;
-}
-
-async function getGladiaRealTime(id: string) {
-	if (!process.env.GLADIA_API_KEY) {
-		throw new Error('GLADIA_API_KEY is not set in environment variables');
-	}
-
-	const headers: HeadersInit = new Headers({
-		'Content-Type': 'application/json',
-		'X-Gladia-Key': process.env.GLADIA_API_KEY
-	});
-
-	const response = await fetch(`https://api.gladia.io/v2/live/${id}`, { headers });
-
-	if (!response.ok) {
-		throw new Error(
-			`Failed to get gladia session: ${response.status}: ${(await response.text()) || response.statusText}`
-		);
-	}
-
-	return response.json();
-}
+import { authComponent } from './auth';
+import * as gladiaLive from './gladia/live';
 
 export const create = internalAction({
 	args: {
-		session: v.id('sessions'),
-		config: transcriptionConfigSchema
+		session: v.id('sessions')
 	},
-	handler: async (ctx, { session, config }) => {
-		const { id, url } = await initateGladiaRealTime(session, config);
+	handler: async (ctx, { session }) => {
+		const { id, url } = await gladiaLive.initiate(session);
 		await ctx.runMutation(internal.transcription.insert, { session, id, url });
 		return { id, url };
 	}
@@ -119,6 +37,13 @@ export const insert = internalMutation({
 export const websocket = query({
 	args: { session: v.id('sessions') },
 	handler: async (ctx, { session }): Promise<string | null> => {
+		const user = await authComponent.getAuthUser(ctx);
+
+		const sessionData = await ctx.runQuery(internal.session.get, { session });
+		if (!sessionData || sessionData.user !== user._id) {
+			throw new Error('Session not found or access denied');
+		}
+
 		const transcriptions = await ctx.runQuery(internal.transcription.getAllBySession, { session });
 		if (!transcriptions || transcriptions.length === 0) {
 			return null;
@@ -176,6 +101,27 @@ export const updateMetadata = internalMutation({
 	}
 });
 
+export const workerStatus = internalQuery({
+	args: { sessionId: v.id('sessions') },
+	handler: async (ctx, { sessionId }) => {
+		const session = await ctx.db.get(sessionId);
+		if (!session) {
+			throw new Error('Session not found');
+		}
+
+		if (!session.worker) {
+			return 'none';
+		}
+
+		const task = await ctx.db.system.get(session.worker as Id<'_scheduled_functions'>);
+		if (!task) {
+			throw new Error('Worker task not found');
+		}
+
+		return task.state.kind;
+	}
+});
+
 export const callback = httpAction(async (ctx, request) => {
 	const params = new URL(request.url).searchParams;
 	const sessionId = params.get('session') as Id<'sessions'> | null;
@@ -186,6 +132,12 @@ export const callback = httpAction(async (ctx, request) => {
 
 	const { event, payload } = await request.json();
 	const transcriptionId = payload.session_id;
+
+	console.debug(
+		`Received Gladia callback: session=${sessionId} transcription=${transcriptionId} event=${event}` +
+			'\n' +
+			`payload=${JSON.stringify(payload)}`
+	);
 
 	try {
 		switch (event) {
@@ -201,12 +153,30 @@ export const callback = httpAction(async (ctx, request) => {
 					language: utterance.language,
 					text: utterance.text.trim()
 				};
-				await ctx.runMutation(internal.caption.upsert, caption);
+				await ctx.runMutation(internal.caption.insert, { caption, upsert: !is_final });
+
+				const ingestionStatus = await ctx.runQuery(internal.transcription.workerStatus, {
+					sessionId
+				});
+				if (!(ingestionStatus == 'pending' || ingestionStatus == 'inProgress')) {
+					console.log(
+						`Scheduling ingestion for session ${sessionId} (worker status: ${ingestionStatus})`
+					);
+
+					const ingestion = await ctx.scheduler.runAfter(0, internal.caption.ingest, {
+						sessionId
+					});
+					await ctx.runMutation(internal.session.updateWorker, {
+						session: sessionId,
+						worker: ingestion
+					});
+				}
+
 				break;
 			}
 			case 'live.end_session': {
 				try {
-					const transcription = await getGladiaRealTime(transcriptionId);
+					const transcription = await gladiaLive.get(transcriptionId);
 					await ctx.runMutation(internal.transcription.updateMetadata, {
 						session: sessionId,
 						transcription: transcriptionId,

@@ -5,12 +5,16 @@ import { internal } from './_generated/api';
 import { internalAction, internalMutation } from './_generated/server';
 import { usageSchema } from './schema';
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+export const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+
+export async function createMessage(query: any) {
+	return await anthropic.beta.messages.create(query);
+}
 
 export const message = internalAction({
 	args: { session: v.id('sessions'), query: v.any() },
 	handler: async (ctx, { session, query }) => {
-		const response = await anthropic.beta.messages.create(query);
+		const response = await createMessage(query);
 
 		const usage = {
 			cache_creation: response.usage.cache_creation ?? undefined,

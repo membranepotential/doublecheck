@@ -45,6 +45,8 @@ async function queryDuplicates(
 		}
 	});
 
+	console.log('Duplicate detection response:', JSON.stringify(response.content));
+
 	if (!response.content || response.content.length === 0) {
 		return [];
 	}

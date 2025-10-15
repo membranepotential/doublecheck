@@ -1,7 +1,7 @@
 import { vWorkflowId } from '@convex-dev/workflow';
 import { v } from 'convex/values';
 
-import { api, internal } from './_generated/api';
+import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import {
 	action,
@@ -12,12 +12,9 @@ import {
 } from './_generated/server';
 
 import { authComponent } from './auth';
-import { configSchema } from './config';
-import { workflow } from './pipeline';
 
 export const create = action({
-	args: { config: configSchema },
-	handler: async (ctx, { config }): Promise<Id<'sessions'>> => {
+	handler: async (ctx): Promise<Id<'sessions'>> => {
 		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			throw new Error('Unauthenticated');
@@ -30,17 +27,7 @@ export const create = action({
 
 		const session = await ctx.runMutation(internal.session.insert, { user: user._id });
 
-		const transcription = await ctx.runAction(internal.transcription.create, {
-			session,
-			config: config.transcription
-		});
-
-		const worker = await workflow.start(ctx, internal.pipeline.sessionWorker, {
-			user: user._id,
-			session,
-			config
-		});
-		await ctx.runMutation(internal.session.updateWorker, { session, worker });
+		await ctx.runAction(internal.transcription.create, { session });
 
 		const duration = 60 * 60 * 1000; // 1 hour in milliseconds
 		await ctx.scheduler.runAfter(duration, internal.session.stop, { session });
@@ -68,9 +55,22 @@ export const update = internalMutation({
 });
 
 export const updateWorker = internalMutation({
-	args: { session: v.id('sessions'), worker: vWorkflowId },
+	args: { session: v.id('sessions'), worker: v.union(vWorkflowId, v.id('_scheduled_functions')) },
 	handler: async (ctx, { session, worker }) => {
 		return ctx.db.patch(session, { worker });
+	}
+});
+
+export const updateCursor = internalMutation({
+	args: {
+		session: v.id('sessions'),
+		cursor: v.object({
+			context: v.object({ after: v.number(), offset: v.number() }),
+			query: v.object({ after: v.number(), offset: v.number() })
+		})
+	},
+	handler: async (ctx, { session, cursor }) => {
+		return ctx.db.patch(session, { cursor });
 	}
 });
 
@@ -93,10 +93,6 @@ export const stop = internalAction({
 			stopped: Date.now(),
 			worker: undefined
 		});
-
-		if (session.worker) {
-			await workflow.cleanup(ctx, session.worker);
-		}
 	}
 });
 
@@ -137,13 +133,12 @@ export const delete_ = internalMutation({
 	}
 });
 
-export const get = query({
+export const get = internalQuery({
 	args: { session: v.id('sessions') },
 	handler: async (ctx, args) => {
-		const user = await authComponent.getAuthUser(ctx);
 		const session = await ctx.db.get(args.session);
-		if (!session || session.user !== user._id) {
-			throw new Error('Session not found or access denied');
+		if (!session) {
+			throw new Error('Session not found');
 		}
 		return session;
 	}

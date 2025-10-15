@@ -1,32 +1,95 @@
 import { v } from 'convex/values';
-import { api } from './_generated/api';
+import segment from 'sentencex';
+
+import { internal } from './_generated/api';
 import { type Doc } from './_generated/dataModel';
-import { internalMutation, internalQuery, query } from './_generated/server';
+import { internalAction, internalMutation, internalQuery, query } from './_generated/server';
 
-export const upsert = internalMutation({
+import { getTextAtCursor, incrementCursor } from './utils';
+import { authComponent } from './auth';
+
+export const ingest = internalAction({
 	args: {
-		session: v.id('sessions'),
-		transcription: v.string(),
-		utterance: v.string(),
-		final: v.boolean(),
-		start: v.number(),
-		end: v.number(),
-		language: v.string(),
-		text: v.string()
+		sessionId: v.id('sessions')
 	},
-	handler: async (ctx, caption) => {
-		const captionResult = await ctx.db
-			.query('captions')
-			.withIndex('by_utterance', (q) =>
-				q.eq('session', caption.session).eq('utterance', caption.utterance)
-			)
-			.first();
-
-		if (captionResult) {
-			await ctx.db.replace(captionResult._id, caption);
-		} else {
-			await ctx.db.insert('captions', caption);
+	handler: async (ctx, { sessionId }): Promise<void> => {
+		const session = await ctx.runQuery(internal.session.get, { session: sessionId });
+		if (!session) {
+			throw new Error('Session not found');
 		}
+
+		const captions: Doc<'captions'>[] = await ctx.runQuery(internal.caption.list, {
+			session: sessionId,
+			after: session.cursor?.context.after
+		});
+
+		console.debug(
+			`Caption worker run for session=${sessionId} and captions=${JSON.stringify(captions)}`
+		);
+
+		if (!captions.length) {
+			return;
+		}
+
+		let contextCursor = session.cursor?.context ?? { after: captions[0].start, offset: 0 };
+		let queryCursor = session.cursor?.query ?? { after: captions[0].start, offset: 0 };
+
+		const queryText = getTextAtCursor(captions, queryCursor);
+		const language = captions.find((c) => c.start >= queryCursor.after)?.language ?? 'en';
+		const sentences = segment(language, queryText);
+
+		while (sentences.length >= 1) {
+			const sentence = sentences.shift();
+			await ctx.runAction(internal.statement.extract.run, {
+				user: session.user,
+				session: sessionId,
+				context: getTextAtCursor(captions, contextCursor, queryCursor),
+				query: sentence
+			});
+
+			contextCursor = incrementCursor(captions, contextCursor, sentence.length);
+			queryCursor = incrementCursor(captions, queryCursor, sentence.length);
+			await ctx.runMutation(internal.session.updateCursor, {
+				session: sessionId,
+				cursor: {
+					context: contextCursor,
+					query: queryCursor
+				}
+			});
+		}
+	}
+});
+
+export const insert = internalMutation({
+	args: {
+		caption: v.object({
+			session: v.id('sessions'),
+			transcription: v.string(),
+			utterance: v.string(),
+			final: v.boolean(),
+			start: v.number(),
+			end: v.number(),
+			language: v.string(),
+			text: v.string()
+		}),
+		upsert: v.optional(v.boolean())
+	},
+	handler: async (ctx, { caption, upsert = false }) => {
+		if (upsert) {
+			const captionResult = await ctx.db
+				.query('captions')
+				.withIndex('by_utterance', (q) =>
+					q.eq('session', caption.session).eq('utterance', caption.utterance)
+				)
+				.first();
+
+			if (captionResult) {
+				await ctx.db.replace(captionResult._id, caption);
+				return captionResult._id;
+			}
+		}
+
+		return await ctx.db.insert('captions', caption);
 	}
 });
 
@@ -35,7 +98,7 @@ export const list = internalQuery({
 		session: v.id('sessions'),
 		after: v.optional(v.number())
 	},
-	handler: async (ctx, { session, after }): Promise<Array<Doc<'captions'>>> => {
+	handler: async (ctx, { session, after }): Promise<Doc<'captions'>[]> => {
 		return await ctx.db
 			.query('captions')
 			.withIndex('by_session', (q) => q.eq('session', session).gte('start', after ?? 0))
@@ -49,10 +112,11 @@ export const recent = query({
 		session: v.id('sessions'),
 		n: v.number()
 	},
-	handler: async (ctx, { session, n }): Promise<Array<Doc<'captions'>>> => {
-		try {
-			await ctx.runQuery(api.session.get, { session });
-		} catch {
+	handler: async (ctx, { session, n }): Promise<Doc<'captions'>[]> => {
+		const user = await authComponent.getAuthUser(ctx);
+
+		const sessionData = await ctx.runQuery(internal.session.get, { session });
+		if (!sessionData || sessionData.user !== user._id) {
 			throw new Error('Session not found or access denied');
 		}
 

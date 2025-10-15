@@ -32,7 +32,19 @@ export const sessionSchema = {
 			billingTime: v.optional(v.number())
 		})
 	),
-	worker: v.optional(vWorkflowId)
+	worker: v.optional(v.union(vWorkflowId, v.id('_scheduled_functions'))),
+	cursor: v.optional(
+		v.object({
+			context: v.object({
+				after: v.number(),
+				offset: v.number()
+			}),
+			query: v.object({
+				after: v.number(),
+				offset: v.number()
+			})
+		})
+	)
 };
 
 export const captionSchema = {

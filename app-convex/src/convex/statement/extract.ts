@@ -2,9 +2,9 @@ import { v } from 'convex/values';
 
 import { internal } from '../_generated/api';
 import type { Doc, Id } from '../_generated/dataModel';
-import { internalAction, type ActionCtx } from '../_generated/server';
+import { internalAction, internalQuery, type ActionCtx } from '../_generated/server';
 
-import { anthropicConfigSchema, type AnthropicConfig } from '../config';
+import { defaultConfig } from '../config';
 
 const SYSTEM_PROMPT = `
 You extract statements from the <query> section.
@@ -58,10 +58,12 @@ function buildStatementSchema(topics: Set<string>) {
 async function runClaimExtraction(
 	ctx: ActionCtx,
 	session: Id<'sessions'>,
-	text: string,
-	config: AnthropicConfig,
+	context: string,
+	query: string,
 	topics?: Set<string>
 ) {
+	const config = defaultConfig.statementExtraction;
+
 	topics = topics ?? new Set<string>();
 	const topicsString = topics?.size
 		? Array.from(topics)
@@ -69,9 +71,18 @@ async function runClaimExtraction(
 				.join('\n') + '\n'
 		: '';
 
+	context = context.trim();
+	context = context.length > 0 ? `<context>${context}</context>\n` : '';
+	query = `<query>${query.trim()}</query>`;
+
 	const prompt = {
 		role: 'user',
-		content: [{ type: 'text', text: `${topicsString}${text.trim()}` }]
+		content: [
+			{
+				type: 'text',
+				text: `${topicsString}${context}${query}`
+			}
+		]
 	};
 	console.debug('Running claim extraction with prompt:', prompt.content[0].text);
 
@@ -135,20 +146,18 @@ function collectStatements(response: any) {
 export async function extractClaimsFromText(
 	ctx: ActionCtx,
 	session: Id<'sessions'>,
-	text: string,
-	config: AnthropicConfig,
-	topics?: Set<string>
+	context: string,
+	query: string,
+	topics: Set<string>
 ) {
-	topics = topics ?? new Set<string>();
-
-	let response = await runClaimExtraction(ctx, session, text, config, topics);
+	let response = await runClaimExtraction(ctx, session, context, query, topics);
 
 	// Add new topics to the topic set
 	const { topics: updatedTopics, new: newTopics } = collectTopics(response, topics);
 
 	// If new topics were found, re-run the extraction to find statements under the new topics
 	if (newTopics.size > 0) {
-		response = await runClaimExtraction(ctx, session, text, config, updatedTopics);
+		response = await runClaimExtraction(ctx, session, context, query, updatedTopics);
 	}
 
 	// Extract statements from the response
@@ -159,16 +168,14 @@ export const run = internalAction({
 	args: {
 		user: v.string(),
 		session: v.id('sessions'),
-		text: v.string(),
-		topics: v.optional(v.array(v.string())),
-		config: anthropicConfigSchema
+		context: v.string(),
+		query: v.string()
 	},
-	handler: async (
-		ctx,
-		{ user, session, text, topics, config }
-	): Promise<Array<Doc<'statements'>>> => {
-		const topicSet = topics ? new Set<string>(topics) : undefined;
-		const statements = await extractClaimsFromText(ctx, session, text, config, topicSet);
+	handler: async (ctx, { user, session, context, query }): Promise<Array<Doc<'statements'>>> => {
+		const topics = await ctx.runQuery(internal.statement.extract.listTopics, { user, session });
+		const topicSet = new Set(topics);
+
+		const statements = await extractClaimsFromText(ctx, session, context, query, topicSet);
 
 		const docs = [];
 		for (const stmt of statements) {
@@ -184,5 +191,14 @@ export const run = internalAction({
 		}
 
 		return docs;
+	}
+});
+
+export const listTopics = internalQuery({
+	args: { user: v.string(), session: v.id('sessions') },
+	handler: async (ctx, { user, session }): Promise<string[]> => {
+		const statements = await ctx.runQuery(internal.statement.list, { user, session });
+		const topicSet = new Set(statements.map((s) => s.topic));
+		return Array.from(topicSet);
 	}
 });

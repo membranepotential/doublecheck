@@ -23,7 +23,7 @@ export const get = internalQuery({
 
 export const list = internalQuery({
 	args: { user: v.string(), session: v.id('sessions') },
-	handler: async (ctx, { user, session }) => {
+	handler: async (ctx, { user, session }): Promise<Doc<'statements'>[]> => {
 		return await ctx.db
 			.query('statements')
 			.withIndex('by_session', (q) => q.eq('user', user).eq('session', session))

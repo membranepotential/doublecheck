@@ -15,9 +15,10 @@ import type * as betterAuth__generated_server from "../betterAuth/_generated/ser
 import type * as betterAuth_adapter from "../betterAuth/adapter.js";
 import type * as betterAuth_auth from "../betterAuth/auth.js";
 import type * as caption from "../caption.js";
-import type * as captionBuffer from "../captionBuffer.js";
 import type * as config from "../config.js";
 import type * as credit from "../credit.js";
+import type * as gladia_config from "../gladia/config.js";
+import type * as gladia_live from "../gladia/live.js";
 import type * as http from "../http.js";
 import type * as migrations from "../migrations.js";
 import type * as pipeline from "../pipeline.js";
@@ -27,6 +28,7 @@ import type * as statement_duplicates from "../statement/duplicates.js";
 import type * as statement_extract from "../statement/extract.js";
 import type * as statement from "../statement.js";
 import type * as transcription from "../transcription.js";
+import type * as utils from "../utils.js";
 
 import type {
   ApiFromModules,
@@ -50,9 +52,10 @@ declare const fullApi: ApiFromModules<{
   "betterAuth/adapter": typeof betterAuth_adapter;
   "betterAuth/auth": typeof betterAuth_auth;
   caption: typeof caption;
-  captionBuffer: typeof captionBuffer;
   config: typeof config;
   credit: typeof credit;
+  "gladia/config": typeof gladia_config;
+  "gladia/live": typeof gladia_live;
   http: typeof http;
   migrations: typeof migrations;
   pipeline: typeof pipeline;
@@ -62,6 +65,7 @@ declare const fullApi: ApiFromModules<{
   "statement/extract": typeof statement_extract;
   statement: typeof statement;
   transcription: typeof transcription;
+  utils: typeof utils;
 }>;
 declare const fullApiWithMounts: typeof fullApi;
 
