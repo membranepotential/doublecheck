@@ -1,11 +1,12 @@
+import type { WorkflowStep } from '@convex-dev/workflow';
 import { v } from 'convex/values';
 
-import type { WorkflowStep } from '@convex-dev/workflow';
-import { internal } from './_generated/api';
-import type { Id } from './_generated/dataModel';
+import { internal } from '../_generated/api';
+import type { Id } from '../_generated/dataModel';
+import { internalMutation } from '../_generated/server';
 
-import { defaultConfig } from './config';
-import { workflow } from './pipeline';
+import { defaultConfig } from '../config';
+import { workflow } from '../pipeline';
 
 const SYSTEM_PROMPT = `
 You are a fact checker.
@@ -103,7 +104,25 @@ async function runFactCheck(ctx: WorkflowStep, session: Id<'sessions'>, claim: s
 	return collectFactCheckingResult(response);
 }
 
-export const check = workflow.define({
+export const updateCheck = internalMutation({
+	args: {
+		statement: v.id('statements'),
+		factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
+		conclusion: v.string(),
+		sources: v.array(
+			v.object({
+				url: v.string(),
+				summary: v.string(),
+				corroboration: v.union(v.literal('confirms'), v.literal('refutes'), v.literal('uncertain'))
+			})
+		)
+	},
+	handler: async (ctx, { statement, ...check }) => {
+		await ctx.db.patch(statement, { check });
+	}
+});
+
+export const run = workflow.define({
 	args: {
 		session: v.id('sessions'),
 		statement: v.id('statements'),
@@ -114,7 +133,7 @@ export const check = workflow.define({
 
 		if (result) {
 			console.log('Fact checking result:', result);
-			await step.runMutation(internal.statement.updateCheck, { statement, ...result });
+			await step.runMutation(internal.statement.check.updateCheck, { statement, ...result });
 		}
 	}
 });

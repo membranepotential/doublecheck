@@ -31,7 +31,7 @@ async function processStatements(
 ) {
 	const prompt = captionBuffer.getPrompt();
 
-	const statements = await step.runAction(internal.statement.extract, {
+	const statements = await step.runAction(internal.statement.extract.run, {
 		user,
 		session,
 		text: prompt,
