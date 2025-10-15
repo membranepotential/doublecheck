@@ -4,6 +4,6 @@ export default defineConfig({
 	test: {
 		environment: 'edge-runtime',
 		server: { deps: { inline: ['convex-test'] } },
-		setupFiles: ['src/convex/tests/test.setup.ts']
+		setupFiles: ['src/convex/tests/convex.setup.ts']
 	}
 });
