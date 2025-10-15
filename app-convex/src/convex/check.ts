@@ -1,10 +1,11 @@
 import { v } from 'convex/values';
 
+import type { WorkflowStep } from '@convex-dev/workflow';
 import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
-import { type ActionCtx, internalAction } from './_generated/server';
 
-import { type AnthropicConfig, anthropicConfigSchema } from './config';
+import { defaultConfig } from './config';
+import { workflow } from './pipeline';
 
 const SYSTEM_PROMPT = `
 You are a fact checker.
@@ -54,18 +55,26 @@ const FactCheckingResultSchema = {
 	}
 };
 
-async function runFactCheck(
-	ctx: ActionCtx,
-	session: Id<'sessions'>,
-	claim: string,
-	config: AnthropicConfig
-) {
+function collectFactCheckingResult(response: any) {
+	for (const msg of response.content) {
+		if (msg.type === 'tool_use' && msg.name === 'FactCheckingResult') {
+			const { factual, conclusion, sources } = msg.input || {};
+			if (factual && conclusion && sources) {
+				return { factual, conclusion, sources };
+			}
+		}
+	}
+	return null;
+}
+
+async function runFactCheck(ctx: WorkflowStep, session: Id<'sessions'>, claim: string) {
 	const prompt = {
 		role: 'user',
 		content: [{ type: 'text', text: claim }]
 	};
 	console.log('Running fact check with prompt:', claim);
-	return await ctx.runAction(internal.anthropic.message, {
+	const config = defaultConfig.factChecking;
+	const response = await ctx.runAction(internal.anthropic.message, {
 		session,
 		query: {
 			model: config.model,
@@ -91,37 +100,21 @@ async function runFactCheck(
 			betas: ['web-search-2025-03-05']
 		}
 	});
+	return collectFactCheckingResult(response);
 }
 
-function collectFactCheckingResult(response: any) {
-	for (const msg of response.content) {
-		if (msg.type === 'tool_use' && msg.name === 'FactCheckingResult') {
-			const { factual, conclusion, sources } = msg.input || {};
-			if (factual && conclusion && sources) {
-				return { factual, conclusion, sources };
-			}
-		}
-	}
-	return null;
-}
-
-export const check = internalAction({
+export const check = workflow.define({
 	args: {
 		session: v.id('sessions'),
 		statement: v.id('statements'),
-		claim: v.string(),
-		config: anthropicConfigSchema
+		claim: v.string()
 	},
-	handler: async (ctx, { session, statement, claim, config }) => {
-		const response = await runFactCheck(ctx, session, claim, config);
-		const result = collectFactCheckingResult(response);
+	handler: async (step, { session, statement, claim }): Promise<void> => {
+		const result = await runFactCheck(step, session, claim);
 
-		if (!result) {
-			console.log('No fact checking result found');
-			return null;
+		if (result) {
+			console.log('Fact checking result:', result);
+			await step.runMutation(internal.statement.updateCheck, { statement, ...result });
 		}
-
-		console.log('Fact checking result:', result);
-		await ctx.runMutation(internal.statement.updateCheck, { statement, ...result });
 	}
 });

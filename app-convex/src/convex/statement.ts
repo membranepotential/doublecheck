@@ -10,6 +10,7 @@ import {
 } from './_generated/server';
 
 import { anthropicConfigSchema, type AnthropicConfig } from './config';
+import { workflow } from './pipeline';
 
 const SYSTEM_PROMPT = `
 You extract statements from the <query> section.
@@ -160,11 +161,63 @@ export async function extractClaimsFromText(
 	return collectStatements(response);
 }
 
+async function findDuplicates(
+	ctx: ActionCtx,
+	session: Id<'sessions'>,
+	query: { claim: string },
+	others: Doc<'statements'>[]
+) {
+	const SYSTEM_PROMPT = `
+    You compare statements and find duplicates.
+    Compare the <query> with the <statements> and output the IDs of all duplicate statements and negated statements.
+
+    For example:
+      <statements>
+        1adf53 London is larger than Paris
+        34joh2 Berlin has more people than Vienna
+        43kn3k Mumbai is in India
+      </statements>
+
+      1. Input: <query>More people live in Berlin than in Vienna</query> -> Output: 34joh2
+      2. Input <query>Paris is larger than London</query> -> Output: 1adf53
+      3. Input: <query>London is in England</query> -> Output:  
+  `.trim();
+
+	const statements =
+		'<statements>\n' + others.map((s) => `${s._id} ${s.claim}`).join('\n') + '\n</statements>\n';
+	const prompt = {
+		role: 'user',
+		content: [{ type: 'text', text: statements + `<query>${query.claim}</query>` }]
+	};
+
+	// @ts-ignore
+	const response = await ctx.runAction(internal.anthropic.message, {
+		session,
+		query: {
+			model: 'claude-3-5-haiku-latest',
+			max_tokens: 4000,
+			temperature: 0,
+			system: SYSTEM_PROMPT,
+			messages: [prompt]
+		}
+	});
+
+	if (!response.content || response.content.length === 0) {
+		return [];
+	}
+
+	const msg = response.content[0];
+	if (msg.type == 'text') {
+		return msg.text.trim().split(/\s+/);
+	}
+
+	return [];
+}
+
 export const insert = internalMutation({
 	args: { user: v.string(), session: v.id('sessions'), topic: v.string(), claim: v.string() },
-	handler: async (ctx, statement): Promise<Doc<'statements'>> => {
-		const _id = await ctx.db.insert('statements', statement);
-		return (await ctx.db.get(_id))!;
+	handler: async (ctx, statement): Promise<Id<'statements'>> => {
+		return await ctx.db.insert('statements', statement);
 	}
 });
 
@@ -186,8 +239,10 @@ export const extract = internalAction({
 		const docs = [];
 		for (const stmt of statements) {
 			console.log('Extracted statement:', stmt);
-			const doc = await ctx.runMutation(internal.statement.insert, { user, session, ...stmt });
-			docs.push(doc);
+			const doc = await ctx.runAction(internal.statement.create, { user, session, ...stmt });
+			if (doc) {
+				docs.push(doc);
+			}
 		}
 
 		return docs;
@@ -217,5 +272,43 @@ export const get = internalQuery({
 	args: { statement: v.id('statements') },
 	handler: async (ctx, { statement }) => {
 		return await ctx.db.get(statement);
+	}
+});
+
+export const list = internalQuery({
+	args: { user: v.string(), session: v.id('sessions') },
+	handler: async (ctx, { user, session }) => {
+		return await ctx.db
+			.query('statements')
+			.withIndex('by_session', (q) => q.eq('user', user).eq('session', session))
+			.collect();
+	}
+});
+
+export const create = internalAction({
+	args: { user: v.string(), session: v.id('sessions'), topic: v.string(), claim: v.string() },
+	handler: async (ctx, statement): Promise<Doc<'statements'> | null> => {
+		// Check for duplicates
+		const others = await ctx.runQuery(internal.statement.list, {
+			user: statement.user,
+			session: statement.session
+		});
+		const duplicates = await findDuplicates(ctx, statement.session, statement, others);
+		if (duplicates.length > 0) {
+			console.log(`Discarding duplicate statement: '${statement.claim}'`);
+			return null;
+		}
+
+		// Save statement
+		const statementId = await ctx.runMutation(internal.statement.insert, statement);
+
+		// Run fact check
+		await workflow.start(ctx, internal.check.check, {
+			session: statement.session,
+			statement: statementId,
+			claim: statement.claim
+		});
+
+		return await ctx.runQuery(internal.statement.get, { statement: statementId });
 	}
 });

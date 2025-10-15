@@ -3,10 +3,9 @@ import { v } from 'convex/values';
 
 import { components, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
-import { internalAction } from './_generated/server';
 
 import { CaptionBuffer } from './captionBuffer';
-import { anthropicConfigSchema, configSchema, type Config } from './config';
+import { configSchema, type Config } from './config';
 
 export const workflow = new WorkflowManager(components.workflow);
 
@@ -42,11 +41,6 @@ async function processStatements(
 
 	if (statements.length) {
 		captionBuffer.flushQuery();
-
-		await step.runAction(internal.pipeline.runFactChecker, {
-			statements: statements.map(({ _id, session, claim }) => ({ _id, session, claim })),
-			config: config.factChecking
-		});
 	}
 
 	return statements;
@@ -87,38 +81,5 @@ export const sessionWorker = workflow.define({
 		// Final processing after session ends
 		await collectCaptions(step, session, captionBuffer);
 		await processStatements(step, user, session, topics, captionBuffer, config);
-	}
-});
-
-export const factChecker = workflow.define({
-	args: {
-		statements: v.array(
-			v.object({ _id: v.id('statements'), session: v.id('sessions'), claim: v.string() })
-		),
-		config: anthropicConfigSchema
-	},
-	handler: async (step, { statements, config }): Promise<void> => {
-		await Promise.all(
-			statements.map(({ _id, session, claim }) =>
-				step.runAction(internal.check.check, {
-					session,
-					statement: _id,
-					claim,
-					config
-				})
-			)
-		);
-	}
-});
-
-export const runFactChecker = internalAction({
-	args: {
-		statements: v.array(
-			v.object({ _id: v.id('statements'), session: v.id('sessions'), claim: v.string() })
-		),
-		config: anthropicConfigSchema
-	},
-	handler: async (ctx, args): Promise<void> => {
-		await workflow.start(ctx, internal.pipeline.factChecker, args);
 	}
 });
