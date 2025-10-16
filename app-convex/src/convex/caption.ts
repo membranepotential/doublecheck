@@ -12,6 +12,49 @@ import { getTextAtCursor, incrementCursor } from './utils';
 
 const MAX_CONTEXT_LENGTH = 500;
 
+export const nextSentences = internalMutation({
+	args: { sessionId: v.id('sessions') },
+	handler: async (ctx, { sessionId }): Promise<{ context: string; query: string } | null> => {
+		const session = await ctx.runQuery(internal.session.get, { session: sessionId });
+		if (!session) {
+			throw new Error('Session not found');
+		}
+
+		// Get captions since the stored cursor
+		const captions: Doc<'captions'>[] = await ctx.runQuery(internal.caption.list, {
+			session: sessionId,
+			after: session.cursor?.context.after
+		});
+
+		// Aggregate the context and query text from the captions
+		let contextCursor = session.cursor?.context ?? { after: captions[0].start, offset: 0 };
+		let queryCursor = session.cursor?.query ?? { after: captions[0].start, offset: 0 };
+
+		const context = getTextAtCursor(captions, contextCursor, queryCursor);
+
+		const queryText = getTextAtCursor(captions, queryCursor);
+		const language = captions.find((c) => c.start >= queryCursor.after)?.language ?? 'en';
+		const sentences = segment(language, queryText);
+		const query = sentences.slice(0, sentences.length - 1).join('');
+
+		if (!query) {
+			// No full sentence in newest captions
+			return null;
+		}
+
+		// Update cursor
+		contextCursor = incrementCursor(
+			captions,
+			contextCursor,
+			Math.max(query.length - (MAX_CONTEXT_LENGTH - context.length), 0)
+		);
+		queryCursor = incrementCursor(captions, queryCursor, query.length);
+		await ctx.db.patch(sessionId, { cursor: { context: contextCursor, query: queryCursor } });
+
+		return { context, query };
+	}
+});
+
 export const ingest = internalAction({
 	args: { sessionId: v.id('sessions') },
 	handler: async (ctx, { sessionId }): Promise<void> => {
@@ -20,46 +63,23 @@ export const ingest = internalAction({
 			throw new Error('Session not found');
 		}
 
-		const captions: Doc<'captions'>[] = await ctx.runQuery(internal.caption.list, {
-			session: sessionId,
-			after: session.cursor?.context.after
-		});
+		const latest = await ctx.runMutation(internal.caption.nextSentences, { sessionId });
+		if (latest) {
+			// If latest query available, run extraction
+			const statements = await extractStatements(
+				ctx,
+				session.user,
+				sessionId,
+				latest.context,
+				latest.query
+			);
 
-		console.debug(
-			`Caption worker run for session=${sessionId} and captions=${JSON.stringify(captions)}`
-		);
-
-		if (!captions.length) {
-			return;
-		}
-
-		let contextCursor = session.cursor?.context ?? { after: captions[0].start, offset: 0 };
-
-		let queryCursor = session.cursor?.query ?? { after: captions[0].start, offset: 0 };
-		const queryText = getTextAtCursor(captions, queryCursor);
-
-		const language = captions.find((c) => c.start >= queryCursor.after)?.language ?? 'en';
-		const sentences = segment(language, queryText);
-
-		if (sentences.length >= 2) {
-			const query = sentences.slice(0, sentences.length - 1).join('');
-			const context = getTextAtCursor(captions, contextCursor, queryCursor);
-
-			const statements = await extractStatements(ctx, session.user, sessionId, context, query);
+			// Then save the statements
 			await Promise.all(
 				statements.map((statement) =>
 					createStatement(ctx, { user: session.user, session: sessionId, ...statement })
 				)
 			);
-
-			// Increment context cursor when context reached its target size
-			contextCursor = incrementCursor(
-				captions,
-				contextCursor,
-				Math.max(query.length - (MAX_CONTEXT_LENGTH - context.length), 0)
-			);
-
-			queryCursor = incrementCursor(captions, queryCursor, query.length);
 		}
 	}
 });
