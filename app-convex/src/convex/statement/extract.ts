@@ -5,6 +5,7 @@ import type { Doc, Id } from '../_generated/dataModel';
 import { internalAction, internalQuery, type ActionCtx } from '../_generated/server';
 
 import { defaultConfig } from '../config';
+import { createStatement } from '../statement';
 
 const SYSTEM_PROMPT = `
 You extract statements from the <query> section.
@@ -37,7 +38,7 @@ const NewTopicSchema = {
 	required: ['topic']
 };
 
-function buildStatementSchema(topics: Set<string>) {
+function buildStatementSchema(topics: string[]) {
 	return {
 		type: 'object',
 		properties: {
@@ -60,15 +61,13 @@ async function runClaimExtraction(
 	session: Id<'sessions'>,
 	context: string,
 	query: string,
-	topics?: Set<string>
+	topics?: string[]
 ) {
 	const config = defaultConfig.statementExtraction;
 
-	topics = topics ?? new Set<string>();
-	const topicsString = topics?.size
-		? Array.from(topics)
-				.map((t) => `<topic>${t}</topic>`)
-				.join('\n') + '\n'
+	topics = topics ?? [];
+	const topicsString = topics?.length
+		? topics.map((t) => `<topic>${t}</topic>`).join('\n') + '\n'
 		: '';
 
 	context = context.trim();
@@ -114,20 +113,20 @@ async function runClaimExtraction(
 	});
 }
 
-function collectTopics(response: any, topics?: Set<string>) {
-	topics = topics ?? new Set<string>();
+function collectTopics(response: any, topics?: string[]) {
+	const topicSet = new Set<string>(topics ?? []);
 	const newTopics = new Set<string>();
 
 	for (const msg of response.content) {
 		if (msg.type === 'tool_use' && msg.name === 'NewTopic') {
 			const topic = msg.input?.topic;
-			if (topic && !topics.has(topic)) {
-				topics.add(topic);
+			if (topic && !topicSet.has(topic)) {
+				topicSet.add(topic);
 				newTopics.add(topic);
 			}
 		}
 	}
-	return { topics, new: newTopics };
+	return { topics: Array.from(topicSet), new: newTopics };
 }
 
 function collectStatements(response: any) {
@@ -143,13 +142,15 @@ function collectStatements(response: any) {
 	return statements;
 }
 
-export async function extractClaimsFromText(
+export async function extractStatements(
 	ctx: ActionCtx,
+	user: string,
 	session: Id<'sessions'>,
 	context: string,
-	query: string,
-	topics: Set<string>
+	query: string
 ) {
+	const topics = await ctx.runQuery(internal.statement.extract.listTopics, { user, session });
+
 	let response = await runClaimExtraction(ctx, session, context, query, topics);
 
 	// Add new topics to the topic set
@@ -160,39 +161,8 @@ export async function extractClaimsFromText(
 		response = await runClaimExtraction(ctx, session, context, query, updatedTopics);
 	}
 
-	// Extract statements from the response
 	return collectStatements(response);
 }
-
-export const run = internalAction({
-	args: {
-		user: v.string(),
-		session: v.id('sessions'),
-		context: v.string(),
-		query: v.string()
-	},
-	handler: async (ctx, { user, session, context, query }): Promise<Array<Doc<'statements'>>> => {
-		const topics = await ctx.runQuery(internal.statement.extract.listTopics, { user, session });
-		const topicSet = new Set(topics);
-
-		const statements = await extractClaimsFromText(ctx, session, context, query, topicSet);
-
-		const docs = [];
-		for (const stmt of statements) {
-			console.log('Extracted statement:', stmt);
-			const doc = await ctx.runAction(internal.statement.create, {
-				user,
-				session,
-				...stmt
-			});
-			if (doc) {
-				docs.push(doc);
-			}
-		}
-
-		return docs;
-	}
-});
 
 export const listTopics = internalQuery({
 	args: { user: v.string(), session: v.id('sessions') },

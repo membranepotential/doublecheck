@@ -2,9 +2,7 @@ import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { internalAction, internalMutation, internalQuery } from './_generated/server';
-
-import { workflow } from './pipeline';
+import { type ActionCtx, internalMutation, internalQuery } from './_generated/server';
 
 export const insert = internalMutation({
 	args: { user: v.string(), session: v.id('sessions'), topic: v.string(), claim: v.string() },
@@ -31,29 +29,35 @@ export const list = internalQuery({
 	}
 });
 
-export const create = internalAction({
-	args: { user: v.string(), session: v.id('sessions'), topic: v.string(), claim: v.string() },
-	handler: async (ctx, statement): Promise<Doc<'statements'> | null> => {
-		const duplicates = await ctx.runAction(internal.statement.duplicates.find, {
-			user: statement.user,
-			session: statement.session,
-			claim: statement.claim
-		});
-		if (duplicates.length > 0) {
-			console.log(`Discarding duplicate statement: '${statement.claim}'`);
-			return null;
-		}
+interface CreateStatementPayload {
+	user: string;
+	session: Id<'sessions'>;
+	topic: string;
+	claim: string;
+}
 
-		// Save statement
-		const statementId = await ctx.runMutation(internal.statement.insert, statement);
+export async function createStatement(ctx: ActionCtx, statement: CreateStatementPayload) {
+	const { user, session, claim } = statement;
 
-		// Run fact check
-		await workflow.start(ctx, internal.statement.check.run, {
-			session: statement.session,
-			statement: statementId,
-			claim: statement.claim
-		});
-
-		return await ctx.runQuery(internal.statement.get, { statement: statementId });
+	const duplicates = await ctx.runAction(internal.statement.duplicates.find, {
+		user,
+		session,
+		claim
+	});
+	if (duplicates.length > 0) {
+		console.log(`Discarding duplicate statement: '${statement.claim}'`);
+		return null;
 	}
-});
+
+	// Save statement
+	const statementId = await ctx.runMutation(internal.statement.insert, statement);
+
+	// Run fact check
+	await ctx.scheduler.runAfter(0, internal.statement.check.run, {
+		session,
+		statement: statementId,
+		claim
+	});
+
+	return statementId;
+}

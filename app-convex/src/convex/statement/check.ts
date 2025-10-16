@@ -3,10 +3,9 @@ import { v } from 'convex/values';
 
 import { internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import { internalMutation } from '../_generated/server';
+import { internalAction, internalMutation, type ActionCtx } from '../_generated/server';
 
 import { defaultConfig } from '../config';
-import { workflow } from '../pipeline';
 
 const SYSTEM_PROMPT = `
 You are a fact checker.
@@ -68,7 +67,7 @@ function collectFactCheckingResult(response: any) {
 	return null;
 }
 
-async function runFactCheck(ctx: WorkflowStep, session: Id<'sessions'>, claim: string) {
+async function runFactCheck(ctx: ActionCtx, session: Id<'sessions'>, claim: string) {
 	const prompt = {
 		role: 'user',
 		content: [{ type: 'text', text: claim }]
@@ -122,18 +121,18 @@ export const updateCheck = internalMutation({
 	}
 });
 
-export const run = workflow.define({
+export const run = internalAction({
 	args: {
 		session: v.id('sessions'),
 		statement: v.id('statements'),
 		claim: v.string()
 	},
-	handler: async (step, { session, statement, claim }): Promise<void> => {
-		const result = await runFactCheck(step, session, claim);
+	handler: async (ctx, { session, statement, claim }): Promise<void> => {
+		const result = await runFactCheck(ctx, session, claim);
 
 		if (result) {
 			console.log('Fact checking result:', result);
-			await step.runMutation(internal.statement.check.updateCheck, { statement, ...result });
+			await ctx.runMutation(internal.statement.check.updateCheck, { statement, ...result });
 		}
 	}
 });

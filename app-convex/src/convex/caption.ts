@@ -5,13 +5,15 @@ import { internal } from './_generated/api';
 import { type Doc } from './_generated/dataModel';
 import { internalAction, internalMutation, internalQuery, query } from './_generated/server';
 
-import { getTextAtCursor, incrementCursor } from './utils';
 import { authComponent } from './auth';
+import { createStatement } from './statement';
+import { extractStatements } from './statement/extract';
+import { getTextAtCursor, incrementCursor } from './utils';
+
+const MAX_CONTEXT_LENGTH = 500;
 
 export const ingest = internalAction({
-	args: {
-		sessionId: v.id('sessions')
-	},
+	args: { sessionId: v.id('sessions') },
 	handler: async (ctx, { sessionId }): Promise<void> => {
 		const session = await ctx.runQuery(internal.session.get, { session: sessionId });
 		if (!session) {
@@ -38,24 +40,25 @@ export const ingest = internalAction({
 		const language = captions.find((c) => c.start >= queryCursor.after)?.language ?? 'en';
 		const sentences = segment(language, queryText);
 
-		while (sentences.length >= 1) {
-			const sentence = sentences.shift();
-			await ctx.runAction(internal.statement.extract.run, {
-				user: session.user,
-				session: sessionId,
-				context: getTextAtCursor(captions, contextCursor, queryCursor),
-				query: sentence
-			});
+		if (sentences.length >= 2) {
+			const query = sentences.slice(0, sentences.length - 1).join('');
+			const context = getTextAtCursor(captions, contextCursor, queryCursor);
 
-			contextCursor = incrementCursor(captions, contextCursor, sentence.length);
-			queryCursor = incrementCursor(captions, queryCursor, sentence.length);
-			await ctx.runMutation(internal.session.updateCursor, {
-				session: sessionId,
-				cursor: {
-					context: contextCursor,
-					query: queryCursor
-				}
-			});
+			const statements = await extractStatements(ctx, session.user, sessionId, context, query);
+			await Promise.all(
+				statements.map((statement) =>
+					createStatement(ctx, { user: session.user, session: sessionId, ...statement })
+				)
+			);
+
+			// Increment context cursor when context reached its target size
+			contextCursor = incrementCursor(
+				captions,
+				contextCursor,
+				Math.max(query.length - (MAX_CONTEXT_LENGTH - context.length), 0)
+			);
+
+			queryCursor = incrementCursor(captions, queryCursor, query.length);
 		}
 	}
 });

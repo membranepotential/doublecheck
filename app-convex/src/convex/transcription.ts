@@ -155,23 +155,8 @@ export const callback = httpAction(async (ctx, request) => {
 				};
 				await ctx.runMutation(internal.caption.insert, { caption, upsert: !is_final });
 
-				const ingestionStatus = await ctx.runQuery(internal.transcription.workerStatus, {
-					sessionId
-				});
-				if (!(ingestionStatus == 'pending' || ingestionStatus == 'inProgress')) {
-					console.log(
-						`Scheduling ingestion for session ${sessionId} (worker status: ${ingestionStatus})`
-					);
-
-					const ingestion = await ctx.scheduler.runAfter(0, internal.caption.ingest, {
-						sessionId
-					});
-					await ctx.runMutation(internal.session.updateWorker, {
-						session: sessionId,
-						worker: ingestion
-					});
-				}
-
+				// Launch the processing pipeline
+				await ctx.scheduler.runAfter(0, internal.caption.ingest, { sessionId });
 				break;
 			}
 			case 'live.end_session': {

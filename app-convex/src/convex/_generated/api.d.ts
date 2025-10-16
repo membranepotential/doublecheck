@@ -21,7 +21,6 @@ import type * as gladia_config from "../gladia/config.js";
 import type * as gladia_live from "../gladia/live.js";
 import type * as http from "../http.js";
 import type * as migrations from "../migrations.js";
-import type * as pipeline from "../pipeline.js";
 import type * as session from "../session.js";
 import type * as statement_check from "../statement/check.js";
 import type * as statement_duplicates from "../statement/duplicates.js";
@@ -58,7 +57,6 @@ declare const fullApi: ApiFromModules<{
   "gladia/live": typeof gladia_live;
   http: typeof http;
   migrations: typeof migrations;
-  pipeline: typeof pipeline;
   session: typeof session;
   "statement/check": typeof statement_check;
   "statement/duplicates": typeof statement_duplicates;

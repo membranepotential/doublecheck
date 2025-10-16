@@ -64,7 +64,7 @@
 		isLaunching = true;
 
 		try {
-			const sessionId = await client.action(api.session.create, { config });
+			const sessionId = await client.action(api.session.create, {});
 
 			// Add session ID to URL
 			const url = new URL(window.location.href);
