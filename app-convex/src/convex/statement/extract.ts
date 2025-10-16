@@ -1,11 +1,10 @@
 import { v } from 'convex/values';
 
 import { internal } from '../_generated/api';
-import type { Doc, Id } from '../_generated/dataModel';
-import { internalAction, internalQuery, type ActionCtx } from '../_generated/server';
+import type { Id } from '../_generated/dataModel';
+import { internalQuery, type ActionCtx } from '../_generated/server';
 
 import { defaultConfig } from '../config';
-import { createStatement } from '../statement';
 
 const SYSTEM_PROMPT = `
 You extract statements from the <query> section.

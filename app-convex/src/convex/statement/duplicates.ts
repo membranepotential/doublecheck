@@ -5,8 +5,11 @@ import type { Doc, Id } from '../_generated/dataModel';
 import { internalAction, type ActionCtx } from '../_generated/server';
 
 const SYSTEM_PROMPT = `
-  You compare statements and find duplicates.
-  Compare the <query> with the <statements> and output the IDs of all duplicate statements and negated statements.
+  You compare the query statement with a list of statements and decide if the query statement is already contained in the input statements.
+  Return the IDs of the input statements of which match the query exactly or semantically.
+  Report the found duplicates with the 'ReturnDuplicates' tool.
+  Do not compare the input statements with each other.
+  If the query is not duplicate to any of the input statements, always return an empty list.
 
   For example:
     <statements>
@@ -20,12 +23,41 @@ const SYSTEM_PROMPT = `
     3. Input: <query>London is in England</query> -> Output:  
 `.trim();
 
+const DuplicatesSchema = {
+	type: 'object',
+	properties: {
+		duplicates: {
+			type: 'array',
+			description: 'List of IDs of duplicate statements',
+			items: {
+				type: 'string'
+			}
+		}
+	},
+	required: ['duplicates']
+};
+
+function collectDuplicates(response: any) {
+	const collectedDuplicates: string[] = [];
+	for (const msg of response.content) {
+		if (msg.type === 'tool_use' && msg.name === 'ReturnDuplicates') {
+			const { duplicates } = msg.input || {};
+			collectedDuplicates.push(...duplicates);
+		}
+	}
+	return collectedDuplicates;
+}
+
 async function queryDuplicates(
 	ctx: ActionCtx,
 	session: Id<'sessions'>,
 	query: string,
 	others: Doc<'statements'>[]
 ) {
+	if (others.length === 0) {
+		return [];
+	}
+
 	const statements =
 		'<statements>\n' + others.map((s) => `${s._id} ${s.claim}`).join('\n') + '\n</statements>\n';
 	const prompt = {
@@ -41,6 +73,14 @@ async function queryDuplicates(
 			max_tokens: 4000,
 			temperature: 0,
 			system: SYSTEM_PROMPT,
+			tools: [
+				{
+					type: 'custom',
+					name: 'ReturnDuplicates',
+					description: 'Return the IDs of duplicate or negated statements',
+					input_schema: DuplicatesSchema
+				}
+			],
 			messages: [prompt]
 		}
 	});
@@ -51,12 +91,7 @@ async function queryDuplicates(
 		return [];
 	}
 
-	const msg = response.content[0];
-	if (msg.type == 'text') {
-		return msg.text.trim().split(/\s+/);
-	}
-
-	return [];
+	return collectDuplicates(response);
 }
 
 // Find duplicate statements

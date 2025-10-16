@@ -34,9 +34,10 @@ export const ingest = internalAction({
 		}
 
 		let contextCursor = session.cursor?.context ?? { after: captions[0].start, offset: 0 };
-		let queryCursor = session.cursor?.query ?? { after: captions[0].start, offset: 0 };
 
+		let queryCursor = session.cursor?.query ?? { after: captions[0].start, offset: 0 };
 		const queryText = getTextAtCursor(captions, queryCursor);
+
 		const language = captions.find((c) => c.start >= queryCursor.after)?.language ?? 'en';
 		const sentences = segment(language, queryText);
 
