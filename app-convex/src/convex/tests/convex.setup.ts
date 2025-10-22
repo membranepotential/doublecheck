@@ -8,6 +8,7 @@ import type { Id } from '../_generated/dataModel';
 
 import { createAuth } from '../auth';
 import authSchema from '../betterAuth/schema';
+import agentTest from '@convex-dev/agent/test';
 import schema from '../schema';
 
 process.env['SITE_URL'] = 'http://localhost:5173';
@@ -32,6 +33,7 @@ export const test = baseTest.extend<ConvexTestContext>({
 			authSchema,
 			import.meta.glob('../betterAuth/**/!(*.*.*)*.*s')
 		);
+		agentTest.register(client, 'agent');
 		await use(client);
 	},
 	user: async ({ client }, use) => {

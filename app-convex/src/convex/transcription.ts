@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import {
@@ -13,9 +14,7 @@ import { authComponent } from './auth';
 import * as gladiaLive from './gladia/live';
 
 export const create = internalAction({
-	args: {
-		session: v.id('sessions')
-	},
+	args: { session: v.id('sessions') },
 	handler: async (ctx, { session }) => {
 		const { id, url } = await gladiaLive.initiate(session);
 		await ctx.runMutation(internal.transcription.insert, { session, id, url });
@@ -101,27 +100,6 @@ export const updateMetadata = internalMutation({
 	}
 });
 
-export const workerStatus = internalQuery({
-	args: { sessionId: v.id('sessions') },
-	handler: async (ctx, { sessionId }) => {
-		const session = await ctx.db.get(sessionId);
-		if (!session) {
-			throw new Error('Session not found');
-		}
-
-		if (!session.worker) {
-			return 'none';
-		}
-
-		const task = await ctx.db.system.get(session.worker as Id<'_scheduled_functions'>);
-		if (!task) {
-			throw new Error('Worker task not found');
-		}
-
-		return task.state.kind;
-	}
-});
-
 export const callback = httpAction(async (ctx, request) => {
 	const params = new URL(request.url).searchParams;
 	const sessionId = params.get('session') as Id<'sessions'> | null;
@@ -134,9 +112,8 @@ export const callback = httpAction(async (ctx, request) => {
 	const transcriptionId = payload.session_id;
 
 	console.debug(
-		`Received Gladia callback: session=${sessionId} transcription=${transcriptionId} event=${event}` +
-			'\n' +
-			`payload=${JSON.stringify(payload)}`
+		`Received Gladia callback: session=${sessionId} transcription=${transcriptionId} event=${event}`
+		// `\npayload=${JSON.stringify(payload)}`
 	);
 
 	try {
@@ -155,8 +132,15 @@ export const callback = httpAction(async (ctx, request) => {
 				};
 				await ctx.runMutation(internal.caption.insert, { caption, upsert: !is_final });
 
-				// Launch the processing pipeline
-				await ctx.scheduler.runAfter(0, internal.caption.ingest, { sessionId });
+				if (is_final) {
+					console.debug('Caption:', JSON.stringify(caption, null, 2));
+
+					await ctx.runMutation(internal.pipeline.caption, {
+						session: sessionId,
+						text: caption.text
+					});
+				}
+
 				break;
 			}
 			case 'live.end_session': {

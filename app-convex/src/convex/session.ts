@@ -27,10 +27,9 @@ export const create = action({
 
 		const session = await ctx.runMutation(internal.session.insert, { user: user._id });
 
-		await ctx.runAction(internal.transcription.create, { session });
+		await ctx.runMutation(internal.pipeline.create, { session });
 
-		const duration = 60 * 60 * 1000; // 1 hour in milliseconds
-		await ctx.scheduler.runAfter(duration, internal.session.stop, { session });
+		await ctx.runAction(internal.transcription.create, { session });
 
 		return session;
 	}
@@ -51,26 +50,6 @@ export const update = internalMutation({
 	},
 	handler: async (ctx, { session, ...updates }) => {
 		return await ctx.db.patch(session, updates);
-	}
-});
-
-export const updateWorker = internalMutation({
-	args: { session: v.id('sessions'), worker: v.union(vWorkflowId, v.id('_scheduled_functions')) },
-	handler: async (ctx, { session, worker }) => {
-		return ctx.db.patch(session, { worker });
-	}
-});
-
-export const updateCursor = internalMutation({
-	args: {
-		session: v.id('sessions'),
-		cursor: v.object({
-			context: v.object({ after: v.number(), offset: v.number() }),
-			query: v.object({ after: v.number(), offset: v.number() })
-		})
-	},
-	handler: async (ctx, { session, cursor }) => {
-		return ctx.db.patch(session, { cursor });
 	}
 });
 
@@ -107,7 +86,7 @@ export const delete_ = internalMutation({
 		// Delete related statements
 		const statements = await ctx.db
 			.query('statements')
-			.withIndex('by_session', (q) => q.eq('user', session.user).eq('session', id))
+			.withIndex('by_session', (q) => q.eq('session', id))
 			.collect();
 
 		await Promise.all(
@@ -168,7 +147,7 @@ export const viewInternal = internalQuery({
 
 		const statements = await ctx.db
 			.query('statements')
-			.withIndex('by_session', (q) => q.eq('user', session.user).eq('session', args.session))
+			.withIndex('by_session', (q) => q.eq('session', args.session))
 			.order('desc')
 			.collect();
 
@@ -217,10 +196,10 @@ export const getWithTopics = query({
 			paginatedSessions.map(async (session) => {
 				const statements = await ctx.db
 					.query('statements')
-					.withIndex('by_session', (q) => q.eq('user', user._id).eq('session', session._id))
+					.withIndex('by_session', (q) => q.eq('session', session._id))
 					.collect();
 
-				const topics = [...new Set(statements.map((s) => s.topic))]; // Unique topics only
+				const topics = [...new Set(statements.map((s) => s.topic).filter(Boolean))]; // Unique topics only
 
 				return {
 					...session,

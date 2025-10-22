@@ -9,7 +9,6 @@
 	import AuthModal from '$lib/components/modals/AuthModal.svelte';
 	import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
-	import { config } from '$lib/config.svelte';
 	import Home from '$lib/pages/Home.svelte';
 	import Results from '$lib/pages/Results.svelte';
 	import { type PageProps } from './$types';

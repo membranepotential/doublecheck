@@ -4,46 +4,6 @@ import { test } from './convex.setup';
 import { internal } from '../_generated/api';
 import * as gladiaLive from '../gladia/live';
 
-// Mock the Anthropic SDK at the module level
-vi.mock('@anthropic-ai/sdk', () => {
-	return {
-		Anthropic: vi.fn().mockImplementation(() => ({
-			beta: {
-				messages: {
-					create: vi.fn().mockResolvedValue({
-						id: 'msg_123',
-						type: 'message',
-						role: 'assistant',
-						model: 'claude-3-5-sonnet-20241022',
-						content: [
-							{
-								type: 'tool_use',
-								id: 'tool_1',
-								name: 'NewTopic',
-								input: { topic: 'Politics' }
-							},
-							{
-								type: 'tool_use',
-								id: 'tool_2',
-								name: 'ReturnStatement',
-								input: { claim: 'Hello world', topic: 'Politics' }
-							}
-						],
-						stop_reason: 'end_turn',
-						stop_sequence: null,
-						usage: {
-							input_tokens: 100,
-							output_tokens: 50,
-							cache_creation_input_tokens: 0,
-							cache_read_input_tokens: 0
-						}
-					})
-				}
-			}
-		}))
-	};
-});
-
 describe('transcription', () => {
 	beforeEach(() => {
 		vi.mock('../gladia/live');
@@ -115,23 +75,6 @@ describe('transcription', () => {
 			language: 'en',
 			text: 'Hello world' // Should be trimmed
 		});
-
-		// Check if worker was started
-		const sessionData = await client.query(internal.session.get, { session });
-		expect(sessionData.worker).toBeDefined();
-
-		const workerStatus = await client.query(internal.transcription.workerStatus, {
-			sessionId: session
-		});
-		expect(workerStatus).toMatch(/pending|inProgress|success/);
-
-		vi.runAllTimers();
-		await client.finishInProgressScheduledFunctions();
-
-		const finalWorkerStatus = await client.query(internal.transcription.workerStatus, {
-			sessionId: session
-		});
-		expect(finalWorkerStatus).toBe('success');
 	});
 
 	test('callback - live.end_session', async ({ client, session }) => {
