@@ -36,7 +36,7 @@
 
 <div class="flex flex-col items-center gap-4">
 	<!-- Source Toggle Switch -->
-	<div class="flex items-center gap-4 p-1 bg-card-bg/50 rounded-full border border-gray-600">
+	<div class="flex items-center gap-4 p-1 bg-bg-dark rounded-full border border-app-border">
 		<!-- Microphone Option -->
 		<button
 			onclick={value.type === 'file' ? toggleSource : undefined}
@@ -92,13 +92,13 @@
 		/>
 		<label
 			for="audio-file-input"
-			class="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer transition-colors hover:border-app-primary hover:bg-card-bg/30 {value.type ===
-				'file' && value.file
-				? 'border-app-primary bg-card-bg/20'
-				: ''}"
+			class="flex items-center justify-center gap-2 w-full px-4 py-3 text-app-secondary
+             border-2 border-dashed border-app-border rounded-lg cursor-pointer transition-colors
+             hover:border-app-secondary hover:bg-bg-dark/30 hover:text-app-primary
+             {value.type === 'file' && value.file ? 'border-app-secondary bg-bg-dark/20' : ''}"
 		>
 			{#if value.type == 'file' && value.file}
-				<svg class="w-5 h-5 text-app-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path
 						stroke-linecap="round"
 						stroke-linejoin="round"
@@ -106,14 +106,9 @@
 						d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
 					/>
 				</svg>
-				<span class="text-app-primary font-afacad text-sm font-medium">{value.file.name}</span>
+				<span class=" font-afacad text-sm font-medium">{value.file.name}</span>
 			{:else}
-				<svg
-					class="w-5 h-5 text-app-secondary"
-					fill="none"
-					stroke="currentColor"
-					viewBox="0 0 24 24"
-				>
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path
 						stroke-linecap="round"
 						stroke-linejoin="round"
@@ -121,7 +116,7 @@
 						d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
 					/>
 				</svg>
-				<span class="text-app-secondary font-afacad text-sm font-medium">Choose audio file</span>
+				<span class=" font-afacad text-sm font-medium">Choose audio file</span>
 			{/if}
 		</label>
 	</div>

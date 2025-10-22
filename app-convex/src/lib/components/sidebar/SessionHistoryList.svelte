@@ -75,14 +75,12 @@
 					<div class="text-sm text-stone-400 font-afacad">
 						{formatDate(session._creationTime)}
 					</div>
-					<div class="flex items-center gap-2 text-xs text-stone-400 font-afacad">
-						<div
-							class="w-2 h-2 rounded-full"
-							class:bg-green-500={!Boolean(session.stopped)}
-							class:bg-stone-500={Boolean(session.stopped)}
-						></div>
-						{session.stopped ? 'Stopped' : 'Running'}
-					</div>
+					{#if !session.stopped}
+						<div class="flex items-center gap-2 text-xs text-stone-400 font-afacad">
+							<div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+							Running
+						</div>
+					{/if}
 				</div>
 
 				{#if extractTopics(session).length > 0}

@@ -12,7 +12,7 @@
 
 <button
 	onclick={onToggle}
-	class="hidden md:flex flex-1 flex-col items-center justify-between py-4 hover:bg-stone-900/50 transition-colors w-full"
+	class="hidden md:flex flex-1 flex-col items-center justify-between py-4 hover:bg-bg-grey transition-colors w-full"
 >
 	<!-- Expand Button at Top -->
 	<div class="flex items-center justify-center w-full py-2">

@@ -43,11 +43,11 @@
 
 	<!-- Menu -->
 	<div
-		class="absolute bottom-full left-0 mb-2 w-48 bg-stone-800 border border-stone-700 rounded-lg shadow-lg z-50 overflow-hidden"
+		class="absolute bottom-full left-0 mb-2 w-48 bg-bg-dark border border-app-border rounded-lg shadow-lg z-50 overflow-hidden"
 	>
 		<button
 			onclick={handleSettings}
-			class="w-full px-4 py-3 text-left text-sm text-stone-300 hover:bg-stone-700 transition-colors flex items-center gap-3 font-afacad"
+			class="w-full px-4 py-3 text-left text-sm text-app-primary hover:bg-bg-grey transition-colors flex items-center gap-3 font-afacad"
 		>
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path
@@ -68,7 +68,7 @@
 
 		<button
 			onclick={handleRedeemCredits}
-			class="w-full px-4 py-3 text-left text-sm text-stone-300 hover:bg-stone-700 transition-colors flex items-center gap-3 font-afacad"
+			class="w-full px-4 py-3 text-left text-sm text-app-primary hover:bg-bg-grey transition-colors flex items-center gap-3 font-afacad"
 		>
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path
@@ -81,11 +81,11 @@
 			Redeem Credits
 		</button>
 
-		<div class="border-t border-stone-700"></div>
+		<div class="border-t border-app-border"></div>
 
 		<button
 			onclick={handleSignOut}
-			class="w-full px-4 py-3 text-left text-sm text-stone-300 hover:bg-stone-700 transition-colors flex items-center gap-3 font-afacad"
+			class="w-full px-4 py-3 text-left text-sm text-app-primary hover:bg-bg-grey transition-colors flex items-center gap-3 font-afacad"
 		>
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path

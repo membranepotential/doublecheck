@@ -85,7 +85,7 @@
 {/if}
 
 <aside
-	class="fixed top-0 left-0 h-dvh bg-stone-950 border-r border-stone-800 z-50 transition-all duration-300 ease-in-out"
+	class="fixed top-0 left-0 h-dvh bg-bg-dark border-r border-app-border z-50 transition-all duration-300 ease-in-out"
 	class:w-80={isExpanded}
 	class:w-0={!isExpanded}
 	class:md:w-12={!isExpanded}
@@ -129,10 +129,10 @@
 {#if !isExpanded}
 	<button
 		onclick={toggleSidebar}
-		class="md:hidden fixed top-4 left-4 z-50 p-2 bg-stone-950 border border-stone-800 rounded-lg hover:bg-stone-900 transition-colors"
+		class="md:hidden fixed top-4 left-4 z-50 p-2 bg-bg-dark border border-app-border rounded-lg transition-colors"
 		aria-label="Open sidebar"
 	>
-		<svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+		<svg class="w-5 h-5 text-app-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 			<path
 				stroke-linecap="round"
 				stroke-linejoin="round"

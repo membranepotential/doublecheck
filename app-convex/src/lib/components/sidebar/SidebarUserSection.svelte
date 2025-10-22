@@ -44,26 +44,28 @@
 	}
 </script>
 
-<div class="border-t border-stone-800 p-4">
+<div class="border-t border-app-border p-4">
 	{#if currentUser}
 		<div class="relative">
 			<button
 				onclick={toggleMenu}
-				class="w-full flex items-center gap-3 hover:bg-stone-900 rounded p-2 transition-colors"
+				class="w-full flex items-center gap-3 hover:bg-bg-grey rounded p-2 transition-colors"
 			>
 				<div
-					class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-black font-geist font-semibold text-sm flex-shrink-0"
+					class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-black font-geist font-semibold text-sm shrink-0"
 				>
 					{userInitials}
 				</div>
 				<div class="flex-1 min-w-0 text-left">
-					<div class="text-sm text-white font-afacad font-medium truncate">
+					<div class="text-sm text-app-primary font-afacad font-medium truncate">
 						{currentUser.name || currentUser.email}
 					</div>
-					<div class="text-sm text-stone-400 font-afacad">{Math.round(balance ?? 0)} credits</div>
+					<div class="text-sm text-app-secondary font-afacad">
+						{Math.round(balance ?? 0)} credits
+					</div>
 				</div>
 				<svg
-					class="w-4 h-4 text-stone-400 flex-shrink-0 transition-transform"
+					class="w-4 h-4 text-app-secondary shrink-0 transition-transform"
 					class:rotate-180={isMenuOpen}
 					fill="none"
 					stroke="currentColor"
