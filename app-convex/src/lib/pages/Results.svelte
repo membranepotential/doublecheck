@@ -35,6 +35,7 @@
 	const statements = $derived(session?.statements ?? []);
 	const sessionStartTime = $derived(session?._creationTime ?? Date.now());
 	const sessionState = $derived(session?.state ?? 'loading');
+	let futureSessionState = $state('paused');
 
 	let waveform = $state<AudioWaveform>();
 	const audioSessionManager = new AudioSessionManager();
@@ -81,18 +82,22 @@
 		if (websocket) {
 			return untrack(() => {
 				audioSessionManager.connect(websocket, sessionId);
+				futureSessionState = 'running';
 				return () => {
 					audioSessionManager.disconnect();
+					futureSessionState = 'paused';
 				};
 			});
 		}
 	});
 
 	function pause() {
+		futureSessionState = 'paused';
 		audioSessionManager.disconnect();
 	}
 
 	function resume() {
+		futureSessionState = 'running';
 		client.action(api.transcription.create, { sessionId });
 	}
 </script>
@@ -184,7 +189,7 @@
 			class="w-16 h-16 rounded-full bg-app-primary flex items-center justify-center shadow-lg hover:scale-105 transition-transform active:scale-95"
 			aria-label={sessionState == 'running' ? 'Pause recording' : 'Resume recording'}
 		>
-			{#if sessionState == 'running'}
+			{#if futureSessionState == 'running'}
 				<!-- Pause Icon (Two Bars) -->
 				<svg class="w-8 h-8 text-black" fill="currentColor" viewBox="0 0 24 24">
 					<path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
