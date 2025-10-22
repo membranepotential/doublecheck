@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { useQuery } from 'convex-svelte';
+	import { useQuery, useConvexClient } from 'convex-svelte';
 	import { untrack } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { quintOut } from 'svelte/easing';
@@ -15,8 +15,9 @@
 	import ElapsedTimeClock from '$lib/components/ElapsedTimeClock.svelte';
 	import FactCounter from '$lib/components/FactCounter.svelte';
 	import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
-	// import PopularTopics from '$lib/components/PopularTopics.svelte';
 	import ResultRow from '$lib/components/ResultRow.svelte';
+
+	const client = useConvexClient();
 
 	interface Props {
 		sessionId: Id<'sessions'>;
@@ -27,16 +28,13 @@
 
 	let { sessionId, audioSource, onReady, exit }: Props = $props();
 
-	const sessionQuery = useQuery(api.session.view, () => ({ session: sessionId }));
+	const sessionQuery = useQuery(api.session.view, () => ({ sessionId }));
 	const session = $derived(sessionQuery?.data);
 
-	const websocketQuery = useQuery(api.transcription.websocket, () => ({ session: sessionId }));
-	const websocket = $derived(websocketQuery?.data);
-
-	const statements = $derived(session ? session.statements : []);
-
-	const sessionState = $derived(session ? (session.stopped ? 'stopped' : 'running') : 'loading');
-	const sessionStartTime = $derived(session ? session._creationTime : Date.now());
+	const websocket = $derived(session?.websocket);
+	const statements = $derived(session?.statements ?? []);
+	const sessionStartTime = $derived(session?._creationTime ?? Date.now());
+	const sessionState = $derived(session?.state ?? 'loading');
 
 	let waveform = $state<AudioWaveform>();
 	const audioSessionManager = new AudioSessionManager();
@@ -46,7 +44,7 @@
 	});
 
 	$effect(() => {
-		if (sessionState === 'running' && audioSource) {
+		if (audioSource) {
 			return untrack(() => {
 				audioSessionManager.setSource(audioSource);
 				return () => {
@@ -57,7 +55,7 @@
 	});
 
 	$effect(() => {
-		if (sessionState === 'running' && audioSessionManager.audioSource) {
+		if (audioSessionManager.audioSource) {
 			audioSessionManager.audioSource.addEventListener('level', (event) => {
 				const level = (event as MessageEvent).data.level;
 				waveform?.addLevel(level);
@@ -80,7 +78,7 @@
 	});
 
 	$effect(() => {
-		if (sessionState === 'running' && websocket) {
+		if (websocket) {
 			return untrack(() => {
 				audioSessionManager.connect(websocket, sessionId);
 				return () => {
@@ -89,10 +87,18 @@
 			});
 		}
 	});
+
+	function pause() {
+		audioSessionManager.disconnect();
+	}
+
+	function resume() {
+		client.action(api.transcription.create, { sessionId });
+	}
 </script>
 
 <header
-	class="grid grid-cols-3 items-center p-4 bg-card-bg/50 backdrop-blur border-b border-gray-600"
+	class="grid grid-cols-3 items-center p-4 bg-card-bg/50 backdrop-blur border-b border-app-border"
 >
 	<!-- Left: Back Button -->
 	<div class="flex items-center justify-start">
@@ -116,17 +122,17 @@
 
 	<!-- Right: Volume and Timer -->
 	<div class="flex items-center justify-end gap-6 h-full">
-		{#if sessionState === 'running'}
+		{#if sessionState == 'running'}
 			<AudioWaveform barCount={5} bind:this={waveform} />
-		{:else if sessionState === 'stopped'}
+		{:else if sessionState == 'paused'}
 			<!-- TODO: Toolbar for stopped session -->
 		{/if}
 
-		<ElapsedTimeClock startTime={sessionStartTime} endTime={session?.stopped} />
+		<ElapsedTimeClock startTime={sessionStartTime} />
 	</div>
 </header>
 
-{#if sessionState === 'running'}
+{#if sessionState == 'running'}
 	<!-- Caption Ticker -->
 	<CaptionTicker {sessionId} />
 {/if}
@@ -134,7 +140,7 @@
 <main class="flex-1 flex flex-col overflow-y-scroll">
 	{#if !statements.length}
 		<!-- Empty State with Loading Animation -->
-		<div class="flex-1 flex flex-col items-center justify-center p-6 bg-[#070e0e]">
+		<div class="flex-1 flex flex-col items-center justify-center p-6 bg-app-bg">
 			<!-- Loading Animation -->
 			<LoadingAnimation />
 		</div>
@@ -168,4 +174,27 @@
 			</div>
 		</div>
 	{/if}
+
+	<!-- Pause/Play Button -->
+	<div class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50">
+		<button
+			onclick={() => {
+				sessionState == 'running' ? pause() : resume();
+			}}
+			class="w-16 h-16 rounded-full bg-app-primary flex items-center justify-center shadow-lg hover:scale-105 transition-transform active:scale-95"
+			aria-label={sessionState == 'running' ? 'Pause recording' : 'Resume recording'}
+		>
+			{#if sessionState == 'running'}
+				<!-- Pause Icon (Two Bars) -->
+				<svg class="w-8 h-8 text-black" fill="currentColor" viewBox="0 0 24 24">
+					<path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+				</svg>
+			{:else}
+				<!-- Play Icon (Triangle) -->
+				<svg class="w-8 h-8 text-black ml-1" fill="currentColor" viewBox="0 0 24 24">
+					<path d="M8 5v14l11-7z" />
+				</svg>
+			{/if}
+		</button>
+	</div>
 </main>

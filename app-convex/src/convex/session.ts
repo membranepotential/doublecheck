@@ -1,15 +1,8 @@
-import { vWorkflowId } from '@convex-dev/workflow';
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import {
-	action,
-	internalAction,
-	internalMutation,
-	internalQuery,
-	query
-} from './_generated/server';
+import { action, internalMutation, internalQuery, query } from './_generated/server';
 
 import { authComponent } from './auth';
 
@@ -26,11 +19,7 @@ export const create = action({
 		}
 
 		const session = await ctx.runMutation(internal.session.insert, { user: user._id });
-
 		await ctx.runMutation(internal.pipeline.create, { session });
-
-		await ctx.runAction(internal.transcription.create, { session });
-
 		return session;
 	}
 });
@@ -39,39 +28,6 @@ export const insert = internalMutation({
 	args: { user: v.string() },
 	handler: async (ctx, { user }) => {
 		return await ctx.db.insert('sessions', { user });
-	}
-});
-
-export const update = internalMutation({
-	args: {
-		session: v.id('sessions'),
-		stopped: v.optional(v.number()),
-		worker: v.optional(vWorkflowId)
-	},
-	handler: async (ctx, { session, ...updates }) => {
-		return await ctx.db.patch(session, updates);
-	}
-});
-
-export const stop = internalAction({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, args): Promise<void> => {
-		console.log(`Stopping session ${args.session}`);
-
-		const session = await ctx.runQuery(internal.session.viewInternal, { session: args.session });
-		if (!session) {
-			throw new Error('Session not found or access denied');
-		}
-		if (session.stopped) {
-			console.warn('Attempt to stop non-running session.');
-			return;
-		}
-
-		await ctx.runMutation(internal.session.update, {
-			session: args.session,
-			stopped: Date.now(),
-			worker: undefined
-		});
 	}
 });
 
@@ -123,43 +79,40 @@ export const get = internalQuery({
 	}
 });
 
+interface SessionView {
+	_id: Id<'sessions'>;
+	_creationTime: number;
+	user: string;
+	websocket: string | null;
+	state: 'running' | 'paused';
+	statements: Doc<'statements'>[];
+}
+
 export const view = query({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, args): Promise<Doc<'sessions'> & { statements: Doc<'statements'>[] }> => {
+	args: { sessionId: v.id('sessions') },
+	handler: async (ctx, { sessionId }): Promise<SessionView> => {
 		const user = await authComponent.getAuthUser(ctx);
-		const session = await ctx.runQuery(internal.session.viewInternal, { session: args.session });
+		const session = await ctx.db.get(sessionId);
 
 		if (!session || session.user !== user._id) {
 			throw new Error('Session not found or access denied');
 		}
-		return session;
-	}
-});
 
-export const viewInternal = internalQuery({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, args): Promise<Doc<'sessions'> & { statements: Doc<'statements'>[] }> => {
-		const session = await ctx.db.get(args.session);
-
-		if (!session) {
-			throw new Error('Session not found');
-		}
-
+		const websocket = await ctx.runQuery(internal.transcription.websocket, { sessionId });
 		const statements = await ctx.db
 			.query('statements')
-			.withIndex('by_session', (q) => q.eq('session', args.session))
+			.withIndex('by_session', (q) => q.eq('session', sessionId))
 			.order('desc')
 			.collect();
 
-		return { ...session, statements };
-	}
-});
-
-export const isRunning = internalQuery({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, { session }) => {
-		const sess = await ctx.db.get(session);
-		return sess && !sess.stopped;
+		return {
+			_id: session._id,
+			_creationTime: session._creationTime,
+			user: session.user,
+			websocket,
+			state: websocket ? 'running' : 'paused',
+			statements
+		};
 	}
 });
 

@@ -25,9 +25,9 @@ export const usageSchema = {
 
 export const sessionSchema = {
 	user: v.string(),
-	stopped: v.optional(v.number()),
 	threadId: v.optional(v.string()),
-	// legacy field
+	// legacy fields
+	stopped: v.optional(v.number()),
 	transcription: v.optional(
 		v.object({
 			id: v.string(),

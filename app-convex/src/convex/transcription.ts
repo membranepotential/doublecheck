@@ -2,22 +2,26 @@ import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import {
-	httpAction,
-	internalAction,
-	internalMutation,
-	internalQuery,
-	query
-} from './_generated/server';
+import { action, httpAction, internalMutation, internalQuery } from './_generated/server';
 
 import { authComponent } from './auth';
 import * as gladiaLive from './gladia/live';
 
-export const create = internalAction({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, { session }) => {
-		const { id, url } = await gladiaLive.initiate(session);
-		await ctx.runMutation(internal.transcription.insert, { session, id, url });
+export const create = action({
+	args: { sessionId: v.id('sessions') },
+	handler: async (ctx, { sessionId }): Promise<{ id: string; url: string }> => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			throw new Error('Unauthorized');
+		}
+
+		const session = await ctx.runQuery(internal.session.get, { session: sessionId });
+		if (!session || session.user !== user._id) {
+			throw new Error('Session not found or access denied');
+		}
+
+		const { id, url } = await gladiaLive.initiate(sessionId);
+		await ctx.runMutation(internal.transcription.insert, { session: sessionId, id, url });
 		return { id, url };
 	}
 });
@@ -33,40 +37,20 @@ export const insert = internalMutation({
 	}
 });
 
-export const websocket = query({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, { session }): Promise<string | null> => {
-		const user = await authComponent.getAuthUser(ctx);
+export const websocket = internalQuery({
+	args: { sessionId: v.id('sessions') },
+	handler: async (ctx, { sessionId }): Promise<string | null> => {
+		const transcription = await ctx.db
+			.query('transcriptions')
+			.withIndex('by_session', (q) => q.eq('session', sessionId))
+			.order('desc')
+			.first();
 
-		const sessionData = await ctx.runQuery(internal.session.get, { session });
-		if (!sessionData || sessionData.user !== user._id) {
-			throw new Error('Session not found or access denied');
-		}
-
-		const transcriptions = await ctx.runQuery(internal.transcription.getAllBySession, { session });
-		if (!transcriptions || transcriptions.length === 0) {
+		if (!transcription || transcription.completedAt) {
 			return null;
 		}
 
-		const transcription = transcriptions?.reduce(
-			(max, t) => (max._creationTime > t._creationTime ? max : t),
-			transcriptions[0]
-		);
-		if (!transcription.completedAt) {
-			return transcription.url;
-		}
-
-		return null;
-	}
-});
-
-export const getAllBySession = internalQuery({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, { session }): Promise<Doc<'transcriptions'>[] | null> => {
-		return await ctx.db
-			.query('transcriptions')
-			.withIndex('by_session', (q) => q.eq('session', session))
-			.collect();
+		return transcription.url;
 	}
 });
 
@@ -155,10 +139,6 @@ export const callback = httpAction(async (ctx, request) => {
 				} catch (error) {
 					return new Response(`Error fetching transcription data: ${error}`, { status: 500 });
 				}
-
-				// TODO: For now we couple the transcription with the session, and stop the session when the transcription ends
-				// Later we will never stop a session
-				await ctx.runAction(internal.session.stop, { session: sessionId });
 
 				break;
 			}

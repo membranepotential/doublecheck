@@ -23,21 +23,19 @@
 		},
 		confirmed: {
 			label: 'Confirmed',
-			badgeClass:
-				'bg-green-300/60 font-afacad  rounded-none  pl-1 w-22  h-6 text-black text-lg font-semibold border border-green-600/30',
+			badgeClass: 'bg-green-300/60 w-22',
 			iconClass: '',
 			backgroundShape: ''
 		},
 		refuted: {
 			label: 'Refuted',
-			badgeClass:
-				'bg-red-300 rounded-none font-afacad  rounded-none text-center w-16 px-1 h-6 text-lg font-semibold text-black ',
+			badgeClass: 'bg-red-300 w-16',
 			iconClass: '',
 			backgroundShape: ''
 		},
 		conflicting: {
 			label: 'Conflicting',
-			badgeClass: ' rounded-none font-afacad  rounded-none w-16 h-6 text-bold text-yellow-500/70 ',
+			badgeClass: 'bg-yellow-500/70 w-22',
 			iconClass: '',
 			backgroundShape: ''
 		}
@@ -131,7 +129,7 @@
 			{:else}
 				<!-- Status Badge -->
 				<div
-					class="inline-flex items-center gap-2 pr-3 py-1.5 rounded-full text-md font-regular font-afacad {config.badgeClass}"
+					class="inline-flex items-center justify-center gap-2 rounded-none font-afacad text-black text-lg font-semibold h-6 {config.badgeClass}"
 				>
 					{#if status === 'confirmed'}
 						<!-- <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -179,7 +177,7 @@
 							</svg> -->
 						</div>
 					{/if}
-					<span>{config.label}</span>
+					{config.label}
 				</div>
 			{/if}
 		</div>
