@@ -46,16 +46,19 @@ export const internalBalance = internalQuery({
 			.collect();
 		const totalCredit = credits.reduce((sum, record) => sum + Number(record.credit), 0);
 
-		const sessions = await ctx.db
-			.query('sessions')
-			.withIndex('by_user', (q) => q.eq('user', user))
-			.collect();
+		const sessions = ctx.db.query('sessions').withIndex('by_user', (q) => q.eq('user', user));
+
+		let totalRuntime = 0;
 		const now = Date.now();
-		const totalRuntime = sessions.reduce((sum, session) => {
-			const end = session.stopped ?? now;
-			const runtime = (end - session._creationTime) / 60000;
-			return sum + runtime;
-		}, 0);
+		for await (const { _id } of sessions) {
+			const transcriptions = ctx.db
+				.query('transcriptions')
+				.withIndex('by_session', (q) => q.eq('session', _id));
+
+			for await (const transcription of transcriptions) {
+				totalRuntime += transcription.billingTime ?? (now - transcription._creationTime) / 60000;
+			}
+		}
 
 		return totalCredit - totalRuntime;
 	}
