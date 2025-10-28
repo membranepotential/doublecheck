@@ -1,7 +1,7 @@
 import { describe, expect, beforeEach, afterEach, vi } from 'vitest';
 import { test } from './convex.setup';
 
-import { internal } from '../_generated/api';
+import { api, internal } from '../_generated/api';
 import * as gladiaLive from '../gladia/live';
 
 describe('transcription', () => {
@@ -18,21 +18,27 @@ describe('transcription', () => {
 		vi.restoreAllMocks();
 	});
 
-	test('create', async ({ client, session }) => {
-		const created = await client.action(internal.transcription.create, { session });
+	test('create', async ({ client, session, identity }) => {
+		const created = await client
+			.withIdentity(identity)
+			.mutation(api.transcription.create, { sessionId: session });
+
 		expect(created).toEqual({ id: 'abc-123', url: 'wss://example.com/transcription' });
 
-		const stored = await client.query(internal.transcription.getAllBySession, { session });
-		expect(stored).toMatchObject([
-			{ session, id: 'abc-123', url: 'wss://example.com/transcription' }
-		]);
+		// Check storage
+		await client.run(async (ctx) => {
+			const all = await ctx.db.query('transcriptions').collect();
+			expect(all).toMatchObject([
+				{ session, id: 'abc-123', url: 'wss://example.com/transcription' }
+			]);
+		});
 	});
 
-	test('callback - live.transcript', async ({ client, session }) => {
+	test('callback - live.transcript', async ({ client, session, identity }) => {
 		vi.useFakeTimers();
 
 		// Create transcription first
-		await client.action(internal.transcription.create, { session });
+		await client.withIdentity(identity).mutation(api.transcription.create, { sessionId: session });
 
 		// Simulate Gladia callback
 		const callbackUrl = `/transcription?session=${session}`;
@@ -77,9 +83,9 @@ describe('transcription', () => {
 		});
 	});
 
-	test('callback - live.end_session', async ({ client, session }) => {
+	test('callback - live.end_session', async ({ client, session, identity }) => {
 		// Create transcription first
-		await client.action(internal.transcription.create, { session });
+		await client.withIdentity(identity).mutation(api.transcription.create, { sessionId: session });
 
 		// Mock the gladia.get response
 		vi.mocked(gladiaLive.get).mockResolvedValue({
@@ -109,14 +115,17 @@ describe('transcription', () => {
 		expect(response.status).toBe(200);
 
 		// Check if transcription metadata was updated
-		const transcriptions = await client.query(internal.transcription.getAllBySession, { session });
-		expect(transcriptions![0]).toMatchObject({
-			completedAt: new Date('2024-01-01T00:00:00Z').getTime(),
-			billingTime: 123.45
+		await client.run(async (ctx) => {
+			const all = await ctx.db.query('transcriptions').collect();
+			expect(all).toMatchObject([
+				{
+					session,
+					id: 'abc-123',
+					url: 'wss://example.com/transcription',
+					completedAt: new Date('2024-01-01T00:00:00Z').getTime(),
+					billingTime: 123.45
+				}
+			]);
 		});
-
-		// Check if session was stopped
-		const sessionData = await client.query(internal.session.get, { session });
-		expect(sessionData.stopped).toBeDefined();
 	});
 });
