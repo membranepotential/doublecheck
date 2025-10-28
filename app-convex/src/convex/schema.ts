@@ -25,23 +25,12 @@ export const usageSchema = {
 
 export const sessionSchema = {
 	user: v.string(),
-	threadId: v.optional(v.string()),
-	// legacy fields
-	stopped: v.optional(v.number()),
-	transcription: v.optional(
-		v.object({
-			id: v.string(),
-			websocket: v.string(),
-			billingTime: v.optional(v.number())
-		})
-	),
-	worker: v.optional(v.any())
+	threadId: v.optional(v.string())
 };
 
 export const captionSchema = {
 	session: v.id('sessions'),
 	transcription: v.optional(v.string()),
-	id: v.optional(v.string()), // legacy field, use utterance
 	utterance: v.optional(v.string()),
 	final: v.boolean(),
 	start: v.number(),
@@ -52,7 +41,6 @@ export const captionSchema = {
 
 export const statementSchema = {
 	session: v.id('sessions'),
-	user: v.optional(v.string()), // legacy field
 	topic: v.string(),
 	claim: v.string(),
 	check: v.optional(
@@ -83,9 +71,7 @@ export const transcriptionSchema = {
 };
 
 export default defineSchema({
-	sessions: defineTable(sessionSchema)
-		.index('by_user', ['user'])
-		.index('by_transcription', ['transcription.id']),
+	sessions: defineTable(sessionSchema).index('by_user', ['user']),
 	statements: defineTable(statementSchema).index('by_session', ['session']),
 	captions: defineTable(captionSchema)
 		.index('by_session', ['session', 'start'])
