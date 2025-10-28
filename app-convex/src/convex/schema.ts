@@ -30,7 +30,7 @@ export const sessionSchema = {
 
 export const captionSchema = {
 	session: v.id('sessions'),
-	transcription: v.optional(v.union(v.id('transcriptions'), v.string())),
+	transcription: v.optional(v.id('transcriptions')),
 	utterance: v.optional(v.string()),
 	final: v.boolean(),
 	start: v.number(),
