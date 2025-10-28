@@ -91,14 +91,16 @@
 		}
 	});
 
+	// TODO: Ensure that pause/resume doesnt have a race condition
+
 	function pause() {
 		futureSessionState = 'paused';
 		audioSessionManager.disconnect();
 	}
 
-	function resume() {
+	async function resume() {
 		futureSessionState = 'running';
-		client.action(api.transcription.create, { sessionId });
+		await client.mutation(api.transcription.create, { sessionId });
 	}
 </script>
 
@@ -183,8 +185,8 @@
 	<!-- Pause/Play Button -->
 	<div class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50">
 		<button
-			onclick={() => {
-				sessionState == 'running' ? pause() : resume();
+			onclick={async () => {
+				sessionState == 'running' ? pause() : await resume();
 			}}
 			class="w-16 h-16 rounded-full bg-app-primary flex items-center justify-center shadow-lg hover:scale-105 transition-transform active:scale-95"
 			aria-label={sessionState == 'running' ? 'Pause recording' : 'Resume recording'}

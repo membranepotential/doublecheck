@@ -2,12 +2,38 @@ import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { action, httpAction, internalMutation, internalQuery } from './_generated/server';
+import {
+	httpAction,
+	internalMutation,
+	internalQuery,
+	mutation,
+	type QueryCtx
+} from './_generated/server';
 
 import { authComponent } from './auth';
 import * as gladiaLive from './gladia/live';
 
-export const create = action({
+/**
+ * Get a transcription for a given session.
+ * Return either the latest, or find one by gladiaId if provided.
+ */
+async function getOneBySession(
+	ctx: QueryCtx,
+	sessionId: Id<'sessions'>,
+	gladiaId?: string
+): Promise<Doc<'transcriptions'> | null> {
+	const query = ctx.db
+		.query('transcriptions')
+		.withIndex('by_session', (q) => q.eq('session', sessionId));
+
+	if (gladiaId) {
+		return await query.filter((q) => q.eq(q.field('id'), gladiaId)).first();
+	} else {
+		return await query.order('desc').first();
+	}
+}
+
+export const create = mutation({
 	args: { sessionId: v.id('sessions') },
 	handler: async (ctx, { sessionId }): Promise<{ id: string; url: string }> => {
 		const user = await authComponent.getAuthUser(ctx);
@@ -20,31 +46,23 @@ export const create = action({
 			throw new Error('Session not found or access denied');
 		}
 
-		const { id, url } = await gladiaLive.initiate(sessionId);
-		await ctx.runMutation(internal.transcription.insert, { session: sessionId, id, url });
-		return { id, url };
-	}
-});
+		const latestTranscription = await getOneBySession(ctx, sessionId);
+		if (latestTranscription && !latestTranscription.completedAt) {
+			// Have an active transcription session already
+			throw new Error('An active transcription session already exists for this session');
+		}
 
-export const insert = internalMutation({
-	args: {
-		session: v.id('sessions'),
-		id: v.string(),
-		url: v.string()
-	},
-	handler: async (ctx, transcription): Promise<Id<'transcriptions'>> => {
-		return await ctx.db.insert('transcriptions', transcription);
+		const { id, url } = await gladiaLive.initiate(sessionId);
+		await ctx.db.insert('transcriptions', { session: sessionId, id, url });
+
+		return { id, url };
 	}
 });
 
 export const websocket = internalQuery({
 	args: { sessionId: v.id('sessions') },
 	handler: async (ctx, { sessionId }): Promise<string | null> => {
-		const transcription = await ctx.db
-			.query('transcriptions')
-			.withIndex('by_session', (q) => q.eq('session', sessionId))
-			.order('desc')
-			.first();
+		const transcription = await getOneBySession(ctx, sessionId);
 
 		if (!transcription || transcription.completedAt) {
 			return null;
@@ -54,33 +72,20 @@ export const websocket = internalQuery({
 	}
 });
 
-export const getOneBySession = internalQuery({
-	args: { session: v.id('sessions'), id: v.string() },
-	handler: async (ctx, { session, id }): Promise<Doc<'transcriptions'> | null> => {
-		return await ctx.db
-			.query('transcriptions')
-			.withIndex('by_session', (q) => q.eq('session', session).eq('id', id))
-			.first();
-	}
-});
-
 export const updateMetadata = internalMutation({
 	args: {
-		session: v.id('sessions'),
-		transcription: v.string(),
+		sessionId: v.id('sessions'),
+		gladiaId: v.string(),
 		completedAt: v.number(),
 		billingTime: v.number()
 	},
-	handler: async (ctx, { session, transcription, completedAt, billingTime }) => {
-		const storedTranscription = await ctx.runQuery(internal.transcription.getOneBySession, {
-			session,
-			id: transcription
-		});
+	handler: async (ctx, { sessionId, gladiaId, completedAt, billingTime }) => {
+		const transcription = await getOneBySession(ctx, sessionId, gladiaId);
 
-		if (!storedTranscription) {
+		if (!transcription) {
 			throw new Error('Transcription record not found');
 		}
-		await ctx.db.patch(storedTranscription._id, { completedAt, billingTime });
+		await ctx.db.patch(transcription._id, { completedAt, billingTime });
 	}
 });
 
@@ -93,10 +98,10 @@ export const callback = httpAction(async (ctx, request) => {
 	}
 
 	const { event, payload } = await request.json();
-	const transcriptionId = payload.session_id;
+	const gladiaId = payload.session_id;
 
 	console.debug(
-		`Received Gladia callback: session=${sessionId} transcription=${transcriptionId} event=${event}`
+		`Received Gladia callback: session=${sessionId} transcription=${gladiaId} event=${event}`
 		// `\npayload=${JSON.stringify(payload)}`
 	);
 
@@ -106,7 +111,7 @@ export const callback = httpAction(async (ctx, request) => {
 				const { id, is_final, utterance } = payload.data;
 				const caption = {
 					session: sessionId,
-					transcription: transcriptionId,
+					transcription: gladiaId,
 					utterance: id,
 					final: is_final,
 					start: utterance.start,
@@ -129,10 +134,10 @@ export const callback = httpAction(async (ctx, request) => {
 			}
 			case 'live.end_session': {
 				try {
-					const transcription = await gladiaLive.get(transcriptionId);
+					const transcription = await gladiaLive.get(gladiaId);
 					await ctx.runMutation(internal.transcription.updateMetadata, {
-						session: sessionId,
-						transcription: transcriptionId,
+						sessionId,
+						gladiaId,
 						completedAt: new Date(transcription.completed_at).getTime(),
 						billingTime: transcription.result?.metadata.billing_time ?? 0
 					});

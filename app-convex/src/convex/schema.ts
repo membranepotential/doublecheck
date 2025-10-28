@@ -93,5 +93,5 @@ export default defineSchema({
 		credit: v.int64()
 	}).index('by_user', ['user']),
 	usage: defineTable(usageSchema).index('by_session', ['session']),
-	transcriptions: defineTable(transcriptionSchema).index('by_session', ['session', 'id'])
+	transcriptions: defineTable(transcriptionSchema).index('by_session', ['session'])
 });
