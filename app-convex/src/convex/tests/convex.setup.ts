@@ -16,13 +16,16 @@ process.env['ANTHROPIC_API_KEY'] = 'sk-1234';
 
 const modules = import.meta.glob('../**/!(*.*.*)*.*s');
 
+export type ConvexTestClient = ReturnType<typeof convexTest>;
+
 interface ConvexTestContext {
-	client: ReturnType<typeof convexTest>;
+	client: ConvexTestClient;
 	user: { id: string; name: string; email: string };
 	identity: { subject: string };
 	foreignUser: { id: string; name: string; email: string };
 	foreignIdentity: { subject: string };
 	session: Id<'sessions'>;
+	transcription: Id<'transcriptions'>;
 }
 
 export const test = baseTest.extend<ConvexTestContext>({
@@ -65,5 +68,15 @@ export const test = baseTest.extend<ConvexTestContext>({
 	session: async ({ client, user }, use) => {
 		const sessionId = await client.mutation(internal.session.insert, { user: user.id });
 		await use(sessionId);
+	},
+	transcription: async ({ client, session }, use) => {
+		const transcriptionId = await client.run(async (ctx) => {
+			return await ctx.db.insert('transcriptions', {
+				session,
+				gladiaId: 'abc-123',
+				url: 'wss://example.com/transcription'
+			});
+		});
+		await use(transcriptionId);
 	}
 });

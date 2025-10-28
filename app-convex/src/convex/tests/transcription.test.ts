@@ -1,8 +1,20 @@
 import { describe, expect, beforeEach, afterEach, vi } from 'vitest';
-import { test } from './convex.setup';
+import { test, type ConvexTestClient } from './convex.setup';
 
 import { api, internal } from '../_generated/api';
+import type { Id } from '../_generated/dataModel';
 import * as gladiaLive from '../gladia/live';
+
+async function expectTranscriptionToMatch(
+	client: ConvexTestClient,
+	transcriptionId: Id<'transcriptions'>,
+	expected: any
+) {
+	await client.run(async (ctx) => {
+		const transcription = await ctx.db.get(transcriptionId);
+		expect(transcription).toMatchObject(expected);
+	});
+}
 
 describe('transcription', () => {
 	beforeEach(() => {
@@ -12,36 +24,37 @@ describe('transcription', () => {
 			url: 'wss://example.com/transcription',
 			created_at: new Date().toISOString()
 		});
+
+		vi.useFakeTimers();
 	});
 
 	afterEach(() => {
+		vi.useRealTimers();
 		vi.restoreAllMocks();
 	});
 
 	test('create', async ({ client, session, identity }) => {
-		const created = await client
+		const _id = await client
 			.withIdentity(identity)
 			.mutation(api.transcription.create, { sessionId: session });
 
-		expect(created).toEqual({ id: 'abc-123', url: 'wss://example.com/transcription' });
+		expect(_id).toBeDefined();
+		await expectTranscriptionToMatch(client, _id!, { _id, session });
 
-		// Check storage
-		await client.run(async (ctx) => {
-			const all = await ctx.db.query('transcriptions').collect();
-			expect(all).toMatchObject([
-				{ session, id: 'abc-123', url: 'wss://example.com/transcription' }
-			]);
+		// Run scheduled action with gladia initialization
+		vi.runAllTimers();
+		await client.finishInProgressScheduledFunctions();
+
+		await expectTranscriptionToMatch(client, _id, {
+			session,
+			gladiaId: 'abc-123',
+			url: 'wss://example.com/transcription'
 		});
 	});
 
-	test('callback - live.transcript', async ({ client, session, identity }) => {
-		vi.useFakeTimers();
-
-		// Create transcription first
-		await client.withIdentity(identity).mutation(api.transcription.create, { sessionId: session });
-
+	test('callback - live.transcript', async ({ client, session, transcription }) => {
 		// Simulate Gladia callback
-		const callbackUrl = `/transcription?session=${session}`;
+		const callbackUrl = `/transcription?session=${session}&transcription=${transcription}`;
 		const callbackPayload = {
 			event: 'live.transcript',
 			payload: {
@@ -73,7 +86,7 @@ describe('transcription', () => {
 		expect(captions).toHaveLength(1);
 		expect(captions[0]).toMatchObject({
 			session,
-			transcription: 'abc-123',
+			transcription,
 			utterance: 'utterance-1',
 			final: true,
 			start: 0.5,
@@ -83,10 +96,7 @@ describe('transcription', () => {
 		});
 	});
 
-	test('callback - live.end_session', async ({ client, session, identity }) => {
-		// Create transcription first
-		await client.withIdentity(identity).mutation(api.transcription.create, { sessionId: session });
-
+	test('callback - live.end_session', async ({ client, session, transcription }) => {
 		// Mock the gladia.get response
 		vi.mocked(gladiaLive.get).mockResolvedValue({
 			completed_at: '2024-01-01T00:00:00Z',
@@ -98,7 +108,7 @@ describe('transcription', () => {
 		});
 
 		// Simulate Gladia end session callback
-		const callbackUrl = `/transcription?session=${session}`;
+		const callbackUrl = `/transcription?session=${session}&transcription=${transcription}`;
 		const callbackPayload = {
 			event: 'live.end_session',
 			payload: {
@@ -120,7 +130,7 @@ describe('transcription', () => {
 			expect(all).toMatchObject([
 				{
 					session,
-					id: 'abc-123',
+					gladiaId: 'abc-123',
 					url: 'wss://example.com/transcription',
 					completedAt: new Date('2024-01-01T00:00:00Z').getTime(),
 					billingTime: 123.45

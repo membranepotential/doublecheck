@@ -6,7 +6,7 @@ import type { Id } from '../_generated/dataModel';
 
 type Caption = {
 	session: Id<'sessions'>;
-	transcription: string;
+	transcription: Id<'transcriptions'>;
 	utterance: string;
 	final: boolean;
 	start: number;
@@ -16,11 +16,11 @@ type Caption = {
 };
 
 const test = baseTest.extend<{ captionData: Caption[] }>({
-	captionData: async ({ session }, use) => {
+	captionData: async ({ session, transcription }, use) => {
 		const captionData = [
 			{
 				session,
-				transcription: 'abc123',
+				transcription,
 				utterance: '0',
 				final: true,
 				start: 0,
@@ -30,7 +30,7 @@ const test = baseTest.extend<{ captionData: Caption[] }>({
 			},
 			{
 				session,
-				transcription: 'def456',
+				transcription,
 				utterance: '1',
 				final: true,
 				start: 1,

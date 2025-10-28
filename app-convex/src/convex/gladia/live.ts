@@ -6,7 +6,7 @@ type GladiaRealTimeInitiateResponse = {
 	url: string;
 };
 
-export async function initiate(session: string) {
+export async function initiate(sessionId: string, transcriptionId: string) {
 	if (!process.env.GLADIA_API_KEY) {
 		throw new Error('GLADIA_API_KEY is not set in environment variables');
 	}
@@ -16,7 +16,9 @@ export async function initiate(session: string) {
 		'X-Gladia-Key': process.env.GLADIA_API_KEY
 	});
 
-	const callbackUrl = new URL(`/transcription?session=${session}`, process.env.CONVEX_SITE_URL);
+  const callbackParams = new URLSearchParams({session: sessionId, transcription: transcriptionId})
+	const callbackUrl = new URL(`/transcription?${callbackParams}`, process.env.CONVEX_SITE_URL);
+
 	const response = await fetch(`https://api.gladia.io/v2/live?region=${config.region}`, {
 		method: 'POST',
 		headers,
@@ -39,7 +41,8 @@ export async function initiate(session: string) {
 			bit_depth: 16,
 			channels: 1,
 			custom_metadata: {
-				session
+				sessionId,
+        transcriptionId,
 			},
 			messages_config: {
 				receive_partial_transcripts: false,

@@ -10,7 +10,7 @@ export const insert = internalMutation({
 	args: {
 		caption: v.object({
 			session: v.id('sessions'),
-			transcription: v.string(),
+			transcription: v.id('transcriptions'),
 			utterance: v.string(),
 			final: v.boolean(),
 			start: v.number(),

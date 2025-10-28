@@ -30,7 +30,7 @@ export const sessionSchema = {
 
 export const captionSchema = {
 	session: v.id('sessions'),
-	transcription: v.optional(v.string()),
+	transcription: v.optional(v.union(v.id('transcriptions'), v.string())),
 	utterance: v.optional(v.string()),
 	final: v.boolean(),
 	start: v.number(),
@@ -64,8 +64,9 @@ export const statementSchema = {
 
 export const transcriptionSchema = {
 	session: v.id('sessions'),
-	id: v.string(),
-	url: v.string(),
+	id: v.optional(v.string()), // legacy
+	gladiaId: v.optional(v.string()),
+	url: v.optional(v.string()),
 	completedAt: v.optional(v.number()),
 	billingTime: v.optional(v.number())
 };
