@@ -134,9 +134,10 @@ export const callback = httpAction(async (ctx, request) => {
 						session: sessionId,
 						transcription: transcriptionId,
 						completedAt: new Date(transcription.completed_at).getTime(),
-						billingTime: transcription.result.metadata.billing_time
+						billingTime: transcription.result?.metadata.billing_time ?? 0
 					});
 				} catch (error) {
+					console.error('Error fetching transcription data:', error);
 					return new Response(`Error fetching transcription data: ${error}`, { status: 500 });
 				}
 
