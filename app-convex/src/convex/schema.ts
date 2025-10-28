@@ -34,7 +34,8 @@ export const sessionSchema = {
 			websocket: v.string(),
 			billingTime: v.optional(v.number())
 		})
-	)
+	),
+	worker: v.optional(v.any())
 };
 
 export const captionSchema = {

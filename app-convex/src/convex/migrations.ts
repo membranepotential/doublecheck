@@ -5,6 +5,13 @@ import { type DataModel } from './_generated/dataModel.js';
 export const migrations = new Migrations<DataModel>(components.migrations);
 export const run = migrations.runner();
 
+export const runAll = migrations.runner([
+	internal.migrations.renameCaptionsUtteranceId,
+	internal.migrations.removeUserFromStatements,
+	internal.migrations.removeLegacyFieldsFromSessions,
+	internal.migrations.moveTranscriptionsToSeparateTable
+]);
+
 export const moveTranscriptionsToSeparateTable = migrations.define({
 	table: 'sessions',
 	migrateOne: async (ctx, doc) => {
@@ -45,11 +52,15 @@ export const removeUserFromStatements = migrations.define({
 	}
 });
 
-export const removeStoppedFromSessions = migrations.define({
+export const removeLegacyFieldsFromSessions = migrations.define({
 	table: 'sessions',
 	migrateOne: async (ctx, doc) => {
 		if ('stopped' in doc) {
 			await ctx.db.patch(doc._id, { stopped: undefined });
+		}
+
+		if ('worker' in doc) {
+			await ctx.db.patch(doc._id, { worker: undefined });
 		}
 	}
 });
