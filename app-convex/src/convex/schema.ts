@@ -51,6 +51,7 @@ export const captionSchema = {
 
 export const statementSchema = {
 	session: v.id('sessions'),
+	user: v.optional(v.string()), // legacy field
 	topic: v.string(),
 	claim: v.string(),
 	check: v.optional(
