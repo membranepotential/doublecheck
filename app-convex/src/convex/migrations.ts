@@ -31,7 +31,7 @@ export const renameCaptionsUtteranceId = migrations.define({
 	table: 'captions',
 	migrateOne: async (ctx, doc) => {
 		if (doc.id && !doc.utterance) {
-			await ctx.db.patch(doc._id, { utterance: doc.id });
+			await ctx.db.patch(doc._id, { utterance: doc.id, id: undefined });
 		}
 	}
 });
@@ -39,10 +39,17 @@ export const renameCaptionsUtteranceId = migrations.define({
 export const removeUserFromStatements = migrations.define({
 	table: 'statements',
 	migrateOne: async (ctx, doc) => {
-		// Remove the user field from statements table
-		// The user information can be retrieved from the session if needed
 		if ('user' in doc) {
 			await ctx.db.patch(doc._id, { user: undefined });
+		}
+	}
+});
+
+export const removeStoppedFromSessions = migrations.define({
+	table: 'sessions',
+	migrateOne: async (ctx, doc) => {
+		if ('stopped' in doc) {
+			await ctx.db.patch(doc._id, { stopped: undefined });
 		}
 	}
 });
