@@ -17,6 +17,7 @@ import type * as betterAuth__generated_server from "../betterAuth/_generated/ser
 import type * as betterAuth_adapter from "../betterAuth/adapter.js";
 import type * as betterAuth_auth from "../betterAuth/auth.js";
 import type * as caption from "../caption.js";
+import type * as cost from "../cost.js";
 import type * as credit from "../credit.js";
 import type * as gladia_async from "../gladia/async.js";
 import type * as gladia_config from "../gladia/config.js";
@@ -54,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   "betterAuth/adapter": typeof betterAuth_adapter;
   "betterAuth/auth": typeof betterAuth_auth;
   caption: typeof caption;
+  cost: typeof cost;
   credit: typeof credit;
   "gladia/async": typeof gladia_async;
   "gladia/config": typeof gladia_config;
