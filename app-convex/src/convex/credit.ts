@@ -46,7 +46,8 @@ export async function calculateUserBalance(ctx: QueryCtx, user: string) {
 			.withIndex('by_session', (q) => q.eq('session', _id));
 
 		for await (const transcription of transcriptions) {
-			totalRuntime += transcription.billingTime ?? (now - transcription._creationTime) / 60000;
+			totalRuntime +=
+				(transcription.billingTime ?? (now - transcription._creationTime) / 1000) / 60;
 		}
 	}
 
