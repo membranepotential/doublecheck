@@ -63,12 +63,13 @@
 		isLaunching = true;
 
 		try {
-			const sessionId = await client.action(api.session.create, {});
+			const sessionId = await client.mutation(api.session.create, {});
+			await client.mutation(api.transcription.create, { sessionId });
 
 			// Add session ID to URL
 			const url = new URL(window.location.href);
 			url.searchParams.set('session', sessionId);
-			goto(url.pathname + url.search, { replaceState: false });
+			await goto(url.pathname + url.search, { replaceState: false });
 		} catch (error) {
 			console.error('Failed to create session:', error);
 			isLaunching = false;

@@ -1,12 +1,9 @@
-import type { Id } from '../convex/_generated/dataModel';
-
 import { AudioSource } from '$lib/audio';
 import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
-import { TranscriptionSocket } from './socket';
 
 export class AudioSessionManager extends EventTarget {
-	audioSource = $state<AudioSource | null>(null);
-	transcriptionSocket = $state<TranscriptionSocket | null>(null);
+	socket = $state<WebSocket | null>(null);
+	source = $state<AudioSource | null>(null);
 	error = $state<string | null>(null);
 
 	constructor() {
@@ -15,7 +12,7 @@ export class AudioSessionManager extends EventTarget {
 		this.handleEnded = this.handleEnded.bind(this);
 
 		$effect(() => {
-			if (this.audioSource && this.transcriptionSocket) {
+			if (this.source && this.socket) {
 				this.dispatchEvent(new Event('connected'));
 			}
 		});
@@ -26,16 +23,16 @@ export class AudioSessionManager extends EventTarget {
 			this.error = null;
 
 			if (audioSourceSelection.type === 'microphone') {
-				this.audioSource = await AudioSource.fromMicrophone();
+				this.source = await AudioSource.fromMicrophone();
 			} else if (audioSourceSelection.type === 'file' && audioSourceSelection.file) {
-				this.audioSource = await AudioSource.fromLocalFile(audioSourceSelection.file);
+				this.source = await AudioSource.fromLocalFile(audioSourceSelection.file);
 			} else {
-				this.audioSource = null;
+				this.source = null;
 				return;
 			}
 
-			this.audioSource.addEventListener('audio', this.handleAudio);
-			this.audioSource.addEventListener('ended', this.handleEnded);
+			this.source.addEventListener('audio', this.handleAudio);
+			this.source.addEventListener('ended', this.handleEnded);
 
 			this.dispatchEvent(new Event('sourceConnected'));
 		} catch (err) {
@@ -45,35 +42,36 @@ export class AudioSessionManager extends EventTarget {
 	}
 
 	handleAudio(event: Event) {
-		this.transcriptionSocket?.send((event as MessageEvent).data);
+		if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+			this.socket.send((event as MessageEvent).data);
+		}
 	}
 
-	handleEnded() {
-		this.close();
+	async handleEnded() {
+		await this.close();
 		this.disconnect();
 	}
 
-	async connect(url: string, sessionId: Id<'sessions'>) {
+	connect(url: string) {
 		this.disconnect();
-		this.transcriptionSocket = new TranscriptionSocket(url, sessionId);
-
+		this.socket = new WebSocket(url);
 		this.dispatchEvent(new Event('socketConnected'));
 	}
 
 	disconnect() {
-		if (this.transcriptionSocket) {
-			this.transcriptionSocket.close();
-			this.transcriptionSocket = null;
-
+		if (this.socket) {
+			this.socket.close(1000);
+			this.socket = null;
 			this.dispatchEvent(new Event('socketDisconnected'));
 		}
 	}
 
 	async close() {
-		if (this.audioSource) {
+		if (this.source) {
 			console.log('Closing audio source');
-			await this.audioSource?.close();
-			this.audioSource = null;
+
+			await this.source.close();
+			this.source = null;
 
 			this.dispatchEvent(new Event('sourceDisconnected'));
 		}
