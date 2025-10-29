@@ -1,4 +1,5 @@
 import config from './config';
+import { getApiKey, getCallbackURL } from './util';
 
 type GladiaRealTimeInitiateResponse = {
 	id: string;
@@ -7,18 +8,10 @@ type GladiaRealTimeInitiateResponse = {
 };
 
 export async function initiate(sessionId: string, transcriptionId: string) {
-	if (!process.env.GLADIA_API_KEY) {
-		throw new Error('GLADIA_API_KEY is not set in environment variables');
-	}
-
-	const headers: HeadersInit = new Headers({
+	const headers = new Headers({
 		'Content-Type': 'application/json',
-		'X-Gladia-Key': process.env.GLADIA_API_KEY
+		'X-Gladia-Key': getApiKey()
 	});
-
-  const callbackParams = new URLSearchParams({session: sessionId, transcription: transcriptionId})
-	const callbackUrl = new URL(`/transcription?${callbackParams}`, process.env.CONVEX_SITE_URL);
-
 	const response = await fetch(`https://api.gladia.io/v2/live?region=${config.region}`, {
 		method: 'POST',
 		headers,
@@ -42,7 +35,7 @@ export async function initiate(sessionId: string, transcriptionId: string) {
 			channels: 1,
 			custom_metadata: {
 				sessionId,
-        transcriptionId,
+				transcriptionId
 			},
 			messages_config: {
 				receive_partial_transcripts: false,
@@ -52,7 +45,7 @@ export async function initiate(sessionId: string, transcriptionId: string) {
 			},
 			callback: true,
 			callback_config: {
-				url: callbackUrl.toString(),
+				url: getCallbackURL(sessionId, transcriptionId),
 				receive_partial_transcripts: false,
 				receive_final_transcripts: true,
 				receive_realtime_processing_events: false,
@@ -72,15 +65,7 @@ export async function initiate(sessionId: string, transcriptionId: string) {
 }
 
 export async function get(id: string) {
-	if (!process.env.GLADIA_API_KEY) {
-		throw new Error('GLADIA_API_KEY is not set in environment variables');
-	}
-
-	const headers: HeadersInit = new Headers({
-		'Content-Type': 'application/json',
-		'X-Gladia-Key': process.env.GLADIA_API_KEY
-	});
-
+	const headers = new Headers({ 'X-Gladia-Key': getApiKey() });
 	const response = await fetch(`https://api.gladia.io/v2/live/${id}`, { headers });
 
 	if (!response.ok) {
