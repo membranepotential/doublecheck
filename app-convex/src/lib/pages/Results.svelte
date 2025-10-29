@@ -108,6 +108,34 @@
 			audioSessionManager.source.resume();
 		}
 	});
+
+	// Inhibit display sleep during recording
+	let wakeLock: WakeLockSentinel | null = null;
+	$effect(() => {
+		if (sessionState === 'running') {
+			navigator.wakeLock
+				.request('screen')
+				.then((lock) => {
+					wakeLock = lock;
+				})
+				.catch((err) => {
+					console.error('Failed to acquire wake lock:', err);
+				});
+
+			return () => {
+				if (wakeLock) {
+					wakeLock
+						.release()
+						.then(() => {
+							wakeLock = null;
+						})
+						.catch((err) => {
+							console.error('Failed to release wake lock:', err);
+						});
+				}
+			};
+		}
+	});
 </script>
 
 <header
