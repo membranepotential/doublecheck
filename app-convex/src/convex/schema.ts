@@ -64,7 +64,6 @@ export const statementSchema = {
 
 export const transcriptionSchema = {
 	session: v.id('sessions'),
-	id: v.optional(v.string()), // legacy
 	gladiaId: v.optional(v.string()),
 	url: v.optional(v.string()),
 	completedAt: v.optional(v.number()),
