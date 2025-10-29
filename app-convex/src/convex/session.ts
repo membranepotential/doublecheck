@@ -2,24 +2,26 @@ import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { action, internalMutation, internalQuery, query } from './_generated/server';
+import { internalMutation, internalQuery, mutation, query } from './_generated/server';
 
 import { authComponent } from './auth';
+import { calculateUserBalance } from './credit';
 
-export const create = action({
+export const create = mutation({
 	handler: async (ctx): Promise<Id<'sessions'>> => {
 		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			throw new Error('Unauthenticated');
 		}
 
-		const credit = await ctx.runQuery(internal.credit.internalBalance, { user: user._id });
+		const credit = await calculateUserBalance(ctx, user._id);
 		if (credit < 1) {
 			throw new Error('Insufficient credit to start a session. Please add more credit.');
 		}
 
 		const session = await ctx.runMutation(internal.session.insert, { user: user._id });
 		await ctx.runMutation(internal.pipeline.create, { session });
+
 		return session;
 	}
 });

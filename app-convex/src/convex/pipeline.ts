@@ -2,7 +2,6 @@ import { createThread, saveMessage } from '@convex-dev/agent';
 import { v } from 'convex/values';
 
 import { components, internal } from './_generated/api';
-import type { Id } from './_generated/dataModel';
 import { internalAction, internalMutation } from './_generated/server';
 
 export const create = internalMutation({

@@ -1,14 +1,6 @@
 import { v } from 'convex/values';
-import { internal } from './_generated/api';
-import { internalMutation, internalQuery, mutation, query } from './_generated/server';
+import { internalMutation, mutation, query, type QueryCtx } from './_generated/server';
 import { authComponent } from './auth';
-
-export const add = mutation({
-	args: { user: v.string(), credit: v.int64() },
-	handler: async (ctx, { user, credit }) => {
-		await ctx.db.insert('credits', { user, credit });
-	}
-});
 
 export const generate = internalMutation({
 	args: { credit: v.number() },
@@ -37,32 +29,29 @@ export const redeem = mutation({
 	}
 });
 
-export const internalBalance = internalQuery({
-	args: { user: v.string() },
-	handler: async (ctx, { user }): Promise<number> => {
-		const credits = await ctx.db
-			.query('credits')
-			.withIndex('by_user', (q) => q.eq('user', user))
-			.collect();
-		const totalCredit = credits.reduce((sum, record) => sum + Number(record.credit), 0);
+export async function calculateUserBalance(ctx: QueryCtx, user: string) {
+	const credits = await ctx.db
+		.query('credits')
+		.withIndex('by_user', (q) => q.eq('user', user))
+		.collect();
+	const totalCredit = credits.reduce((sum, record) => sum + Number(record.credit), 0);
 
-		const sessions = ctx.db.query('sessions').withIndex('by_user', (q) => q.eq('user', user));
+	let totalRuntime = 0;
+	const now = Date.now();
 
-		let totalRuntime = 0;
-		const now = Date.now();
-		for await (const { _id } of sessions) {
-			const transcriptions = ctx.db
-				.query('transcriptions')
-				.withIndex('by_session', (q) => q.eq('session', _id));
+	const sessions = ctx.db.query('sessions').withIndex('by_user', (q) => q.eq('user', user));
+	for await (const { _id } of sessions) {
+		const transcriptions = ctx.db
+			.query('transcriptions')
+			.withIndex('by_session', (q) => q.eq('session', _id));
 
-			for await (const transcription of transcriptions) {
-				totalRuntime += transcription.billingTime ?? (now - transcription._creationTime) / 60000;
-			}
+		for await (const transcription of transcriptions) {
+			totalRuntime += transcription.billingTime ?? (now - transcription._creationTime) / 60000;
 		}
-
-		return totalCredit - totalRuntime;
 	}
-});
+
+	return totalCredit - totalRuntime;
+}
 
 export const balance = query({
 	args: {},
@@ -71,7 +60,6 @@ export const balance = query({
 		if (!user) {
 			return 0;
 		}
-
-		return await ctx.runQuery(internal.credit.internalBalance, { user: user._id });
+		return await calculateUserBalance(ctx, user._id);
 	}
 });
