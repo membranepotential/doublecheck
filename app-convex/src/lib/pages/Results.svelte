@@ -34,7 +34,7 @@
 	const websocket = $derived(session?.websocket);
 	const statements = $derived(session?.statements ?? []);
 	const sessionStartTime = $derived(session?._creationTime ?? Date.now());
-	const sessionState = $derived(session?.state ?? 'loading');
+	let sessionState = $derived(session?.state ?? 'loading');
 
 	let waveform = $state<AudioWaveform>();
 	const audioSessionManager = new AudioSessionManager();
@@ -80,11 +80,13 @@
 	// TODO: Ensure that pause/resume doesnt have a race condition
 
 	async function pause() {
+		sessionState = 'paused';
 		await audioSessionManager.source?.suspend();
 		audioSessionManager.disconnect();
 	}
 
 	async function resume() {
+		sessionState = 'running';
 		await client.mutation(api.transcription.create, { sessionId });
 	}
 
