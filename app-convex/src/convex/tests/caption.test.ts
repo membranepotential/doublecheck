@@ -1,4 +1,4 @@
-import { describe, expect } from 'vitest';
+import { afterAll, beforeAll, describe, expect, vi } from 'vitest';
 import { test as baseTest } from './convex.setup';
 
 import { api, internal } from '../_generated/api';
@@ -44,6 +44,14 @@ const test = baseTest.extend<{ captionData: Caption[] }>({
 });
 
 describe('captions', () => {
+	beforeAll(() => {
+		vi.useFakeTimers();
+	});
+
+	afterAll(() => {
+		vi.useRealTimers();
+	});
+
 	test('insert', async ({ client, session, captionData }) => {
 		const captionId = await client.mutation(internal.caption.insert, { caption: captionData[0] });
 		const captions = await client.query(internal.caption.list, { session });

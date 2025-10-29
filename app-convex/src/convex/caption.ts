@@ -5,6 +5,7 @@ import { type Doc } from './_generated/dataModel';
 import { internalMutation, internalQuery, query } from './_generated/server';
 
 import { authComponent } from './auth';
+import { processCaption } from './pipeline';
 
 export const insert = internalMutation({
 	args: {
@@ -35,7 +36,14 @@ export const insert = internalMutation({
 			}
 		}
 
-		return await ctx.db.insert('captions', caption);
+		const captionId = await ctx.db.insert('captions', caption);
+
+		if (caption.final) {
+			// Send the caption to the agents
+			await processCaption(ctx, caption.session, caption.text);
+		}
+
+		return captionId;
 	}
 });
 

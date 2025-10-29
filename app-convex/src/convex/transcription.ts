@@ -136,16 +136,6 @@ export const callback = httpAction(async (ctx, request) => {
 					text: utterance.text.trim()
 				};
 				await ctx.runMutation(internal.caption.insert, { caption, upsert: !is_final });
-
-				if (is_final) {
-					console.debug('Caption:', JSON.stringify(caption, null, 2));
-
-					await ctx.runMutation(internal.pipeline.caption, {
-						session: sessionId,
-						text: caption.text
-					});
-				}
-
 				break;
 			}
 			case 'live.end_session': {

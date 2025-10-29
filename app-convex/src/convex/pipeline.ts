@@ -2,7 +2,8 @@ import { createThread, saveMessage } from '@convex-dev/agent';
 import { v } from 'convex/values';
 
 import { components, internal } from './_generated/api';
-import { internalAction, internalMutation } from './_generated/server';
+import { internalAction, internalMutation, type MutationCtx } from './_generated/server';
+import type { Id } from './_generated/dataModel';
 
 export const create = internalMutation({
 	args: { session: v.id('sessions') },
@@ -13,25 +14,22 @@ export const create = internalMutation({
 	}
 });
 
-export const caption = internalMutation({
-	args: { session: v.id('sessions'), text: v.string() },
-	handler: async (ctx, { session, text }) => {
-		let { threadId } = await ctx.runQuery(internal.session.get, { session });
+export async function processCaption(ctx: MutationCtx, session: Id<'sessions'>, text: string) {
+	let { threadId } = await ctx.runQuery(internal.session.get, { session });
 
-		if (!threadId) {
-			threadId = await ctx.runMutation(internal.pipeline.create, { session });
-		}
-
-		console.log('Submitting caption to thread:', { session, threadId, text });
-		const { messageId } = await saveMessage(ctx, components.agent, { threadId, prompt: text });
-
-		await ctx.scheduler.runAfter(0, internal.pipeline.process, {
-			session,
-			threadId,
-			promptMessageId: messageId
-		});
+	if (!threadId) {
+		threadId = await ctx.runMutation(internal.pipeline.create, { session });
 	}
-});
+
+	console.log('Submitting caption to thread:', { session, threadId, text });
+	const { messageId } = await saveMessage(ctx, components.agent, { threadId, prompt: text });
+
+	await ctx.scheduler.runAfter(0, internal.pipeline.process, {
+		session,
+		threadId,
+		promptMessageId: messageId
+	});
+}
 
 export const process = internalAction({
 	args: {
