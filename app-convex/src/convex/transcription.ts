@@ -17,7 +17,7 @@ import * as gladiaLive from './gladia/live';
 /**
  * Get the current transcription for a given session.
  */
-async function getCurrent(
+export async function getCurrent(
 	ctx: QueryCtx,
 	sessionId: Id<'sessions'>
 ): Promise<Doc<'transcriptions'> | null> {
@@ -26,6 +26,17 @@ async function getCurrent(
 		.withIndex('by_session', (q) => q.eq('session', sessionId))
 		.order('desc')
 		.first();
+}
+
+export async function list(
+	ctx: QueryCtx,
+	sessionId: Id<'sessions'>
+): Promise<Doc<'transcriptions'>[]> {
+	return await ctx.db
+		.query('transcriptions')
+		.withIndex('by_session', (q) => q.eq('session', sessionId))
+		.order('desc')
+		.collect();
 }
 
 export const create = mutation({

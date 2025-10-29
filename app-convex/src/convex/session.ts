@@ -6,6 +6,7 @@ import { internalMutation, internalQuery, mutation, query } from './_generated/s
 
 import { authComponent } from './auth';
 import { calculateUserBalance } from './credit';
+import { list as listTranscriptions } from './transcription';
 
 export const create = mutation({
 	handler: async (ctx): Promise<Id<'sessions'>> => {
@@ -87,6 +88,10 @@ interface SessionView {
 	user: string;
 	websocket: string | null;
 	state: 'running' | 'paused';
+	duration: {
+		elapsed: number;
+		runningSince: number | null;
+	};
 	statements: Doc<'statements'>[];
 }
 
@@ -100,7 +105,16 @@ export const view = query({
 			throw new Error('Session not found or access denied');
 		}
 
-		const websocket = await ctx.runQuery(internal.transcription.websocket, { sessionId });
+		const transcriptions = await listTranscriptions(ctx, sessionId);
+		const websocket = transcriptions?.[0]?.completedAt ? null : (transcriptions?.[0]?.url ?? null);
+		const runningSince = websocket ? transcriptions?.[0]._creationTime : null;
+		const elapsed = transcriptions.reduce((sum, t) => {
+			if (t.completedAt) {
+				sum += t.completedAt - t._creationTime;
+			}
+			return sum;
+		}, 0);
+
 		const statements = await ctx.db
 			.query('statements')
 			.withIndex('by_session', (q) => q.eq('session', sessionId))
@@ -113,6 +127,10 @@ export const view = query({
 			user: session.user,
 			websocket,
 			state: websocket ? 'running' : 'paused',
+			duration: {
+				elapsed,
+				runningSince
+			},
 			statements
 		};
 	}

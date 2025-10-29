@@ -1,5 +1,5 @@
 import { v } from 'convex/values';
-import type { Doc } from './_generated/dataModel';
+import type { Doc, Id } from './_generated/dataModel';
 import { internalQuery, type QueryCtx } from './_generated/server';
 
 const llmRatesPer1MTokens = {
@@ -46,6 +46,17 @@ function calculateLlmCost(model: string, usage: Doc<'usage'>['usage']) {
 	return inputCost + outputCost + cacheCreation5mCost + cacheCreation1hCost + cacheReadCost;
 }
 
+export async function totalGladiaBillingTime(
+	ctx: QueryCtx,
+	sessionId: Id<'sessions'>
+): Promise<number> {
+	const gladiaUsage = await ctx.db
+		.query('transcriptions')
+		.withIndex('by_session', (q) => q.eq('session', sessionId))
+		.collect();
+	return gladiaUsage.reduce((sum, record) => sum + (record.billingTime ?? 0), 0);
+}
+
 export const forSession = internalQuery({
 	args: { sessionId: v.id('sessions') },
 	handler: async (ctx: QueryCtx, { sessionId }) => {
@@ -60,14 +71,7 @@ export const forSession = internalQuery({
 		}, 0);
 		const totalLlmCostEur = totalLlmCostUsd * usdInEur;
 
-		const gladiaUsage = await ctx.db
-			.query('transcriptions')
-			.withIndex('by_session', (q) => q.eq('session', sessionId))
-			.collect();
-		const totalGladiaSeconds = gladiaUsage.reduce(
-			(sum, record) => sum + (record.billingTime ?? 0),
-			0
-		);
+		const totalGladiaSeconds = await totalGladiaBillingTime(ctx, sessionId);
 		const gladiaCost = totalGladiaSeconds * gladiaRatePerSecond;
 
 		const totalCostEur = totalLlmCostEur + gladiaCost;

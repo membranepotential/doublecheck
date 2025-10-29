@@ -1,21 +1,20 @@
 <script lang="ts">
 	interface Props {
-		startTime: number; // Timestamp in milliseconds
-		endTime?: number; // Optional end time to stop the clock
+		elapsed: number;
+		runningSince: number | null;
 	}
 
-	let { startTime, endTime }: Props = $props();
+	let { elapsed, runningSince }: Props = $props();
 
-	let dueTime = $state(endTime ?? Date.now());
-	let elapsedTimeMS = $derived(Math.floor(dueTime - startTime));
+	let dueTime: number = $state(Date.now());
+	let elapsedFromRunningSince = $derived(runningSince ? Math.floor(dueTime - runningSince) : 0);
+	let elapsedTimeMS = $derived(elapsed + elapsedFromRunningSince);
 	let minutes = $derived(Math.floor(elapsedTimeMS / 60000));
 	let seconds = $derived(Math.floor((elapsedTimeMS % 60000) / 1000));
 	let paddedSeconds = $derived(seconds.toString().padStart(2, '0'));
 
 	$effect(() => {
-		if (endTime) {
-			dueTime = endTime;
-		} else {
+		if (runningSince) {
 			const interval = setInterval(() => {
 				dueTime = Date.now();
 			}, 1000);

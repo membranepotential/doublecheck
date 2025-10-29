@@ -33,7 +33,6 @@
 
 	const websocket = $derived(session?.websocket);
 	const statements = $derived(session?.statements ?? []);
-	const sessionStartTime = $derived(session?._creationTime ?? Date.now());
 	let sessionState = $derived(session?.state ?? 'loading');
 
 	let waveform = $state<AudioWaveform>();
@@ -169,7 +168,12 @@
 			<!-- TODO: Toolbar for stopped session -->
 		{/if}
 
-		<ElapsedTimeClock startTime={sessionStartTime} />
+		{#if session?.duration}
+			<ElapsedTimeClock
+				elapsed={session.duration.elapsed}
+				runningSince={session.duration.runningSince}
+			/>
+		{/if}
 	</div>
 </header>
 
