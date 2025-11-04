@@ -70,16 +70,18 @@ export const transcriptionSchema = {
 	billingTime: v.optional(v.number())
 };
 
+export const creditSchema = {
+	user: v.optional(v.string()),
+	credit: v.int64()
+};
+
 export default defineSchema({
 	sessions: defineTable(sessionSchema).index('by_user', ['user']),
 	statements: defineTable(statementSchema).index('by_session', ['session']),
 	captions: defineTable(captionSchema)
 		.index('by_session', ['session', 'start'])
 		.index('by_utterance', ['session', 'utterance']),
-	credits: defineTable({
-		user: v.string(),
-		credit: v.int64()
-	}).index('by_user', ['user']),
+	credits: defineTable(creditSchema).index('by_user', ['user']),
 	usage: defineTable(usageSchema).index('by_session', ['session']),
 	transcriptions: defineTable(transcriptionSchema).index('by_session', ['session'])
 });

@@ -9,9 +9,7 @@ import authSchema from './betterAuth/schema';
 // The component client has methods needed for integrating Convex with Better Auth,
 // as well as helper methods for general use.
 export const authComponent = createClient<DataModel, typeof authSchema>(components.betterAuth, {
-	local: {
-		schema: authSchema
-	}
+	local: { schema: authSchema }
 });
 
 export const createAuth = (
@@ -40,8 +38,7 @@ export const createAuth = (
 
 export type User = Awaited<ReturnType<typeof authComponent.getAuthUser>>;
 
-// Example function for getting the current user
-// Feel free to edit, omit, etc.
+// Get the current user
 export const getCurrentUser = query({
 	args: {},
 	handler: async (ctx): Promise<User | null> => {
