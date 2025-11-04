@@ -6,136 +6,144 @@ import type { Id } from '../_generated/dataModel';
 import * as gladiaLive from '../gladia/live';
 
 async function expectTranscriptionToMatch(
-	client: ConvexTestClient,
-	transcriptionId: Id<'transcriptions'>,
-	expected: any
+  client: ConvexTestClient,
+  transcriptionId: Id<'transcriptions'>,
+  expected: any,
 ) {
-	await client.run(async (ctx) => {
-		const transcription = await ctx.db.get(transcriptionId);
-		expect(transcription).toMatchObject(expected);
-	});
+  await client.run(async (ctx) => {
+    const transcription = await ctx.db.get(transcriptionId);
+    expect(transcription).toMatchObject(expected);
+  });
 }
 
 describe('transcription', () => {
-	beforeEach(() => {
-		vi.mock('../gladia/live');
-		vi.mocked(gladiaLive.initiate).mockResolvedValue({
-			id: 'abc-123',
-			url: 'wss://example.com/transcription',
-			created_at: new Date().toISOString()
-		});
+  beforeEach(() => {
+    vi.mock('../gladia/live');
+    vi.mocked(gladiaLive.initiate).mockResolvedValue({
+      id: 'abc-123',
+      url: 'wss://example.com/transcription',
+      created_at: new Date().toISOString(),
+    });
 
-		vi.useFakeTimers();
-	});
+    vi.useFakeTimers();
+  });
 
-	afterEach(() => {
-		vi.useRealTimers();
-		vi.restoreAllMocks();
-	});
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
-	test('create', async ({ client, session, identity }) => {
-		const _id = await client
-			.withIdentity(identity)
-			.mutation(api.transcription.create, { sessionId: session });
+  test('create', async ({ client, session, identity }) => {
+    const _id = await client
+      .withIdentity(identity)
+      .mutation(api.transcription.create, { sessionId: session });
 
-		expect(_id).toBeDefined();
-		await expectTranscriptionToMatch(client, _id!, { _id, session });
+    expect(_id).toBeDefined();
+    await expectTranscriptionToMatch(client, _id!, { _id, session });
 
-		// Run scheduled action with gladia initialization
-		vi.runAllTimers();
-		await client.finishInProgressScheduledFunctions();
+    // Run scheduled action with gladia initialization
+    vi.runAllTimers();
+    await client.finishInProgressScheduledFunctions();
 
-		await expectTranscriptionToMatch(client, _id, {
-			session,
-			gladiaId: 'abc-123',
-			url: 'wss://example.com/transcription'
-		});
-	});
+    await expectTranscriptionToMatch(client, _id, {
+      session,
+      gladiaId: 'abc-123',
+      url: 'wss://example.com/transcription',
+    });
+  });
 
-	test('callback - live.transcript', async ({ client, session, transcription }) => {
-		// Simulate Gladia callback
-		const callbackUrl = `/transcription?session=${session}&transcription=${transcription}`;
-		const callbackPayload = {
-			event: 'live.transcript',
-			payload: {
-				session_id: 'abc-123',
-				data: {
-					id: 'utterance-1',
-					is_final: true,
-					utterance: {
-						start: 0.5,
-						end: 2.3,
-						language: 'en',
-						text: '  Hello world  '
-					}
-				}
-			}
-		};
+  test('callback - live.transcript', async ({
+    client,
+    session,
+    transcription,
+  }) => {
+    // Simulate Gladia callback
+    const callbackUrl = `/transcription?session=${session}&transcription=${transcription}`;
+    const callbackPayload = {
+      event: 'live.transcript',
+      payload: {
+        session_id: 'abc-123',
+        data: {
+          id: 'utterance-1',
+          is_final: true,
+          utterance: {
+            start: 0.5,
+            end: 2.3,
+            language: 'en',
+            text: '  Hello world  ',
+          },
+        },
+      },
+    };
 
-		const response = await client.fetch(callbackUrl, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(callbackPayload)
-		});
+    const response = await client.fetch(callbackUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(callbackPayload),
+    });
 
-		expect(response.status).toBe(200);
-		expect(await response.text()).toBe('OK');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('OK');
 
-		// Check if caption was stored
-		const captions = await client.query(internal.caption.list, { session });
-		expect(captions).toHaveLength(1);
-		expect(captions[0]).toMatchObject({
-			session,
-			transcription,
-			utterance: 'utterance-1',
-			final: true,
-			start: 0.5,
-			end: 2.3,
-			language: 'en',
-			text: 'Hello world' // Should be trimmed
-		});
-	});
+    // Check if caption was stored
+    const captions = await client.query(internal.caption.list, { session });
+    expect(captions).toHaveLength(1);
+    expect(captions[0]).toMatchObject({
+      session,
+      transcription,
+      utterance: 'utterance-1',
+      final: true,
+      start: 0.5,
+      end: 2.3,
+      language: 'en',
+      text: 'Hello world', // Should be trimmed
+    });
+  });
 
-	test('callback - live.end_session', async ({ client, session, transcription }) => {
-		// Mock the gladia.get response
-		vi.mocked(gladiaLive.get).mockResolvedValue({
-			completed_at: '2024-01-01T00:00:00Z',
-			result: {
-				metadata: {
-					billing_time: 123.45
-				}
-			}
-		});
+  test('callback - live.end_session', async ({
+    client,
+    session,
+    transcription,
+  }) => {
+    // Mock the gladia.get response
+    vi.mocked(gladiaLive.get).mockResolvedValue({
+      completed_at: '2024-01-01T00:00:00Z',
+      result: {
+        metadata: {
+          billing_time: 123.45,
+        },
+      },
+    });
 
-		// Simulate Gladia end session callback
-		const callbackUrl = `/transcription?session=${session}&transcription=${transcription}`;
-		const callbackPayload = {
-			event: 'live.end_session',
-			payload: {
-				session_id: 'abc-123'
-			}
-		};
+    // Simulate Gladia end session callback
+    const callbackUrl = `/transcription?session=${session}&transcription=${transcription}`;
+    const callbackPayload = {
+      event: 'live.end_session',
+      payload: {
+        session_id: 'abc-123',
+      },
+    };
 
-		const response = await client.fetch(callbackUrl, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(callbackPayload)
-		});
+    const response = await client.fetch(callbackUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(callbackPayload),
+    });
 
-		expect(response.status).toBe(200);
+    expect(response.status).toBe(200);
 
-		// Check if transcription metadata was updated
-		await client.run(async (ctx) => {
-			const all = await ctx.db.query('transcriptions').collect();
-			expect(all).toMatchObject([
-				{
-					session,
-					gladiaId: 'abc-123',
-					url: 'wss://example.com/transcription',
-					completedAt: new Date('2024-01-01T00:00:00Z').getTime(),
-					billingTime: 123.45
-				}
-			]);
-		});
-	});
+    // Check if transcription metadata was updated
+    await client.run(async (ctx) => {
+      const all = await ctx.db.query('transcriptions').collect();
+      expect(all).toMatchObject([
+        {
+          session,
+          gladiaId: 'abc-123',
+          url: 'wss://example.com/transcription',
+          completedAt: new Date('2024-01-01T00:00:00Z').getTime(),
+          billingTime: 123.45,
+        },
+      ]);
+    });
+  });
 });

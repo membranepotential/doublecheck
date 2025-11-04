@@ -2,86 +2,95 @@ import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
 export const usageSchema = {
-	session: v.id('sessions'),
-	threadId: v.optional(v.string()),
-	label: v.optional(v.string()),
-	model: v.string(),
-	usage: v.object({
-		cache_creation: v.optional(
-			v.object({ ephemeral_1h_input_tokens: v.number(), ephemeral_5m_input_tokens: v.number() })
-		),
-		cache_creation_input_tokens: v.optional(v.number()),
-		cache_read_input_tokens: v.optional(v.number()),
-		input_tokens: v.number(),
-		output_tokens: v.number(),
-		server_tool_use: v.optional(
-			v.object({
-				web_fetch_requests: v.number(),
-				web_search_requests: v.number()
-			})
-		)
-	})
+  session: v.id('sessions'),
+  threadId: v.optional(v.string()),
+  label: v.optional(v.string()),
+  model: v.string(),
+  usage: v.object({
+    cache_creation: v.optional(
+      v.object({
+        ephemeral_1h_input_tokens: v.number(),
+        ephemeral_5m_input_tokens: v.number(),
+      }),
+    ),
+    cache_creation_input_tokens: v.optional(v.number()),
+    cache_read_input_tokens: v.optional(v.number()),
+    input_tokens: v.number(),
+    output_tokens: v.number(),
+    server_tool_use: v.optional(
+      v.object({
+        web_fetch_requests: v.number(),
+        web_search_requests: v.number(),
+      }),
+    ),
+  }),
 };
 
 export const sessionSchema = {
-	user: v.string(),
-	threadId: v.optional(v.string())
+  user: v.string(),
+  threadId: v.optional(v.string()),
 };
 
 export const captionSchema = {
-	session: v.id('sessions'),
-	transcription: v.optional(v.id('transcriptions')),
-	utterance: v.optional(v.string()),
-	final: v.boolean(),
-	start: v.number(),
-	end: v.number(),
-	language: v.optional(v.string()),
-	text: v.string()
+  session: v.id('sessions'),
+  transcription: v.optional(v.id('transcriptions')),
+  utterance: v.optional(v.string()),
+  final: v.boolean(),
+  start: v.number(),
+  end: v.number(),
+  language: v.optional(v.string()),
+  text: v.string(),
 };
 
 export const statementSchema = {
-	session: v.id('sessions'),
-	topic: v.string(),
-	claim: v.string(),
-	check: v.optional(
-		v.object({
-			factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
-			conclusion: v.string(),
-			sources: v.array(
-				v.object({
-					url: v.string(),
-					summary: v.string(),
-					corroboration: v.union(
-						v.literal('confirms'),
-						v.literal('refutes'),
-						v.literal('uncertain')
-					)
-				})
-			)
-		})
-	)
+  session: v.id('sessions'),
+  topic: v.string(),
+  claim: v.string(),
+  check: v.optional(
+    v.object({
+      factual: v.union(
+        v.literal('confirmed'),
+        v.literal('refuted'),
+        v.literal('uncertain'),
+      ),
+      conclusion: v.string(),
+      sources: v.array(
+        v.object({
+          url: v.string(),
+          summary: v.string(),
+          corroboration: v.union(
+            v.literal('confirms'),
+            v.literal('refutes'),
+            v.literal('uncertain'),
+          ),
+        }),
+      ),
+    }),
+  ),
 };
 
 export const transcriptionSchema = {
-	session: v.id('sessions'),
-	gladiaId: v.optional(v.string()),
-	url: v.optional(v.string()),
-	completedAt: v.optional(v.number()),
-	billingTime: v.optional(v.number())
+  session: v.id('sessions'),
+  gladiaId: v.optional(v.string()),
+  url: v.optional(v.string()),
+  completedAt: v.optional(v.number()),
+  billingTime: v.optional(v.number()),
 };
 
 export const creditSchema = {
-	user: v.optional(v.string()),
-	credit: v.int64()
+  user: v.optional(v.string()),
+  credit: v.int64(),
 };
 
 export default defineSchema({
-	sessions: defineTable(sessionSchema).index('by_user', ['user']),
-	statements: defineTable(statementSchema).index('by_session', ['session']),
-	captions: defineTable(captionSchema)
-		.index('by_session', ['session', 'start'])
-		.index('by_utterance', ['session', 'utterance']),
-	credits: defineTable(creditSchema).index('by_user', ['user']),
-	usage: defineTable(usageSchema).index('by_session', ['session']),
-	transcriptions: defineTable(transcriptionSchema).index('by_session', ['session'])
+  sessions: defineTable(sessionSchema).index('by_user', ['user']),
+  statements: defineTable(statementSchema).index('by_session', ['session']),
+  captions: defineTable(captionSchema)
+    .index('by_session', ['session', 'start'])
+    .index('by_utterance', ['session', 'utterance']),
+  credits: defineTable(creditSchema).index('by_user', ['user']),
+  usage: defineTable(usageSchema).index('by_session', ['session']),
+  transcriptions: defineTable(transcriptionSchema).index('by_session', [
+    'session',
+  ]),
 });

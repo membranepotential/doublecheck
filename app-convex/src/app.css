@@ -2,35 +2,35 @@
 @plugin '@tailwindcss/typography';
 
 @theme {
-	/* Custom colors */
-	--color-app-primary: #ffffff;
-	--color-app-secondary: #888888;
-	--color-app-bg: #070e0e;
-	--color-app-border: #3d3d3d;
+  /* Custom colors */
+  --color-app-primary: #ffffff;
+  --color-app-secondary: #888888;
+  --color-app-bg: #070e0e;
+  --color-app-border: #3d3d3d;
 
-	--color-bg-grey: #262626;
-	--color-bg-dark: #141414;
-	--color-bg-blue: #2e303d;
+  --color-bg-grey: #262626;
+  --color-bg-dark: #141414;
+  --color-bg-blue: #2e303d;
 
-	--color-accent-green: #238259;
-	--color-accent-red: #ff6e6e;
+  --color-accent-green: #238259;
+  --color-accent-red: #ff6e6e;
 
-	/* Custom font families */
-	--font-family-geist: 'Geist Mono', monospace;
-	--font-family-afacad: 'Afacad', sans-serif;
+  /* Custom font families */
+  --font-family-geist: 'Geist Mono', monospace;
+  --font-family-afacad: 'Afacad', sans-serif;
 }
 
 html,
 body {
-	height: 100%;
-	margin: 0;
-	padding: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-	font-family: var(--font-family-afacad);
-	background-color: #070e0e;
-	color: rgb(210, 210, 210);
+  font-family: var(--font-family-afacad);
+  background-color: #070e0e;
+  color: rgb(210, 210, 210);
 }
 
 h1,
@@ -39,10 +39,10 @@ h3,
 h4,
 h5,
 h6 {
-	font-family: var(--font-family-geist);
+  font-family: var(--font-family-geist);
 }
 
 .truncate-text {
-	display: -webkit-box;
-	overflow: hidden;
+  display: -webkit-box;
+  overflow: hidden;
 }

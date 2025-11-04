@@ -6,6 +6,10 @@ const http = httpRouter();
 
 authComponent.registerRoutes(http, createAuth);
 
-http.route({ path: '/transcription', method: 'POST', handler: transcriptionCallback });
+http.route({
+  path: '/transcription',
+  method: 'POST',
+  handler: transcriptionCallback,
+});
 
 export default http;

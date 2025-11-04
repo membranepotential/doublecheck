@@ -19,64 +19,66 @@ const modules = import.meta.glob('../**/!(*.*.*)*.*s');
 export type ConvexTestClient = ReturnType<typeof convexTest>;
 
 interface ConvexTestContext {
-	client: ConvexTestClient;
-	user: { id: string; name: string; email: string };
-	identity: { subject: string };
-	foreignUser: { id: string; name: string; email: string };
-	foreignIdentity: { subject: string };
-	session: Id<'sessions'>;
-	transcription: Id<'transcriptions'>;
+  client: ConvexTestClient;
+  user: { id: string; name: string; email: string };
+  identity: { subject: string };
+  foreignUser: { id: string; name: string; email: string };
+  foreignIdentity: { subject: string };
+  session: Id<'sessions'>;
+  transcription: Id<'transcriptions'>;
 }
 
 export const test = baseTest.extend<ConvexTestContext>({
-	client: async ({}, use) => {
-		const client = convexTest(schema, modules);
-		client.registerComponent(
-			'betterAuth',
-			authSchema,
-			import.meta.glob('../betterAuth/**/!(*.*.*)*.*s')
-		);
-		agentTest.register(client, 'agent');
-		await use(client);
-	},
-	user: async ({ client }, use) => {
-		const user = await client.run(async (ctx) => {
-			const auth = createAuth(ctx);
-			const { user } = await auth.api.signUpEmail({
-				body: { name: 'tom', email: 'tom@example.com', password: 'hunter1!' }
-			});
-			return user;
-		});
-		await use(user);
-	},
-	identity: async ({ user }, use) => {
-		await use({ subject: user.id });
-	},
-	foreignUser: async ({ client }, use) => {
-		const user = await client.run(async (ctx) => {
-			const auth = createAuth(ctx);
-			const { user } = await auth.api.signUpEmail({
-				body: { name: 'jane', email: 'jane@apple.com', password: 'hunter1!' }
-			});
-			return user;
-		});
-		await use(user);
-	},
-	foreignIdentity: async ({ foreignUser }, use) => {
-		await use({ subject: foreignUser.id });
-	},
-	session: async ({ client, user }, use) => {
-		const sessionId = await client.mutation(internal.session.insert, { user: user.id });
-		await use(sessionId);
-	},
-	transcription: async ({ client, session }, use) => {
-		const transcriptionId = await client.run(async (ctx) => {
-			return await ctx.db.insert('transcriptions', {
-				session,
-				gladiaId: 'abc-123',
-				url: 'wss://example.com/transcription'
-			});
-		});
-		await use(transcriptionId);
-	}
+  client: async ({}, use) => {
+    const client = convexTest(schema, modules);
+    client.registerComponent(
+      'betterAuth',
+      authSchema,
+      import.meta.glob('../betterAuth/**/!(*.*.*)*.*s'),
+    );
+    agentTest.register(client, 'agent');
+    await use(client);
+  },
+  user: async ({ client }, use) => {
+    const user = await client.run(async (ctx) => {
+      const auth = createAuth(ctx);
+      const { user } = await auth.api.signUpEmail({
+        body: { name: 'tom', email: 'tom@example.com', password: 'hunter1!' },
+      });
+      return user;
+    });
+    await use(user);
+  },
+  identity: async ({ user }, use) => {
+    await use({ subject: user.id });
+  },
+  foreignUser: async ({ client }, use) => {
+    const user = await client.run(async (ctx) => {
+      const auth = createAuth(ctx);
+      const { user } = await auth.api.signUpEmail({
+        body: { name: 'jane', email: 'jane@apple.com', password: 'hunter1!' },
+      });
+      return user;
+    });
+    await use(user);
+  },
+  foreignIdentity: async ({ foreignUser }, use) => {
+    await use({ subject: foreignUser.id });
+  },
+  session: async ({ client, user }, use) => {
+    const sessionId = await client.mutation(internal.session.insert, {
+      user: user.id,
+    });
+    await use(sessionId);
+  },
+  transcription: async ({ client, session }, use) => {
+    const transcriptionId = await client.run(async (ctx) => {
+      return await ctx.db.insert('transcriptions', {
+        session,
+        gladiaId: 'abc-123',
+        url: 'wss://example.com/transcription',
+      });
+    });
+    await use(transcriptionId);
+  },
 });

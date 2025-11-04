@@ -2,189 +2,202 @@ import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { internalMutation, internalQuery, mutation, query } from './_generated/server';
+import {
+  internalMutation,
+  internalQuery,
+  mutation,
+  query,
+} from './_generated/server';
 
 import { authComponent } from './auth';
 import { calculateUserBalance } from './credit';
 import { list as listTranscriptions } from './transcription';
 
 export const create = mutation({
-	handler: async (ctx): Promise<Id<'sessions'>> => {
-		const user = await authComponent.safeGetAuthUser(ctx);
-		if (!user) {
-			throw new Error('Unauthenticated');
-		}
+  handler: async (ctx): Promise<Id<'sessions'>> => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      throw new Error('Unauthenticated');
+    }
 
-		const credit = await calculateUserBalance(ctx, user._id);
-		if (credit < 1) {
-			throw new Error('Insufficient credit to start a session. Please add more credit.');
-		}
+    const credit = await calculateUserBalance(ctx, user._id);
+    if (credit < 1) {
+      throw new Error(
+        'Insufficient credit to start a session. Please add more credit.',
+      );
+    }
 
-		const session = await ctx.runMutation(internal.session.insert, { user: user._id });
-		await ctx.runMutation(internal.pipeline.create, { session });
+    const session = await ctx.runMutation(internal.session.insert, {
+      user: user._id,
+    });
+    await ctx.runMutation(internal.pipeline.create, { session });
 
-		return session;
-	}
+    return session;
+  },
 });
 
 export const insert = internalMutation({
-	args: { user: v.string() },
-	handler: async (ctx, { user }) => {
-		return await ctx.db.insert('sessions', { user });
-	}
+  args: { user: v.string() },
+  handler: async (ctx, { user }) => {
+    return await ctx.db.insert('sessions', { user });
+  },
 });
 
 export const delete_ = internalMutation({
-	args: { id: v.id('sessions') },
-	handler: async (ctx, { id }) => {
-		const session = await ctx.db.get(id);
-		if (!session) {
-			throw new Error('Session not found ');
-		}
+  args: { id: v.id('sessions') },
+  handler: async (ctx, { id }) => {
+    const session = await ctx.db.get(id);
+    if (!session) {
+      throw new Error('Session not found ');
+    }
 
-		// Delete related statements
-		const statements = await ctx.db
-			.query('statements')
-			.withIndex('by_session', (q) => q.eq('session', id))
-			.collect();
+    // Delete related statements
+    const statements = await ctx.db
+      .query('statements')
+      .withIndex('by_session', (q) => q.eq('session', id))
+      .collect();
 
-		await Promise.all(
-			statements.map(async (statement) => {
-				await ctx.db.delete(statement._id);
-			})
-		);
+    await Promise.all(
+      statements.map(async (statement) => {
+        await ctx.db.delete(statement._id);
+      }),
+    );
 
-		// Delete related captions
-		const captions = await ctx.db
-			.query('captions')
-			.withIndex('by_session', (q) => q.eq('session', id))
-			.collect();
+    // Delete related captions
+    const captions = await ctx.db
+      .query('captions')
+      .withIndex('by_session', (q) => q.eq('session', id))
+      .collect();
 
-		await Promise.all(
-			captions.map(async (caption) => {
-				await ctx.db.delete(caption._id);
-			})
-		);
+    await Promise.all(
+      captions.map(async (caption) => {
+        await ctx.db.delete(caption._id);
+      }),
+    );
 
-		// Delete the session itself
-		await ctx.db.delete(id);
-	}
+    // Delete the session itself
+    await ctx.db.delete(id);
+  },
 });
 
 export const get = internalQuery({
-	args: { session: v.id('sessions') },
-	handler: async (ctx, args) => {
-		const session = await ctx.db.get(args.session);
-		if (!session) {
-			throw new Error('Session not found');
-		}
-		return session;
-	}
+  args: { session: v.id('sessions') },
+  handler: async (ctx, args) => {
+    const session = await ctx.db.get(args.session);
+    if (!session) {
+      throw new Error('Session not found');
+    }
+    return session;
+  },
 });
 
 interface SessionView {
-	_id: Id<'sessions'>;
-	_creationTime: number;
-	user: string;
-	websocket: string | null;
-	state: 'running' | 'paused';
-	duration: {
-		elapsed: number;
-		runningSince: number | null;
-	};
-	statements: Doc<'statements'>[];
+  _id: Id<'sessions'>;
+  _creationTime: number;
+  user: string;
+  websocket: string | null;
+  state: 'running' | 'paused';
+  duration: {
+    elapsed: number;
+    runningSince: number | null;
+  };
+  statements: Doc<'statements'>[];
 }
 
 export const view = query({
-	args: { sessionId: v.id('sessions') },
-	handler: async (ctx, { sessionId }): Promise<SessionView> => {
-		const user = await authComponent.getAuthUser(ctx);
-		const session = await ctx.db.get(sessionId);
+  args: { sessionId: v.id('sessions') },
+  handler: async (ctx, { sessionId }): Promise<SessionView> => {
+    const user = await authComponent.getAuthUser(ctx);
+    const session = await ctx.db.get(sessionId);
 
-		if (!session || session.user !== user._id) {
-			throw new Error('Session not found or access denied');
-		}
+    if (!session || session.user !== user._id) {
+      throw new Error('Session not found or access denied');
+    }
 
-		const transcriptions = await listTranscriptions(ctx, sessionId);
-		const websocket = transcriptions?.[0]?.completedAt ? null : (transcriptions?.[0]?.url ?? null);
-		const runningSince = websocket ? transcriptions?.[0]._creationTime : null;
-		const elapsed = transcriptions.reduce((sum, t) => {
-			if (t.completedAt) {
-				sum += t.completedAt - t._creationTime;
-			}
-			return sum;
-		}, 0);
+    const transcriptions = await listTranscriptions(ctx, sessionId);
+    const websocket = transcriptions?.[0]?.completedAt
+      ? null
+      : (transcriptions?.[0]?.url ?? null);
+    const runningSince = websocket ? transcriptions?.[0]._creationTime : null;
+    const elapsed = transcriptions.reduce((sum, t) => {
+      if (t.completedAt) {
+        sum += t.completedAt - t._creationTime;
+      }
+      return sum;
+    }, 0);
 
-		const statements = await ctx.db
-			.query('statements')
-			.withIndex('by_session', (q) => q.eq('session', sessionId))
-			.order('desc')
-			.collect();
+    const statements = await ctx.db
+      .query('statements')
+      .withIndex('by_session', (q) => q.eq('session', sessionId))
+      .order('desc')
+      .collect();
 
-		return {
-			_id: session._id,
-			_creationTime: session._creationTime,
-			user: session.user,
-			websocket,
-			state: websocket ? 'running' : 'paused',
-			duration: {
-				elapsed,
-				runningSince
-			},
-			statements
-		};
-	}
+    return {
+      _id: session._id,
+      _creationTime: session._creationTime,
+      user: session.user,
+      websocket,
+      state: websocket ? 'running' : 'paused',
+      duration: {
+        elapsed,
+        runningSince,
+      },
+      statements,
+    };
+  },
 });
 
 export const getByUser = query({
-	args: {},
-	handler: async (ctx, {}) => {
-		const user = await authComponent.getAuthUser(ctx);
-		return await ctx.db
-			.query('sessions')
-			.withIndex('by_user', (q) => q.eq('user', user._id))
-			.order('desc')
-			.collect();
-	}
+  args: {},
+  handler: async (ctx, {}) => {
+    const user = await authComponent.getAuthUser(ctx);
+    return await ctx.db
+      .query('sessions')
+      .withIndex('by_user', (q) => q.eq('user', user._id))
+      .order('desc')
+      .collect();
+  },
 });
 
 export const getWithTopics = query({
-	args: { limit: v.optional(v.number()), offset: v.optional(v.number()) },
-	handler: async (ctx, { limit = 10, offset = 0 }) => {
-		const user = await authComponent.safeGetAuthUser(ctx);
-		if (!user) {
-			return { sessions: [], total: 0, hasMore: false };
-		}
+  args: { limit: v.optional(v.number()), offset: v.optional(v.number()) },
+  handler: async (ctx, { limit = 10, offset = 0 }) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      return { sessions: [], total: 0, hasMore: false };
+    }
 
-		const sessions = await ctx.db
-			.query('sessions')
-			.withIndex('by_user', (q) => q.eq('user', user._id))
-			.order('desc')
-			.collect();
+    const sessions = await ctx.db
+      .query('sessions')
+      .withIndex('by_user', (q) => q.eq('user', user._id))
+      .order('desc')
+      .collect();
 
-		const paginatedSessions = sessions.slice(offset, offset + limit);
+    const paginatedSessions = sessions.slice(offset, offset + limit);
 
-		// Get topics for each session
-		const sessionsWithTopics = await Promise.all(
-			paginatedSessions.map(async (session) => {
-				const statements = await ctx.db
-					.query('statements')
-					.withIndex('by_session', (q) => q.eq('session', session._id))
-					.collect();
+    // Get topics for each session
+    const sessionsWithTopics = await Promise.all(
+      paginatedSessions.map(async (session) => {
+        const statements = await ctx.db
+          .query('statements')
+          .withIndex('by_session', (q) => q.eq('session', session._id))
+          .collect();
 
-				const topics = [...new Set(statements.map((s) => s.topic).filter(Boolean))]; // Unique topics only
+        const topics = [
+          ...new Set(statements.map((s) => s.topic).filter(Boolean)),
+        ]; // Unique topics only
 
-				return {
-					...session,
-					topics
-				};
-			})
-		);
+        return {
+          ...session,
+          topics,
+        };
+      }),
+    );
 
-		return {
-			sessions: sessionsWithTopics,
-			total: sessions.length,
-			hasMore: offset + limit < sessions.length
-		};
-	}
+    return {
+      sessions: sessionsWithTopics,
+      total: sessions.length,
+      hasMore: offset + limit < sessions.length,
+    };
+  },
 });

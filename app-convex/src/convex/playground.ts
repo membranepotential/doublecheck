@@ -10,14 +10,14 @@ import { agent as statementAgent } from './agents/statements';
  * npx convex run --component agent apiKeys:issue
  */
 export const {
-	isApiKeyValid,
-	listAgents,
-	listUsers,
-	listThreads,
-	listMessages,
-	createThread,
-	generateText,
-	fetchPromptContext
+  isApiKeyValid,
+  listAgents,
+  listUsers,
+  listThreads,
+  listMessages,
+  createThread,
+  generateText,
+  fetchPromptContext,
 } = definePlaygroundAPI(components.agent, {
-	agents: [statementAgent, checkAgent]
+  agents: [statementAgent, checkAgent],
 });

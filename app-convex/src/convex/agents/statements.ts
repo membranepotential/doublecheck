@@ -42,30 +42,30 @@ Assistant: {statements: [{topic: 'Geography', claim: 'Germany is larger than Fra
 `.trim();
 
 export const agent = new Agent(components.agent, {
-	name: 'StatementExtractor',
-	languageModel: anthropic.chat('claude-haiku-4-5'),
-	instructions: SYSTEM_PROMPT,
-	contextOptions: {
-		recentMessages: 20
-	},
-	callSettings: {
-		temperature: 0
-	},
-	usageHandler
+  name: 'StatementExtractor',
+  languageModel: anthropic.chat('claude-haiku-4-5'),
+  instructions: SYSTEM_PROMPT,
+  contextOptions: {
+    recentMessages: 20,
+  },
+  callSettings: {
+    temperature: 0,
+  },
+  usageHandler,
 });
 
 export const generate = agent.asObjectAction({
-	schema: z.object({
-		statements: z
-			.array(
-				z.object({
-					topic: z.string().describe('current conversational topic'),
-					claim: z.string().describe('verifiable/falsifiable claim')
-				})
-			)
-			.describe('list of extracted statements')
-	}),
-	providerOptions: {
-		anthropic: { cacheControl: { type: 'ephemeral' } }
-	}
+  schema: z.object({
+    statements: z
+      .array(
+        z.object({
+          topic: z.string().describe('current conversational topic'),
+          claim: z.string().describe('verifiable/falsifiable claim'),
+        }),
+      )
+      .describe('list of extracted statements'),
+  }),
+  providerOptions: {
+    anthropic: { cacheControl: { type: 'ephemeral' } },
+  },
 });

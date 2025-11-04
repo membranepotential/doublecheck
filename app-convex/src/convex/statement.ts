@@ -4,48 +4,56 @@ import type { Doc, Id } from './_generated/dataModel';
 import { internalMutation, internalQuery } from './_generated/server';
 
 export const insert = internalMutation({
-	args: {
-		session: v.id('sessions'),
-		topic: v.string(),
-		claim: v.string()
-	},
-	handler: async (ctx, statement): Promise<Id<'statements'>> => {
-		return await ctx.db.insert('statements', statement);
-	}
+  args: {
+    session: v.id('sessions'),
+    topic: v.string(),
+    claim: v.string(),
+  },
+  handler: async (ctx, statement): Promise<Id<'statements'>> => {
+    return await ctx.db.insert('statements', statement);
+  },
 });
 
 // Get a statement by ID
 export const get = internalQuery({
-	args: { statement: v.id('statements') },
-	handler: async (ctx, { statement }) => {
-		return await ctx.db.get(statement);
-	}
+  args: { statement: v.id('statements') },
+  handler: async (ctx, { statement }) => {
+    return await ctx.db.get(statement);
+  },
 });
 
 export const list = internalQuery({
-	args: { user: v.optional(v.string()), session: v.id('sessions') },
-	handler: async (ctx, { user, session }): Promise<Doc<'statements'>[]> => {
-		return await ctx.db
-			.query('statements')
-			.withIndex('by_session', (q) => q.eq('session', session))
-			.collect();
-	}
+  args: { user: v.optional(v.string()), session: v.id('sessions') },
+  handler: async (ctx, { user, session }): Promise<Doc<'statements'>[]> => {
+    return await ctx.db
+      .query('statements')
+      .withIndex('by_session', (q) => q.eq('session', session))
+      .collect();
+  },
 });
 
 export const updateCheck = internalMutation({
-	args: {
-		statement: v.id('statements'),
-		factual: v.union(v.literal('confirmed'), v.literal('refuted'), v.literal('uncertain')),
-		conclusion: v.string(),
-		sources: v.array(
-			v.object({
-				url: v.string(),
-				summary: v.string(),
-				corroboration: v.union(v.literal('confirms'), v.literal('refutes'), v.literal('uncertain'))
-			})
-		)
-	},
-	handler: async (ctx, { statement, ...check }) => {
-		await ctx.db.patch(statement, { check });
-	}
+  args: {
+    statement: v.id('statements'),
+    factual: v.union(
+      v.literal('confirmed'),
+      v.literal('refuted'),
+      v.literal('uncertain'),
+    ),
+    conclusion: v.string(),
+    sources: v.array(
+      v.object({
+        url: v.string(),
+        summary: v.string(),
+        corroboration: v.union(
+          v.literal('confirms'),
+          v.literal('refutes'),
+          v.literal('uncertain'),
+        ),
+      }),
+    ),
+  },
+  handler: async (ctx, { statement, ...check }) => {
+    await ctx.db.patch(statement, { check });
+  },
 });
