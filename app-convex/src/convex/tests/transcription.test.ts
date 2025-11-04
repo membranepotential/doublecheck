@@ -3,7 +3,7 @@ import { test, type ConvexTestClient } from './convex.setup';
 
 import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import * as gladiaLive from '../gladia/live';
+import gladia from '../../gladia';
 
 async function expectTranscriptionToMatch(
   client: ConvexTestClient,
@@ -18,11 +18,11 @@ async function expectTranscriptionToMatch(
 
 describe('transcription', () => {
   beforeEach(() => {
-    vi.mock('../gladia/live');
-    vi.mocked(gladiaLive.initiate).mockResolvedValue({
+    vi.mock('../../gladia');
+    vi.mocked(gladia.live.initiate).mockResolvedValue({
       id: 'abc-123',
       url: 'wss://example.com/transcription',
-      created_at: new Date().toISOString(),
+      created_at: new Date(),
     });
 
     vi.useFakeTimers();
@@ -106,11 +106,20 @@ describe('transcription', () => {
     transcription,
   }) => {
     // Mock the gladia.get response
-    vi.mocked(gladiaLive.get).mockResolvedValue({
-      completed_at: '2024-01-01T00:00:00Z',
+    vi.mocked(gladia.live.get).mockResolvedValue({
+      id: 'abc-123',
+      request_id: 'G-test-123',
+      version: 2,
+      status: 'done',
+      created_at: new Date('2024-01-01T00:00:00Z'),
+      completed_at: new Date('2024-01-01T00:00:00Z'),
+      kind: 'live',
       result: {
         metadata: {
-          billing_time: 123.45,
+          audio_duration: 123,
+          number_of_distinct_channels: 1,
+          billing_time: 123,
+          transcription_time: 10,
         },
       },
     });
@@ -141,7 +150,7 @@ describe('transcription', () => {
           gladiaId: 'abc-123',
           url: 'wss://example.com/transcription',
           completedAt: new Date('2024-01-01T00:00:00Z').getTime(),
-          billingTime: 123.45,
+          billingTime: 123,
         },
       ]);
     });

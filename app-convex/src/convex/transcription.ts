@@ -12,7 +12,7 @@ import {
 } from './_generated/server';
 
 import { authComponent } from './auth';
-import * as gladiaLive from './gladia/live';
+import gladia, { type CallbackLiveMessage } from '../gladia';
 
 /**
  * Get the current transcription for a given session.
@@ -81,7 +81,7 @@ export const initGladiaLive = internalAction({
     transcriptionId: v.id('transcriptions'),
   },
   handler: async (ctx, { sessionId, transcriptionId }) => {
-    const { id: gladiaId, url } = await gladiaLive.initiate(
+    const { id: gladiaId, url } = await gladia.live.initiate(
       sessionId,
       transcriptionId,
     );
@@ -142,11 +142,10 @@ export const callback = httpAction(async (ctx, request) => {
     return new Response('Missing transcription', { status: 400 });
   }
 
-  const { event, payload } = await request.json();
-  const gladiaId = payload.session_id;
+  const { event, payload } = (await request.json()) as CallbackLiveMessage;
 
   console.debug(
-    `Received Gladia callback: session=${sessionId} transcription=${transcriptionId} gladiaId=${gladiaId} event=${event}`,
+    `Received Gladia callback: session=${sessionId} transcription=${transcriptionId} gladiaId=${payload.session_id} event=${event}`,
     // `\npayload=${JSON.stringify(payload)}`
   );
 
@@ -172,10 +171,10 @@ export const callback = httpAction(async (ctx, request) => {
       }
       case 'live.end_session': {
         try {
-          const transcription = await gladiaLive.get(gladiaId);
+          const transcription = await gladia.live.get(payload.session_id);
           await ctx.runMutation(internal.transcription.updateCompletedData, {
             transcriptionId,
-            completedAt: new Date(transcription.completed_at).getTime(),
+            completedAt: transcription.completed_at!.getTime(),
             billingTime: transcription.result?.metadata.billing_time ?? 0,
           });
         } catch (error) {

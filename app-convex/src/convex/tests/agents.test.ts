@@ -1,7 +1,7 @@
-import { describe, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createThread, saveMessage } from '@convex-dev/agent';
-import { test } from './convex.setup';
+import { createThread } from '@convex-dev/agent';
 import { MockLanguageModelV2 } from 'ai/test';
+import { describe, expect, vi } from 'vitest';
+import { test } from './convex.setup';
 
 import { components, internal } from '../_generated/api';
 

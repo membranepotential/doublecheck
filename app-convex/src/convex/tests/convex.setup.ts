@@ -1,20 +1,17 @@
 /// <reference types="vite/client" />
 
+import agentTest from '@convex-dev/agent/test';
 import { convexTest } from 'convex-test';
 import { test as baseTest } from 'vitest';
 
 import { internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-
 import { createAuth } from '../auth';
 import authSchema from '../betterAuth/schema';
-import agentTest from '@convex-dev/agent/test';
 import schema from '../schema';
 
 process.env['SITE_URL'] = 'http://localhost:5173';
 process.env['ANTHROPIC_API_KEY'] = 'sk-1234';
-
-const modules = import.meta.glob('../**/!(*.*.*)*.*s');
 
 export type ConvexTestClient = ReturnType<typeof convexTest>;
 
@@ -30,7 +27,7 @@ interface ConvexTestContext {
 
 export const test = baseTest.extend<ConvexTestContext>({
   client: async ({}, use) => {
-    const client = convexTest(schema, modules);
+    const client = convexTest(schema, import.meta.glob('../**/!(*.*.*)*.*s'));
     client.registerComponent(
       'betterAuth',
       authSchema,
