@@ -72,10 +72,10 @@ export async function calculateUserBalance(ctx: QueryCtx, user: string) {
 
 export const balance = query({
   args: {},
-  handler: async (ctx, {}): Promise<number> => {
+  handler: async (ctx, {}): Promise<number | null> => {
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
-      return 0;
+      return null;
     }
     return await calculateUserBalance(ctx, user._id);
   },

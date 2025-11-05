@@ -1,8 +1,9 @@
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 
 import gladia, { type CallbackLiveMessage } from '../../gladia';
 import { internal } from '../_generated/api';
 import { httpAction, internalAction, mutation } from '../_generated/server';
+import { calculateUserBalance } from '../credit';
 import {
   authorizeSession,
   getCurrentTranscription,
@@ -11,6 +12,7 @@ import {
 
 export const create = mutation({
   args: { sessionId: v.id('sessions') },
+  returns: v.null(),
   handler: async (ctx, { sessionId }) => {
     const session = await authorizeSession(ctx, sessionId);
 
@@ -28,6 +30,15 @@ export const create = mutation({
       );
     }
 
+    // Check if user has credits available for live transcription
+    const balance = await calculateUserBalance(ctx, session.user);
+    if (balance <= 0) {
+      throw new ConvexError({
+        message: 'Insufficient credits',
+        required: 1,
+      });
+    }
+
     const transcriptionId = await ctx.db.insert('transcriptions', {
       session: sessionId,
     });
@@ -36,6 +47,8 @@ export const create = mutation({
       sessionId,
       transcriptionId,
     });
+
+    return null;
   },
 });
 
@@ -86,20 +99,12 @@ export const callback = httpAction(async (ctx, request) => {
         break;
       }
       case 'live.end_session': {
-        try {
-          const transcription = await gladia.live.get(payload.session_id);
-          await ctx.runMutation(internal.transcribe.update.metadata, {
-            transcriptionId,
-            completedAt: transcription.completed_at!,
-            billingTime: transcription.result?.metadata.billing_time ?? 0,
-          });
-        } catch (error) {
-          console.error('Error fetching transcription data:', error);
-          return new Response(`Error fetching transcription data: ${error}`, {
-            status: 500,
-          });
-        }
-
+        const transcription = await gladia.live.get(payload.session_id);
+        await ctx.runMutation(internal.transcribe.update.metadata, {
+          transcriptionId,
+          completedAt: transcription.completed_at!,
+          billingTime: transcription.result?.metadata.billing_time ?? 0,
+        });
         break;
       }
     }

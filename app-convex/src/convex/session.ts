@@ -1,4 +1,4 @@
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
@@ -16,6 +16,7 @@ import { list as listTranscriptions } from './transcribe/utils';
 
 export const create = mutation({
   args: { sourceType: vSourceType },
+  returns: v.id('sessions'),
   handler: async (ctx, { sourceType }): Promise<Id<'sessions'>> => {
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
@@ -23,10 +24,11 @@ export const create = mutation({
     }
 
     const credit = await calculateUserBalance(ctx, user._id);
-    if (credit < 1) {
-      throw new Error(
-        'Insufficient credit to start a session. Please add more credit.',
-      );
+    if (credit <= 0) {
+      throw new ConvexError({
+        message: 'Insufficient credits',
+        required: 1,
+      });
     }
 
     const session = await ctx.runMutation(internal.session.insert, {

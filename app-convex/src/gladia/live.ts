@@ -73,7 +73,7 @@ export async function get(id: string) {
 
   if (error) {
     throw new Error(
-      `Failed to create gladia session: ${error.statusCode}: ${error.message}`,
+      `Failed to get transcription: ${error.statusCode}: ${error.message}`,
     );
   }
 

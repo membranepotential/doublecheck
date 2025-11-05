@@ -24,9 +24,11 @@
     audioSource: AudioSourceSelection;
     onReady?: () => void;
     exit: () => void;
+    onInsufficientCredits?: (required: number) => void;
   }
 
-  let { sessionId, audioSource, onReady, exit }: Props = $props();
+  let { sessionId, audioSource, onReady, exit, onInsufficientCredits }: Props =
+    $props();
 
   const sessionQuery = useQuery(api.session.view, () => ({ sessionId }));
   const session = $derived(sessionQuery?.data);
@@ -54,9 +56,21 @@
     audioSessionHandler?.suspend();
   }
 
+  $inspect(sessionState);
+
   async function resume() {
-    sessionState = 'resuming';
-    await client.mutation(api.transcribe.live.create, { sessionId });
+    try {
+      sessionState = 'resuming';
+      await client.mutation(api.transcribe.live.create, { sessionId });
+    } catch (error: any) {
+      console.error('Failed to resume session:', error);
+      sessionState = 'paused';
+
+      // Check if error is a ConvexError about insufficient credits
+      if (error.data?.message === 'Insufficient credits') {
+        onInsufficientCredits?.(1);
+      }
+    }
   }
 
   // Inhibit display sleep during recording
@@ -175,12 +189,12 @@
     </div>
   {/if}
 
-  {#if session?.sourceType !== 'recording'}
+  {#if session?.sourceType === 'live'}
     <SessionControlButton {sessionState} onPause={pause} onResume={resume} />
   {/if}
 </main>
 
-{#if session?.sourceType !== 'recording'}
+{#if session?.sourceType === 'live'}
   <AudioSessionHandler
     {audioSource}
     {websocket}

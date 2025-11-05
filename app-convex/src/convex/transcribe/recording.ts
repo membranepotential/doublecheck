@@ -1,8 +1,9 @@
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 
 import gladia, { type CallbackRecordedMessage } from '../../gladia';
 import { internal } from '../_generated/api';
 import { httpAction, internalAction, mutation } from '../_generated/server';
+import { calculateUserBalance } from '../credit';
 import {
   authorizeSession,
   getCurrentTranscription,
@@ -10,8 +11,13 @@ import {
 } from './utils';
 
 export const create = mutation({
-  args: { sessionId: v.id('sessions'), audioUrl: v.string() },
-  handler: async (ctx, { sessionId, audioUrl }) => {
+  args: {
+    sessionId: v.id('sessions'),
+    audioUrl: v.string(),
+    audioDurationSeconds: v.number(),
+  },
+  returns: v.null(),
+  handler: async (ctx, { sessionId, audioUrl, audioDurationSeconds }) => {
     const session = await authorizeSession(ctx, sessionId);
 
     if (session.sourceType !== 'recording') {
@@ -26,6 +32,17 @@ export const create = mutation({
       throw new Error('A transcription already exists for this session');
     }
 
+    // Check if user has sufficient credits for the audio duration
+    const balance = await calculateUserBalance(ctx, session.user);
+    const requiredCreditsMinutes = audioDurationSeconds / 60;
+
+    if (balance < requiredCreditsMinutes) {
+      throw new ConvexError({
+        message: 'Insufficient credits',
+        required: Math.ceil(requiredCreditsMinutes),
+      });
+    }
+
     const transcriptionId = await ctx.db.insert('transcriptions', {
       session: sessionId,
     });
@@ -35,6 +52,8 @@ export const create = mutation({
       transcriptionId,
       audioUrl,
     });
+
+    return null;
   },
 });
 

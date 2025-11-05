@@ -8,6 +8,8 @@
 
   import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
   import AuthModal from '$lib/components/modals/AuthModal.svelte';
+  import InsufficientCreditsModal from '$lib/components/modals/InsufficientCreditsModal.svelte';
+  import RedeemCreditsModal from '$lib/components/modals/RedeemCreditsModal.svelte';
   import Sidebar from '$lib/components/Sidebar.svelte';
   import { fetcher } from '$lib/fetcher';
   import Home from '$lib/pages/Home.svelte';
@@ -26,16 +28,26 @@
   let isLaunching = $state(false);
 
   let authModal: AuthModal;
+  let insufficientCreditsModal: InsufficientCreditsModal;
+  let redeemCreditsModal: RedeemCreditsModal;
   let signInCallback = $state<(() => void) | undefined>(undefined);
   let isSidebarExpanded = $state(false);
   const sidebarMargin = $derived(
     isSidebarExpanded ? 'md:ml-80' : 'ml-0 md:ml-12',
   );
 
+  let requiredCredits = $state(0);
+  let sessionType = $derived<'live' | 'recording'>(
+    audioSource.type === 'microphone' ? 'live' : 'recording',
+  );
+
   const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
   let currentUser = $derived(
     currentUserResponse.data ?? data.currentUser ?? null,
   );
+
+  const balanceResponse = useQuery(api.credit.balance, {});
+  let balance = $derived(balanceResponse?.data ?? null);
 
   function openAuthModal() {
     authModal.open();
@@ -70,13 +82,12 @@
     try {
       const sourceType =
         audioSource.type === 'microphone' ? 'live' : 'recording';
-      const sessionId = await client.mutation(api.session.create, {
-        sourceType,
-      });
 
-      if (audioSource.type === 'microphone') {
-        await client.mutation(api.transcribe.live.create, { sessionId });
-      } else if (audioSource.type === 'file' && audioSource.file) {
+      // For recordings, upload first to get audio duration
+      let audioDurationSeconds = 0;
+      let uploadedAudioUrl = '';
+
+      if (audioSource.type === 'file' && audioSource.file) {
         const formData = new FormData();
         formData.append('audio', audioSource.file);
         const xhr = await fetcher('/api/upload', {
@@ -87,9 +98,21 @@
           },
         });
         const response = await JSON.parse(xhr.response);
+        uploadedAudioUrl = response.audio_url;
+        audioDurationSeconds = response.audio_metadata.audio_duration;
+      }
+
+      const sessionId = await client.mutation(api.session.create, {
+        sourceType,
+      });
+
+      if (audioSource.type === 'microphone') {
+        await client.mutation(api.transcribe.live.create, { sessionId });
+      } else if (audioSource.type === 'file') {
         await client.mutation(api.transcribe.recording.create, {
           sessionId,
-          audioUrl: response.audio_url,
+          audioUrl: uploadedAudioUrl,
+          audioDurationSeconds,
         });
       }
 
@@ -97,9 +120,15 @@
       const url = new URL(window.location.href);
       url.searchParams.set('session', sessionId);
       await goto(url.pathname + url.search, { replaceState: false });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to create session:', error);
       isLaunching = false;
+
+      // Check if error is a ConvexError about insufficient credits
+      if (error.data?.message === 'Insufficient credits') {
+        requiredCredits = error.data.required ?? 1;
+        insufficientCreditsModal.open();
+      }
       return;
     }
   }
@@ -123,6 +152,15 @@
     url.searchParams.delete('session');
     goto(url.pathname + url.search, { replaceState: false });
   }
+
+  function openRedeemCreditsModal() {
+    redeemCreditsModal.open();
+  }
+
+  function onInsufficientCredits(required: number) {
+    requiredCredits = required;
+    insufficientCreditsModal.open();
+  }
 </script>
 
 <Sidebar
@@ -134,6 +172,16 @@
 
 <AuthModal bind:this={authModal} {currentUser} onSignIn={signInCallback} />
 
+<InsufficientCreditsModal
+  bind:this={insufficientCreditsModal}
+  availableCredits={balance ?? 0}
+  {requiredCredits}
+  {sessionType}
+  onRedeemCredits={openRedeemCreditsModal}
+/>
+
+<RedeemCreditsModal bind:this={redeemCreditsModal} />
+
 <div class="transition-all duration-300 {sidebarMargin}">
   {#if !sessionId}
     <Home bind:audioSource dim={isLaunching} onStart={handleStart} />
@@ -143,6 +191,7 @@
       {audioSource}
       onReady={sessionReady}
       exit={exitSession}
+      {onInsufficientCredits}
     />
   {/if}
 </div>

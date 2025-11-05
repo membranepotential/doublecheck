@@ -1,0 +1,109 @@
+<script lang="ts">
+  import Modal from './Modal.svelte';
+
+  interface Props {
+    availableCredits: number;
+    requiredCredits: number;
+    sessionType: 'live' | 'recording';
+    onRedeemCredits?: () => void;
+  }
+
+  let {
+    availableCredits,
+    requiredCredits,
+    sessionType,
+    onRedeemCredits,
+  }: Props = $props();
+
+  let modal: Modal;
+
+  export function open() {
+    modal.open();
+  }
+
+  export function close() {
+    modal.close();
+  }
+
+  export function toggle() {
+    modal.toggle();
+  }
+
+  function handleRedeemCredits() {
+    close();
+    onRedeemCredits?.();
+  }
+</script>
+
+<Modal bind:this={modal} title="Insufficient Credits">
+  <div class="space-y-4">
+    <div class="text-stone-300 font-afacad">
+      {#if sessionType === 'recording'}
+        <p class="mb-3">
+          You don't have enough credits to process this recording. The audio
+          file is approximately <strong class="text-white"
+            >{Math.floor(requiredCredits)} minute{Math.floor(
+              requiredCredits,
+            ) !== 1
+              ? 's'
+              : ''}</strong
+          > long.
+        </p>
+      {:else}
+        <p class="mb-3">
+          You don't have enough credits to start a live session.
+        </p>
+      {/if}
+
+      <div
+        class="bg-stone-800/50 border border-stone-700 rounded p-4 space-y-2"
+      >
+        <div class="flex justify-between">
+          <span>Available credits:</span>
+          <span class="text-red-400 font-medium"
+            >{Math.floor(availableCredits)} minutes</span
+          >
+        </div>
+        <div class="flex justify-between">
+          <span>Required credits:</span>
+          <span class="text-white font-medium"
+            >{Math.floor(requiredCredits)} minute{Math.floor(
+              requiredCredits,
+            ) !== 1
+              ? 's'
+              : ''}</span
+          >
+        </div>
+        <div class="border-t border-stone-700 pt-2 mt-2 flex justify-between">
+          <span>Credits needed:</span>
+          <span class="text-yellow-400 font-medium"
+            >{Math.ceil(requiredCredits - availableCredits)} minute{Math.ceil(
+              requiredCredits - availableCredits,
+            ) !== 1
+              ? 's'
+              : ''}</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 pt-2">
+      <button
+        type="button"
+        onclick={close}
+        class="flex-1 px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-afacad rounded transition-colors"
+      >
+        Cancel
+      </button>
+      {#if onRedeemCredits}
+        <button
+          type="button"
+          onclick={handleRedeemCredits}
+          class="flex-1 px-4 py-2 bg-white hover:bg-gray-100 text-black font-afacad font-medium rounded transition-colors"
+        >
+          Redeem Credits
+        </button>
+      {/if}
+    </div>
+  </div>
+</Modal>

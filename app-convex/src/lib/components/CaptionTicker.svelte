@@ -42,7 +42,7 @@
         );
 
       if (latestFinalCaption && latestFinalCaption.text.trim()) {
-        const captionId = `${latestFinalCaption.session}-${latestFinalCaption.id}`;
+        const captionId = `${latestFinalCaption.session}-${latestFinalCaption.utterance}`;
 
         // Update current caption if it's new or changed
         if (
