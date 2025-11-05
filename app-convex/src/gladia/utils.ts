@@ -19,6 +19,7 @@ export function getRegion(): StreamingRegions {
 }
 
 export function getCallbackURL(
+  path: string,
   sessionId: string,
   transcriptionId: string,
 ): string {
@@ -30,6 +31,9 @@ export function getCallbackURL(
     session: sessionId,
     transcription: transcriptionId,
   });
-  const url = new URL(`/transcription?${params}`, process.env.CONVEX_SITE_URL);
+  const url = new URL(
+    `/transcription/${path}?${params}`,
+    process.env.CONVEX_SITE_URL,
+  );
   return url.toString();
 }

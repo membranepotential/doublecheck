@@ -1,0 +1,108 @@
+import { v } from 'convex/values';
+
+import gladia, { type CallbackRecordedMessage } from '../../gladia';
+import { internal } from '../_generated/api';
+import { httpAction, internalAction, mutation } from '../_generated/server';
+import {
+  authorizeSession,
+  getCurrentTranscription,
+  parseCallbackParams,
+} from './utils';
+
+export const create = mutation({
+  args: { sessionId: v.id('sessions'), audioUrl: v.string() },
+  handler: async (ctx, { sessionId, audioUrl }) => {
+    const session = await authorizeSession(ctx, sessionId);
+
+    if (session.sourceType !== 'recording') {
+      throw Error(
+        'Can create recorded transcription only for session with sourceType="recording"',
+      );
+    }
+
+    const current = await getCurrentTranscription(ctx, sessionId);
+    if (current) {
+      // Already transcribed
+      throw new Error('A transcription already exists for this session');
+    }
+
+    const transcriptionId = await ctx.db.insert('transcriptions', {
+      session: sessionId,
+    });
+
+    await ctx.scheduler.runAfter(0, internal.transcribe.recording.init, {
+      sessionId,
+      transcriptionId,
+      audioUrl,
+    });
+  },
+});
+
+export const init = internalAction({
+  args: {
+    sessionId: v.id('sessions'),
+    transcriptionId: v.id('transcriptions'),
+    audioUrl: v.string(),
+  },
+  handler: async (ctx, { sessionId, transcriptionId, audioUrl }) => {
+    const { id: gladiaId } = await gladia.recorded.initiate(
+      sessionId,
+      transcriptionId,
+      audioUrl,
+    );
+    await ctx.runMutation(internal.transcribe.utils.updateStarted, {
+      transcriptionId,
+      gladiaId,
+    });
+  },
+});
+
+export const callback = httpAction(async (ctx, request) => {
+  try {
+    const { sessionId, transcriptionId } = parseCallbackParams(request);
+    const message = (await request.json()) as CallbackRecordedMessage;
+
+    switch (message.event) {
+      case 'transcription.success': {
+        const { full_transcript, languages, utterances } =
+          message.payload.transcription!;
+
+        if (utterances.length > 0) {
+          const start = utterances[0].start;
+          const end = utterances[utterances.length - 1].end;
+          const languageList = languages.join(',');
+          const caption = {
+            session: sessionId,
+            transcription: transcriptionId,
+            final: true,
+            start,
+            end,
+            language: languageList,
+            text: full_transcript.trim(),
+          };
+          await ctx.runMutation(internal.caption.insert, {
+            caption,
+            upsert: false,
+          });
+
+          const transcription = await gladia.recorded.get(message.id);
+          const completedAt = new Date(transcription.completed_at!);
+          await ctx.runMutation(internal.transcribe.utils.updateCompleted, {
+            transcriptionId,
+            completedAt: completedAt.getTime(),
+            billingTime: transcription.result?.metadata.billing_time ?? 0,
+          });
+        }
+
+        break;
+      }
+      case 'transcription.error': {
+        break;
+      }
+    }
+  } catch (error) {
+    console.error('Error processing Gladia callback:', error);
+  }
+
+  return new Response('OK', { status: 200 });
+});

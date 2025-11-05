@@ -11,10 +11,12 @@ import {
 
 import { authComponent } from './auth';
 import { calculateUserBalance } from './credit';
-import { list as listTranscriptions } from './transcription';
+import { vSourceType } from './schema';
+import { list as listTranscriptions } from './transcribe/utils';
 
 export const create = mutation({
-  handler: async (ctx): Promise<Id<'sessions'>> => {
+  args: { sourceType: vSourceType },
+  handler: async (ctx, { sourceType }): Promise<Id<'sessions'>> => {
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error('Unauthenticated');
@@ -29,6 +31,7 @@ export const create = mutation({
 
     const session = await ctx.runMutation(internal.session.insert, {
       user: user._id,
+      sourceType,
     });
     await ctx.runMutation(internal.pipeline.create, { session });
 
@@ -37,9 +40,9 @@ export const create = mutation({
 });
 
 export const insert = internalMutation({
-  args: { user: v.string() },
-  handler: async (ctx, { user }) => {
-    return await ctx.db.insert('sessions', { user });
+  args: { user: v.string(), sourceType: vSourceType },
+  handler: async (ctx, { user, sourceType }) => {
+    return await ctx.db.insert('sessions', { user, sourceType });
   },
 });
 
@@ -95,8 +98,9 @@ interface SessionView {
   _id: Id<'sessions'>;
   _creationTime: number;
   user: string;
-  websocket: string | null;
+  websocket?: string;
   state: 'running' | 'paused';
+  sourceType: 'live' | 'recording';
   duration: {
     elapsed: number;
     runningSince: number | null;
@@ -136,8 +140,9 @@ export const view = query({
       _id: session._id,
       _creationTime: session._creationTime,
       user: session.user,
-      websocket,
+      websocket: websocket || undefined,
       state: websocket ? 'running' : 'paused',
+      sourceType: session.sourceType ?? 'live',
       duration: {
         elapsed,
         runningSince,

@@ -1,5 +1,7 @@
 import type { components } from './schema';
 
+export type AudioUploadResponse = components['schemas']['AudioUploadResponse'];
+
 type CallbackLiveAudioChunkAckMessage =
   components['schemas']['CallbackLiveAudioChunkAckMessage'];
 
@@ -65,3 +67,12 @@ export type CallbackLiveMessage =
   | CallbackLiveTranscriptMessage
   | CallbackLiveSpeechStartMessage
   | CallbackLiveSpeechEndMessage;
+
+type CallbackTranscriptionSuccessPayload =
+  components['schemas']['CallbackTranscriptionSuccessPayload'];
+type CallbackTranscriptionErrorPayload =
+  components['schemas']['CallbackTranscriptionErrorPayload'];
+
+export type CallbackRecordedMessage =
+  | CallbackTranscriptionSuccessPayload
+  | CallbackTranscriptionErrorPayload;

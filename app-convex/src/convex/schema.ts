@@ -26,8 +26,11 @@ export const usageSchema = {
   }),
 };
 
+export const vSourceType = v.union(v.literal('live'), v.literal('recording'));
+
 export const sessionSchema = {
   user: v.string(),
+  sourceType: v.optional(vSourceType),
   threadId: v.optional(v.string()),
 };
 

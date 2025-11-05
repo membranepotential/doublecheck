@@ -43,7 +43,7 @@ export async function initiate(sessionId: string, transcriptionId: string) {
       },
       callback: true,
       callback_config: {
-        url: getCallbackURL(sessionId, transcriptionId),
+        url: getCallbackURL('live', sessionId, transcriptionId),
         receive_partial_transcripts: false,
         receive_final_transcripts: true,
         receive_speech_events: false,

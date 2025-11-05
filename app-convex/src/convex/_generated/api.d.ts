@@ -21,7 +21,10 @@ import type * as pipeline from "../pipeline.js";
 import type * as playground from "../playground.js";
 import type * as session from "../session.js";
 import type * as statement from "../statement.js";
-import type * as transcription from "../transcription.js";
+import type * as transcribe_live from "../transcribe/live.js";
+import type * as transcribe_recording from "../transcribe/recording.js";
+import type * as transcribe_utils from "../transcribe/utils.js";
+import type * as upload from "../upload.js";
 
 import type {
   ApiFromModules,
@@ -51,7 +54,10 @@ declare const fullApi: ApiFromModules<{
   playground: typeof playground;
   session: typeof session;
   statement: typeof statement;
-  transcription: typeof transcription;
+  "transcribe/live": typeof transcribe_live;
+  "transcribe/recording": typeof transcribe_recording;
+  "transcribe/utils": typeof transcribe_utils;
+  upload: typeof upload;
 }>;
 declare const fullApiWithMounts: typeof fullApi;
 

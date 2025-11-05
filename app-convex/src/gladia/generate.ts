@@ -10,9 +10,6 @@ import openapiTS, {
 } from 'openapi-typescript';
 import ts from 'typescript';
 
-const DATE = ts.factory.createTypeReferenceNode(
-  ts.factory.createIdentifier('Date'),
-);
 const FILE = ts.factory.createTypeReferenceNode(
   ts.factory.createIdentifier('File'),
 );
@@ -36,11 +33,7 @@ const ast = await openapiTS(source, {
     }
   },
   transform(schemaObject) {
-    if (schemaObject.format === 'date-time') {
-      return schemaObject.nullable
-        ? ts.factory.createUnionTypeNode([DATE, NULL])
-        : DATE;
-    } else if (schemaObject.format === 'binary') {
+    if (schemaObject.format === 'binary') {
       // If the schema represents a binary file, use the File type
       return schemaObject.nullable
         ? ts.factory.createUnionTypeNode([FILE, NULL])

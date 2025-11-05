@@ -1,6 +1,5 @@
 <script lang="ts">
   import { useConvexClient, useQuery } from 'convex-svelte';
-  import { untrack } from 'svelte';
   import { flip } from 'svelte/animate';
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
@@ -8,14 +7,15 @@
   import { api } from '$convex/_generated/api.js';
   import type { Id } from '$convex/_generated/dataModel.js';
 
-  import { AudioSessionManager } from '$lib/audioSession.svelte';
   import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
+  import AudioSessionHandler from '$lib/components/AudioSessionHandler.svelte';
   import AudioWaveform from '$lib/components/AudioWaveform.svelte';
   import CaptionTicker from '$lib/components/CaptionTicker.svelte';
   import ElapsedTimeClock from '$lib/components/ElapsedTimeClock.svelte';
   import FactCounter from '$lib/components/FactCounter.svelte';
   import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
   import ResultRow from '$lib/components/ResultRow.svelte';
+  import SessionControlButton from '$lib/components/SessionControlButton.svelte';
 
   const client = useConvexClient();
 
@@ -33,80 +33,22 @@
 
   const websocket = $derived(session?.websocket);
   const statements = $derived(session?.statements ?? []);
-  let sessionState = $derived(session?.state ?? 'loading');
+  let sessionState = $derived<'loading' | 'running' | 'paused'>(
+    session?.state ?? 'loading',
+  );
 
   let waveform = $state<AudioWaveform>();
-  const audioSessionManager = new AudioSessionManager();
-
-  audioSessionManager.addEventListener('connected', () => {
-    onReady?.();
-  });
-
-  $effect(() => {
-    if (audioSource) {
-      return untrack(() => {
-        audioSessionManager.setSource(audioSource);
-        return () => {
-          audioSessionManager.close();
-        };
-      });
-    }
-  });
-
-  $effect(() => {
-    if (audioSessionManager.source) {
-      audioSessionManager.source.addEventListener('level', (event) => {
-        const level = (event as MessageEvent).data.level;
-        waveform?.addLevel(level);
-      });
-
-      audioSessionManager.addEventListener('socketDisconnected', () => {
-        let counter = 0;
-
-        const afterDisconnect = () => {
-          waveform?.addLevel(0);
-          counter++;
-          if (counter < 5) {
-            setTimeout(afterDisconnect, 200);
-          }
-        };
-
-        setTimeout(afterDisconnect, 200);
-      });
-    }
-  });
+  let audioSessionHandler = $state<AudioSessionHandler>();
 
   // TODO: Ensure that pause/resume doesnt have a race condition
 
   async function pause() {
-    sessionState = 'paused';
-    await audioSessionManager.source?.suspend();
-    audioSessionManager.disconnect();
+    audioSessionHandler?.suspend();
   }
 
   async function resume() {
-    sessionState = 'running';
-    await client.mutation(api.transcription.create, { sessionId });
+    await client.mutation(api.transcribe.live.create, { sessionId });
   }
-
-  // Connect when websocket becomes available
-  $effect(() => {
-    if (websocket) {
-      return untrack(() => {
-        audioSessionManager.connect(websocket);
-        console.log('Connected to websocket');
-
-        return () => audioSessionManager.disconnect();
-      });
-    }
-  });
-
-  // Resume audio source when source and socket ready
-  $effect(() => {
-    if (audioSessionManager.source && audioSessionManager.socket) {
-      audioSessionManager.source.resume();
-    }
-  });
 
   // Inhibit display sleep during recording
   let wakeLock: WakeLockSentinel | null = null;
@@ -183,7 +125,6 @@
 </header>
 
 {#if sessionState == 'running'}
-  <!-- Caption Ticker -->
   <CaptionTicker {sessionId} />
 {/if}
 
@@ -225,54 +166,17 @@
     </div>
   {/if}
 
-  {#if audioSource.type === 'microphone'}
-    <!-- Pause/Play Button -->
-    <div class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50">
-      <button
-        onclick={() => {
-          sessionState == 'running' ? pause() : resume();
-        }}
-        class="w-16 h-16 rounded-full bg-app-primary flex items-center justify-center shadow-lg hover:scale-105 transition-transform active:scale-95"
-        aria-label={sessionState == 'running'
-          ? 'Pause recording'
-          : 'Resume recording'}
-      >
-        {#if sessionState == 'running'}
-          <!-- Pause Icon (Two Bars) -->
-          <svg
-            class="w-8 h-8 text-black"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
-          </svg>
-        {:else if sessionState == 'paused'}
-          <!-- Play Icon (Triangle) -->
-          <svg
-            class="w-8 h-8 text-black ml-1"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        {:else}
-          <!-- Loading icon -->
-          <svg
-            class="w-8 h-8 text-black animate-spin"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke-width="4"
-            ></circle>
-            <path
-              class="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            ></path>
-          </svg>
-        {/if}
-      </button>
-    </div>
+  {#if session?.sourceType === 'live'}
+    <SessionControlButton {sessionState} onPause={pause} onResume={resume} />
   {/if}
 </main>
+
+{#if session?.sourceType !== 'recording'}
+  <AudioSessionHandler
+    {audioSource}
+    {websocket}
+    {waveform}
+    {onReady}
+    bind:this={audioSessionHandler}
+  />
+{/if}

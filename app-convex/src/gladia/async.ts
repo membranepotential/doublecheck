@@ -1,10 +1,22 @@
 import config from './config';
-import client from './client';
+import client, { getApiKey } from './client';
 import { getCallbackURL } from './utils';
+import type { AudioUploadResponse } from './types';
 
-export async function upload(audio: File) {
+export async function upload(audio: File, contentType?: string) {
   const { data } = await client.POST('/v2/upload', {
+    headers: {
+      'Content-Type': contentType || 'multipart/form-data',
+    },
     body: { audio },
+    bodySerializer(body) {
+      if ('audio' in body && body.audio) {
+        const formData = new FormData();
+        formData.append('audio', body.audio);
+        return formData;
+      }
+      throw new Error('No audio file or URL provided for upload');
+    },
   });
 
   if (!data) {
@@ -12,6 +24,26 @@ export async function upload(audio: File) {
   }
 
   return data;
+}
+
+export async function uploadStream(request: Request) {
+  const contentType = request.headers.get('content-type');
+  if (!contentType || !contentType.includes('multipart/form-data')) {
+    return new Response('Invalid content type', { status: 400 });
+  }
+
+  if (!request.body) {
+    return new Response('Request body is empty', { status: 400 });
+  }
+
+  return await fetch('https://api.gladia.io/v2/upload', {
+    method: 'POST',
+    headers: {
+      'Content-Type': contentType,
+      'X-Gladia-Key': getApiKey(),
+    },
+    body: request.body,
+  });
 }
 
 export async function initiate(
@@ -28,8 +60,8 @@ export async function initiate(
     body: {
       audio_url: audio,
       language_config: {
-        code_switching: config.codeSwitching,
         languages: config.languages,
+        code_switching: config.codeSwitching,
       },
       custom_metadata: {
         sessionId,
@@ -37,16 +69,7 @@ export async function initiate(
       },
       callback: true,
       callback_config: {
-        url: getCallbackURL(sessionId, transcriptionId),
-        receive_partial_transcripts: false,
-        receive_final_transcripts: true,
-        receive_speech_events: false,
-        receive_pre_processing_events: false,
-        receive_realtime_processing_events: false,
-        receive_post_processing_events: false,
-        receive_acknowledgments: false,
-        receive_errors: false,
-        receive_lifecycle_events: true,
+        url: getCallbackURL('recorded', sessionId, transcriptionId),
       },
     },
   });

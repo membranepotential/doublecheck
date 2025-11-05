@@ -1,15 +1,17 @@
 import {
   upload,
+  uploadStream,
   initiate as initiatePreRecorded,
   get as getPreRecorded,
 } from './async';
 import { initiate as initiateLive, get as getLive } from './live';
 
-export type { CallbackLiveMessage } from './types';
+export type { CallbackLiveMessage, CallbackRecordedMessage } from './types';
 
 export default {
   upload,
-  preRecorded: {
+  uploadStream,
+  recorded: {
     initiate: initiatePreRecorded,
     get: getPreRecorded,
   },

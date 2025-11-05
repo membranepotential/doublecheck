@@ -1,7 +1,7 @@
 import createClient, { type Middleware } from 'openapi-fetch';
 import type { paths } from './schema';
 
-function getApiKey(): string {
+export function getApiKey(): string {
   if (!process.env.GLADIA_API_KEY) {
     throw new Error('GLADIA_API_KEY is not set in environment variables');
   }

@@ -6,9 +6,10 @@
   import { api } from '$convex/_generated/api.js';
   import type { Id } from '$convex/_generated/dataModel.js';
 
-  import AuthModal from '$lib/components/modals/AuthModal.svelte';
   import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
+  import AuthModal from '$lib/components/modals/AuthModal.svelte';
   import Sidebar from '$lib/components/Sidebar.svelte';
+  import { fetcher } from '$lib/fetcher';
   import Home from '$lib/pages/Home.svelte';
   import Results from '$lib/pages/Results.svelte';
   import { type PageProps } from './$types';
@@ -67,8 +68,30 @@
     isLaunching = true;
 
     try {
-      const sessionId = await client.mutation(api.session.create, {});
-      await client.mutation(api.transcription.create, { sessionId });
+      const sourceType =
+        audioSource.type === 'microphone' ? 'live' : 'recording';
+      const sessionId = await client.mutation(api.session.create, {
+        sourceType,
+      });
+
+      if (audioSource.type === 'microphone') {
+        await client.mutation(api.transcribe.live.create, { sessionId });
+      } else if (audioSource.type === 'file' && audioSource.file) {
+        const formData = new FormData();
+        formData.append('audio', audioSource.file);
+        const xhr = await fetcher('/api/upload', {
+          method: 'POST',
+          body: formData,
+          onUploadProgress: (progress) => {
+            console.log(`Upload progress: ${progress}%`);
+          },
+        });
+        const response = await JSON.parse(xhr.response);
+        await client.mutation(api.transcribe.recording.create, {
+          sessionId,
+          audioUrl: response.audio_url,
+        });
+      }
 
       // Add session ID to URL
       const url = new URL(window.location.href);

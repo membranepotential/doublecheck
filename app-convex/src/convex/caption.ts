@@ -6,19 +6,11 @@ import { internalMutation, internalQuery, query } from './_generated/server';
 
 import { authComponent } from './auth';
 import { processCaption } from './pipeline';
+import { captionSchema } from './schema';
 
 export const insert = internalMutation({
   args: {
-    caption: v.object({
-      session: v.id('sessions'),
-      transcription: v.id('transcriptions'),
-      utterance: v.string(),
-      final: v.boolean(),
-      start: v.number(),
-      end: v.number(),
-      language: v.string(),
-      text: v.string(),
-    }),
+    caption: v.object(captionSchema),
     upsert: v.optional(v.boolean()),
   },
   handler: async (ctx, { caption, upsert = false }) => {
@@ -32,18 +24,17 @@ export const insert = internalMutation({
 
       if (captionResult) {
         await ctx.db.replace(captionResult._id, caption);
-        return captionResult._id;
+      } else {
+        await ctx.db.insert('captions', caption);
       }
+    } else {
+      await ctx.db.insert('captions', caption);
     }
-
-    const captionId = await ctx.db.insert('captions', caption);
 
     if (caption.final) {
       // Send the caption to the agents
       await processCaption(ctx, caption.session, caption.text);
     }
-
-    return captionId;
   },
 });
 
