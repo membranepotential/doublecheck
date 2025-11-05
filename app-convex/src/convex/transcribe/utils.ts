@@ -1,8 +1,6 @@
-import { v } from 'convex/values';
-
 import { internal } from '../_generated/api';
 import type { Doc, Id } from '../_generated/dataModel';
-import { internalMutation, MutationCtx, QueryCtx } from '../_generated/server';
+import { MutationCtx, QueryCtx } from '../_generated/server';
 import { authComponent } from '../auth';
 
 /* Authorize session access */
@@ -49,30 +47,6 @@ export async function list(
     .order('desc')
     .collect();
 }
-
-/* Update transcription when started processing */
-export const updateStarted = internalMutation({
-  args: {
-    transcriptionId: v.id('transcriptions'),
-    gladiaId: v.string(),
-    url: v.optional(v.string()),
-  },
-  handler: async (ctx, { transcriptionId, gladiaId, url }) => {
-    await ctx.db.patch(transcriptionId, { gladiaId, url });
-  },
-});
-
-/* Update transcription when completed */
-export const updateCompleted = internalMutation({
-  args: {
-    transcriptionId: v.id('transcriptions'),
-    completedAt: v.number(),
-    billingTime: v.number(),
-  },
-  handler: async (ctx, { transcriptionId, completedAt, billingTime }) => {
-    await ctx.db.patch(transcriptionId, { completedAt, billingTime });
-  },
-});
 
 /* Extract callback parameters from request */
 export function parseCallbackParams(request: Request) {

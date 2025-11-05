@@ -99,13 +99,35 @@ interface SessionView {
   _creationTime: number;
   user: string;
   websocket?: string;
-  state: 'running' | 'paused';
+  state: 'running' | 'paused' | 'waiting' | 'transcribing' | 'completed';
   sourceType: 'live' | 'recording';
   duration: {
     elapsed: number;
     runningSince: number | null;
   };
   statements: Doc<'statements'>[];
+}
+
+function getSessionState(
+  sourceType: 'live' | 'recording',
+  currentTranscription?: Doc<'transcriptions'>,
+) {
+  if (sourceType === 'live') {
+    if (!currentTranscription || currentTranscription.completedAt) {
+      return 'paused';
+    } else {
+      return 'running';
+    }
+  } else if (sourceType === 'recording') {
+    if (!currentTranscription) {
+      return 'waiting';
+    } else if (currentTranscription && !currentTranscription.completedAt) {
+      return 'transcribing';
+    } else {
+      return 'completed';
+    }
+  }
+  throw new Error(`Invalid sourceType ${sourceType}`);
 }
 
 export const view = query({
@@ -136,13 +158,16 @@ export const view = query({
       .order('desc')
       .collect();
 
+    const sourceType = session.sourceType ?? 'live';
+    const state = getSessionState(sourceType, transcriptions?.[0]);
+
     return {
       _id: session._id,
       _creationTime: session._creationTime,
       user: session.user,
       websocket: websocket || undefined,
-      state: websocket ? 'running' : 'paused',
-      sourceType: session.sourceType ?? 'live',
+      state,
+      sourceType,
       duration: {
         elapsed,
         runningSince,

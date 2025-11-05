@@ -33,9 +33,16 @@
 
   const websocket = $derived(session?.websocket);
   const statements = $derived(session?.statements ?? []);
-  let sessionState = $derived<'loading' | 'running' | 'paused'>(
-    session?.state ?? 'loading',
-  );
+  let sessionState = $derived<
+    | 'loading'
+    | 'resuming'
+    | 'running'
+    | 'suspending'
+    | 'paused'
+    | 'waiting'
+    | 'transcribing'
+    | 'completed'
+  >(session?.state ?? 'loading');
 
   let waveform = $state<AudioWaveform>();
   let audioSessionHandler = $state<AudioSessionHandler>();
@@ -43,10 +50,12 @@
   // TODO: Ensure that pause/resume doesnt have a race condition
 
   async function pause() {
+    sessionState = 'suspending';
     audioSessionHandler?.suspend();
   }
 
   async function resume() {
+    sessionState = 'resuming';
     await client.mutation(api.transcribe.live.create, { sessionId });
   }
 
@@ -166,7 +175,7 @@
     </div>
   {/if}
 
-  {#if session?.sourceType === 'live'}
+  {#if session?.sourceType !== 'recording'}
     <SessionControlButton {sessionState} onPause={pause} onResume={resume} />
   {/if}
 </main>

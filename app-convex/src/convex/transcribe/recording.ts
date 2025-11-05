@@ -50,7 +50,7 @@ export const init = internalAction({
       transcriptionId,
       audioUrl,
     );
-    await ctx.runMutation(internal.transcribe.utils.updateStarted, {
+    await ctx.runMutation(internal.transcribe.update.afterStart, {
       transcriptionId,
       gladiaId,
     });
@@ -86,10 +86,9 @@ export const callback = httpAction(async (ctx, request) => {
           });
 
           const transcription = await gladia.recorded.get(message.id);
-          const completedAt = new Date(transcription.completed_at!);
-          await ctx.runMutation(internal.transcribe.utils.updateCompleted, {
+          await ctx.runMutation(internal.transcribe.update.metadata, {
             transcriptionId,
-            completedAt: completedAt.getTime(),
+            completedAt: transcription.completed_at!,
             billingTime: transcription.result?.metadata.billing_time ?? 0,
           });
         }

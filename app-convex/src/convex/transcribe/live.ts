@@ -49,7 +49,7 @@ export const init = internalAction({
       sessionId,
       transcriptionId,
     );
-    await ctx.runMutation(internal.transcribe.utils.updateStarted, {
+    await ctx.runMutation(internal.transcribe.update.afterStart, {
       transcriptionId,
       gladiaId,
       url,
@@ -88,10 +88,9 @@ export const callback = httpAction(async (ctx, request) => {
       case 'live.end_session': {
         try {
           const transcription = await gladia.live.get(payload.session_id);
-          const completedAt = new Date(transcription.completed_at!);
-          await ctx.runMutation(internal.transcribe.utils.updateCompleted, {
+          await ctx.runMutation(internal.transcribe.update.metadata, {
             transcriptionId,
-            completedAt: completedAt.getTime(),
+            completedAt: transcription.completed_at!,
             billingTime: transcription.result?.metadata.billing_time ?? 0,
           });
         } catch (error) {
