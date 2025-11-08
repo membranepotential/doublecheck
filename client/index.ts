@@ -4,6 +4,7 @@ import { resolve } from "path";
 import { program } from "commander";
 import { DoubleCheckClient } from "./src/client.js";
 import { DoubleCheckUI } from "./src/ui.js";
+import { SPEED } from "./src/constants.js";
 
 program
   .name("doublecheck-client")
@@ -17,13 +18,13 @@ program
   .option("-s, --speed <number>", "Streaming speed multiplier (0.1-10)", "1.0")
   .option(
     "--email <email>",
-    "Authentication email",
-    process.env.EMAIL || "felix.peppert@pm.me",
+    "Authentication email (or set EMAIL env var)",
+    process.env.EMAIL,
   )
   .option(
     "--password <password>",
-    "Authentication password",
-    process.env.PASSWORD || "password1",
+    "Authentication password (or set PASSWORD env var)",
+    process.env.PASSWORD,
   )
   .option("--no-ui", "Disable terminal UI (use simple console output)");
 
@@ -36,8 +37,17 @@ const main = async () => {
   const speed = parseFloat(options.speed);
 
   // Validate speed
-  if (speed <= 0 || speed > 10) {
-    console.error("❌ Speed must be between 0 and 10");
+  if (speed < SPEED.MIN || speed > SPEED.MAX) {
+    console.error(`❌ Speed must be between ${SPEED.MIN} and ${SPEED.MAX}`);
+    process.exit(1);
+  }
+
+  // Validate credentials
+  if (!options.email || !options.password) {
+    console.error("❌ Email and password are required");
+    console.error(
+      "   Set them via --email/--password options or EMAIL/PASSWORD environment variables",
+    );
     process.exit(1);
   }
 

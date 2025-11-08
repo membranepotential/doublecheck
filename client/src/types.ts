@@ -1,4 +1,4 @@
-import type { Id } from "../../../app-convex/src/convex/_generated/dataModel.js";
+import type { Id } from "../../app-convex/src/convex/_generated/dataModel.js";
 
 export interface AuthResponse {
   token?: string;
@@ -7,10 +7,18 @@ export interface AuthResponse {
   };
 }
 
+// Session state as discriminated union for type safety
+export type SessionState =
+  | "running"
+  | "paused"
+  | "waiting"
+  | "transcribing"
+  | "completed";
+
 export interface Session {
   _id: Id<"sessions">;
   websocket?: string;
-  state: "running" | "paused" | "waiting" | "transcribing" | "completed";
+  state: SessionState;
   statements: Statement[];
 }
 
@@ -23,20 +31,32 @@ export interface Caption {
   final: boolean;
 }
 
+// Fact check corroboration type
+export type Corroboration = "confirms" | "refutes" | "uncertain";
+
+// Fact check factual status type
+export type FactualStatus = "confirmed" | "refuted" | "uncertain";
+
+// Source interface
+export interface Source {
+  url: string;
+  summary: string;
+  corroboration: Corroboration;
+}
+
+// Fact check result
+export interface FactCheck {
+  factual: FactualStatus;
+  conclusion: string;
+  sources: Source[];
+}
+
 export interface Statement {
   _id: Id<"statements">;
   session: Id<"sessions">;
   topic: string;
   claim: string;
-  check?: {
-    factual: "confirmed" | "refuted" | "uncertain";
-    conclusion: string;
-    sources: Array<{
-      url: string;
-      summary: string;
-      corroboration: "confirms" | "refutes" | "uncertain";
-    }>;
-  };
+  check?: FactCheck;
 }
 
 export interface ClientResult {

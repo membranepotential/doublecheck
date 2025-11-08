@@ -1,5 +1,7 @@
 import blessed from "blessed";
 import chalk from "chalk";
+import { POLL_INTERVALS } from "./constants.js";
+import type { FactualStatus } from "./types.js";
 
 export class DoubleCheckUI {
   private screen: blessed.Widgets.Screen;
@@ -103,10 +105,10 @@ export class DoubleCheckUI {
       process.exit(0);
     });
 
-    // Auto-render every 100ms to avoid blocking
+    // Auto-render to avoid blocking
     this.renderInterval = setInterval(() => {
       this.screen.render();
-    }, 100);
+    }, POLL_INTERVALS.UI_RENDER);
 
     // Initial render
     this.screen.render();
@@ -138,10 +140,7 @@ export class DoubleCheckUI {
     // Don't render here, let interval handle it
   }
 
-  updateStatementCheck(
-    id: string,
-    factual: "confirmed" | "refuted" | "uncertain",
-  ) {
+  updateStatementCheck(id: string, factual: FactualStatus) {
     const icon =
       factual === "confirmed" ? "✅" : factual === "refuted" ? "❌" : "❓";
     const color =

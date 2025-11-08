@@ -1,5 +1,7 @@
 import WebSocket from "ws";
 import { spawn } from "child_process";
+import { AUDIO, TIMEOUTS } from "./constants.js";
+import { AudioStreamError } from "./errors.js";
 
 export class AudioStreamer {
   async streamAudio(
@@ -21,11 +23,15 @@ export class AudioStreamer {
         }
       };
 
-      const cleanup = () => {
+      const cleanup = (removeListeners = true) => {
         if (ffmpegProcess) {
           ffmpegProcess.kill();
         }
         closeWebSocket();
+        if (removeListeners) {
+          process.off("SIGINT", handleSignal);
+          process.off("SIGTERM", handleSignal);
+        }
       };
 
       ws.on("open", () => {
@@ -39,11 +45,11 @@ export class AudioStreamer {
           "-i",
           audioFilePath,
           "-f",
-          "s16le", // 16-bit signed little-endian PCM
+          AUDIO.FORMAT, // 16-bit signed little-endian PCM
           "-ar",
-          "16000", // 16kHz sample rate
+          AUDIO.SAMPLE_RATE.toString(), // 16kHz sample rate
           "-ac",
-          "1", // Mono
+          AUDIO.CHANNELS.toString(), // Mono
           "-",
         ];
 
@@ -65,29 +71,44 @@ export class AudioStreamer {
           if (code === 0) {
             // Close WebSocket with code 1000 after audio is sent
             setTimeout(() => {
-              closeWebSocket();
+              cleanup();
               resolve();
-            }, 1000);
+            }, TIMEOUTS.WEBSOCKET_CLOSE_DELAY);
           } else {
-            closeWebSocket();
-            reject(new Error(`FFmpeg exited with code ${code}`));
+            cleanup();
+            reject(
+              new AudioStreamError("FFmpeg process failed", {
+                exitCode: code,
+                audioFilePath,
+              }),
+            );
           }
         });
 
         ffmpegProcess.on("error", (error) => {
-          closeWebSocket();
-          reject(error);
+          cleanup();
+          reject(
+            new AudioStreamError("FFmpeg process error", {
+              audioFilePath,
+              originalError: error.message,
+            }),
+          );
         });
       });
 
       ws.on("error", (error) => {
         cleanup();
-        reject(error);
+        reject(
+          new AudioStreamError("WebSocket connection error", {
+            websocketUrl,
+            originalError: error.message,
+          }),
+        );
       });
 
       // Handle process termination signals
       const handleSignal = () => {
-        cleanup();
+        cleanup(false); // Don't remove listeners during signal handling
         process.exit(0);
       };
 

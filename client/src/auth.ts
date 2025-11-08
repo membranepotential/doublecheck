@@ -1,5 +1,6 @@
 import type { AuthResponse } from "./types.js";
 import { BASE_URL } from "./config.js";
+import { AuthenticationError } from "./errors.js";
 
 export class AuthManager {
   private sessionToken?: string;
@@ -16,7 +17,10 @@ export class AuthManager {
     });
 
     if (!signInResponse.ok) {
-      throw new Error(`Authentication failed: ${signInResponse.statusText}`);
+      throw new AuthenticationError("Authentication failed", {
+        status: signInResponse.status,
+        statusText: signInResponse.statusText,
+      });
     }
 
     // Extract session token from Set-Cookie header
@@ -29,7 +33,9 @@ export class AuthManager {
     }
 
     if (!this.sessionToken) {
-      throw new Error("Failed to get session token");
+      throw new AuthenticationError(
+        "Failed to get session token from response",
+      );
     }
 
     // Get Convex token
@@ -40,16 +46,19 @@ export class AuthManager {
     });
 
     if (!tokenResponse.ok) {
-      throw new Error(
-        `Failed to get Convex token: ${tokenResponse.statusText}`,
-      );
+      throw new AuthenticationError("Failed to get Convex token", {
+        status: tokenResponse.status,
+        statusText: tokenResponse.statusText,
+      });
     }
 
     const tokenData = (await tokenResponse.json()) as AuthResponse;
     this.convexToken = tokenData.token;
 
     if (!this.convexToken) {
-      throw new Error("Failed to get Convex token");
+      throw new AuthenticationError("Convex token missing from response", {
+        tokenData,
+      });
     }
 
     return this.convexToken;
