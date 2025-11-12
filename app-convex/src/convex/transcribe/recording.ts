@@ -16,7 +16,6 @@ export const create = mutation({
     audioUrl: v.string(),
     audioDurationSeconds: v.number(),
   },
-  returns: v.null(),
   handler: async (ctx, { sessionId, audioUrl, audioDurationSeconds }) => {
     const session = await authorizeSession(ctx, sessionId);
 

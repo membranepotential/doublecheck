@@ -12,7 +12,6 @@ import {
 
 export const create = mutation({
   args: { sessionId: v.id('sessions') },
-  returns: v.null(),
   handler: async (ctx, { sessionId }) => {
     const session = await authorizeSession(ctx, sessionId);
 
