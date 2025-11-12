@@ -33,8 +33,13 @@ export async function processCaption(
 
   console.log('Submitting caption to thread:', { session, threadId, text });
   const { messageId } = await saveMessage(ctx, components.agent, {
+    userId: session,
     threadId,
-    prompt: text,
+    message: {
+      role: 'user',
+      content: text,
+      // providerOptions: { anthropic: { cache_control: { type: 'ephemeral' } } },
+    },
   });
 
   await ctx.scheduler.runAfter(0, internal.pipeline.process, {
@@ -52,6 +57,7 @@ export const process = internalAction({
   },
   handler: async (ctx, { session, threadId, promptMessageId }) => {
     const response = await ctx.runAction(internal.agents.statements.generate, {
+      userId: session,
       threadId,
       promptMessageId,
     });

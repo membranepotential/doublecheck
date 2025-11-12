@@ -5,8 +5,8 @@ import { anthropic } from '@ai-sdk/anthropic';
 import { components } from '../_generated/api';
 import { usageHandler } from './usage';
 
-const SYSTEM_PROMPT = `
-You extract statements from a continous stream of text.
+const system = `
+You extract statements from a transcript.
 A statement is a single claim/fact, which must be verifiable/falsifiable using a collection of documents.  
 A statement is a full sentence.
 Extract statements only from complete sentences.
@@ -44,9 +44,10 @@ Assistant: {statements: [{topic: 'Geography', claim: 'Germany is larger than Fra
 export const agent = new Agent(components.agent, {
   name: 'StatementExtractor',
   languageModel: anthropic.chat('claude-haiku-4-5'),
-  instructions: SYSTEM_PROMPT,
+  instructions: system,
   contextOptions: {
     recentMessages: 20,
+    excludeToolMessages: false,
   },
   callSettings: {
     temperature: 0,
