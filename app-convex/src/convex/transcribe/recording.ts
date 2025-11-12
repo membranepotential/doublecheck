@@ -53,7 +53,7 @@ export const create = mutation({
       audioUrl,
     });
 
-    return null;
+    return transcriptionId;
   },
 });
 

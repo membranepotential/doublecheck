@@ -53,12 +53,12 @@ describe('captions', () => {
   });
 
   test('insert', async ({ client, session, captionData }) => {
-    const captionId = await client.mutation(internal.caption.insert, {
+    await client.mutation(internal.caption.insert, {
       caption: captionData[0],
     });
     const captions = await client.query(internal.caption.list, { session });
     expect(captions.length).toBe(1);
-    expect(captions[0]).toMatchObject({ _id: captionId, ...captionData[0] });
+    expect(captions[0]).toMatchObject(captionData[0]);
   });
 
   test('recent', async ({ client, identity, session, captionData }) => {

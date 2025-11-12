@@ -48,7 +48,7 @@ export const create = mutation({
       transcriptionId,
     });
 
-    return null;
+    return transcriptionId;
   },
 });
 
@@ -70,6 +70,10 @@ export const init = internalAction({
   },
 });
 
+/* Gladia callback handler
+ * Callback URL format:
+ * /transcription/live?session={sessionId}&transcription={transcriptionId}
+ * */
 export const callback = httpAction(async (ctx, request) => {
   try {
     const { sessionId, transcriptionId } = parseCallbackParams(request);

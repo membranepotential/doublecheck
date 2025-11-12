@@ -7,6 +7,7 @@ describe('sessions', () => {
   test('insert', async ({ client, user, identity }) => {
     const sessionId = await client.mutation(internal.session.insert, {
       user: user.id,
+      sourceType: 'live',
     });
 
     const session = await client

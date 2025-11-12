@@ -22,7 +22,7 @@ describe('transcription', () => {
     vi.mocked(gladia.live.initiate).mockResolvedValue({
       id: 'abc-123',
       url: 'wss://example.com/transcription',
-      created_at: new Date(),
+      created_at: '2024-01-01T00:00:00Z',
     });
 
     vi.useFakeTimers();
@@ -33,10 +33,10 @@ describe('transcription', () => {
     vi.restoreAllMocks();
   });
 
-  test('create', async ({ client, session, identity }) => {
+  test('create live', async ({ client, session, identity }) => {
     const _id = await client
       .withIdentity(identity)
-      .mutation(api.transcription.create, { sessionId: session });
+      .mutation(api.transcribe.live.create, { sessionId: session });
 
     expect(_id).toBeDefined();
     await expectTranscriptionToMatch(client, _id!, { _id, session });
@@ -58,7 +58,7 @@ describe('transcription', () => {
     transcription,
   }) => {
     // Simulate Gladia callback
-    const callbackUrl = `/transcription?session=${session}&transcription=${transcription}`;
+    const callbackUrl = `/transcription/live?session=${session}&transcription=${transcription}`;
     const callbackPayload = {
       event: 'live.transcript',
       payload: {
@@ -111,8 +111,8 @@ describe('transcription', () => {
       request_id: 'G-test-123',
       version: 2,
       status: 'done',
-      created_at: new Date('2024-01-01T00:00:00Z'),
-      completed_at: new Date('2024-01-01T00:00:00Z'),
+      created_at: '2024-01-01T00:00:00Z',
+      completed_at: '2024-01-01T00:00:00Z',
       kind: 'live',
       result: {
         metadata: {
@@ -125,7 +125,7 @@ describe('transcription', () => {
     });
 
     // Simulate Gladia end session callback
-    const callbackUrl = `/transcription?session=${session}&transcription=${transcription}`;
+    const callbackUrl = `/transcription/live?session=${session}&transcription=${transcription}`;
     const callbackPayload = {
       event: 'live.end_session',
       payload: {
@@ -148,7 +148,6 @@ describe('transcription', () => {
         {
           session,
           gladiaId: 'abc-123',
-          url: 'wss://example.com/transcription',
           completedAt: new Date('2024-01-01T00:00:00Z').getTime(),
           billingTime: 123,
         },

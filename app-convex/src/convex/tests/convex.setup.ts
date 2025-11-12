@@ -44,6 +44,13 @@ export const test = baseTest.extend<ConvexTestContext>({
       });
       return user;
     });
+
+    // Give the user some credits
+    await client.mutation(internal.credit.generate, {
+      credit: 100,
+      user: user.id,
+    });
+
     await use(user);
   },
   identity: async ({ user }, use) => {
@@ -65,6 +72,7 @@ export const test = baseTest.extend<ConvexTestContext>({
   session: async ({ client, user }, use) => {
     const sessionId = await client.mutation(internal.session.insert, {
       user: user.id,
+      sourceType: 'live',
     });
     await use(sessionId);
   },

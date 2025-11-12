@@ -8,9 +8,12 @@ import {
 import { authComponent } from './auth';
 
 export const generate = internalMutation({
-  args: { credit: v.number() },
-  handler: async (ctx, { credit }) => {
-    return ctx.db.insert('credits', { user: '', credit: BigInt(credit) });
+  args: { credit: v.number(), user: v.optional(v.string()) },
+  handler: async (ctx, { credit, user }) => {
+    return ctx.db.insert('credits', {
+      user: user || '',
+      credit: BigInt(credit),
+    });
   },
 });
 
