@@ -1,53 +1,11 @@
-import { anthropic } from "@ai-sdk/anthropic";
 import type { Usage } from "@anthropic-ai/sdk/resources/messages";
-import { generateObject, type ModelMessage } from "ai";
 import * as util from "util";
-
-import { z } from "zod";
 
 export function inspect(msg: string, object: any) {
   console.log(
     msg,
     util.inspect(object, { showHidden: false, depth: null, colors: true }),
   );
-}
-
-type GenerateObjectArgs<T extends z.ZodObject> = Omit<
-  Parameters<typeof generateObject<T>>[0],
-  "model" | "system" | "schema" | "prompt" | "messages" | "output"
->;
-
-export async function extractStatements<T extends z.ZodObject>(
-  system: string,
-  schema: T,
-  prompt: string | ModelMessage[],
-  args?: GenerateObjectArgs<T>,
-) {
-  return await generateObject({
-    model: anthropic("claude-haiku-4-5"),
-    system,
-    schema,
-    prompt,
-    output: "object",
-    ...(args ?? {}),
-  });
-}
-
-export async function extractStatementsArray<T extends z.ZodObject>(
-  system: string,
-  schema: T,
-  prompt: string | ModelMessage[],
-  args?: GenerateObjectArgs<T>,
-) {
-  return await generateObject({
-    ...(args ?? {}),
-    model: anthropic("claude-haiku-4-5"),
-    temperature: 0,
-    system,
-    schema,
-    prompt,
-    output: "array",
-  });
 }
 
 export class AnthropicUsageAccumulator {

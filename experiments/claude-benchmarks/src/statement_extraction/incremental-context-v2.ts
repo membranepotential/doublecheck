@@ -1,12 +1,9 @@
 import { type ModelMessage } from "ai";
 import { z } from "zod";
 
-import { iterCaptions } from "./data";
-import {
-  extractStatementsArray,
-  inspect,
-  AnthropicUsageAccumulator,
-} from "./util";
+import { iterCaptions } from "../data";
+import { AnthropicUsageAccumulator, inspect } from "../util";
+import { extractStatementsArray } from "./llm";
 
 const system = `
 You extract statements from a transcript.
@@ -63,7 +60,7 @@ class IncrementalContextThread {
     }
   }
 
-  concatContexts() {
+  concatContexts(): ModelMessage[] {
     if (this.context.length === 0) {
       return [];
     }
@@ -81,7 +78,7 @@ class IncrementalContextThread {
     ];
   }
 
-  prompt(maxLength?: number) {
+  prompt(maxLength?: number): ModelMessage[] {
     if (maxLength) {
       this.trimToTokenLimit(maxLength);
     }
