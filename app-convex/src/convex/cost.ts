@@ -42,6 +42,7 @@ interface LlmCostBreakdown {
   cache5mWrite: number;
   cache1hWrite: number;
   cacheRead: number;
+  webSearch: number;
   total: number;
 }
 
@@ -64,13 +65,16 @@ function calculateLlmCost(
     rates.cache_1h_write;
   const cacheReadCost =
     ((usage.cache_read_input_tokens ?? 0) / 1_000_000) * rates.cache;
+  const webSearchCost =
+    (usage?.server_tool_use?.web_search_requests ?? 0) * webSearchCostUsd;
 
   const total =
     inputCost +
     outputCost +
     cacheCreation5mCost +
     cacheCreation1hCost +
-    cacheReadCost;
+    cacheReadCost +
+    webSearchCost;
 
   return {
     model,
@@ -79,6 +83,7 @@ function calculateLlmCost(
     cache5mWrite: cacheCreation5mCost,
     cache1hWrite: cacheCreation1hCost,
     cacheRead: cacheReadCost,
+    webSearch: webSearchCost,
     total,
   };
 }
@@ -94,6 +99,7 @@ function accLmmCost(
     cache5mWrite: (acc.get(cost.model)?.cache5mWrite ?? 0) + cost.cache5mWrite,
     cache1hWrite: (acc.get(cost.model)?.cache1hWrite ?? 0) + cost.cache1hWrite,
     cacheRead: (acc.get(cost.model)?.cacheRead ?? 0) + cost.cacheRead,
+    webSearch: (acc.get(cost.model)?.webSearch ?? 0) + cost.webSearch,
     total: (acc.get(cost.model)?.total ?? 0) + cost.total,
   });
   return acc;
@@ -110,6 +116,7 @@ function multiplyLlmCost(
     cache5mWrite: cost.cache5mWrite * factor,
     cache1hWrite: cost.cache1hWrite * factor,
     cacheRead: cost.cacheRead * factor,
+    webSearch: cost.webSearch * factor,
     total: cost.total * factor,
   };
 }

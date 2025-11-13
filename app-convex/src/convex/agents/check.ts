@@ -1,6 +1,6 @@
 import { anthropic } from '@ai-sdk/anthropic';
-import { Agent, createTool } from '@convex-dev/agent';
-import { hasToolCall } from 'ai';
+import { Agent } from '@convex-dev/agent';
+import { hasToolCall, tool } from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
 
@@ -51,10 +51,10 @@ const schema = z.object({
     ),
 });
 
-const outputTool = createTool({
+const outputTool = tool({
+  name: 'output',
   description: 'Output the final answer of the fact checking.',
-  args: schema,
-  handler: async () => {},
+  inputSchema: schema,
 });
 
 export const agent = new Agent(components.agent, {
@@ -63,7 +63,7 @@ export const agent = new Agent(components.agent, {
   instructions: system,
   tools: {
     output: outputTool,
-    webSearchTool: anthropic.tools.webSearch_20250305({ maxUses: 5 }),
+    web_search: anthropic.tools.webSearch_20250305({ maxUses: 5 }),
   },
   usageHandler,
 });
