@@ -1,6 +1,6 @@
 import { internal } from '../_generated/api';
 import type { Doc, Id } from '../_generated/dataModel';
-import { MutationCtx, QueryCtx } from '../_generated/server';
+import type { MutationCtx, QueryCtx } from '../_generated/server';
 import { authComponent } from '../auth';
 
 /* Authorize session access */
