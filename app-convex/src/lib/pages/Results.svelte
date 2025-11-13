@@ -51,6 +51,15 @@
   let waveform = $state<AudioWaveform>();
   let audioSessionHandler = $state<AudioSessionHandler>();
 
+  // Share dialog for statements
+  let shareDialog: ShareDialog;
+  let currentShareStatement = $state<any>(null);
+
+  function openShareDialog(statement: any) {
+    currentShareStatement = statement;
+    shareDialog.open();
+  }
+
   // TODO: Ensure that pause/resume doesnt have a race condition
 
   async function pause() {
@@ -146,7 +155,7 @@
                 animate:flip={{ duration: 500, easing: quintOut }}
                 in:fly={{ y: -30, duration: 400, easing: quintOut }}
               >
-                <ResultRow {statement} />
+                <ResultRow {statement} onShareClick={openShareDialog} />
               </div>
             {/each}
           </div>
@@ -177,3 +186,10 @@
     bind:this={audioSessionHandler}
   />
 {/if}
+
+<!-- Share Dialog -->
+<ShareDialog
+  bind:this={shareDialog}
+  statement={currentShareStatement}
+  {sessionId}
+/>

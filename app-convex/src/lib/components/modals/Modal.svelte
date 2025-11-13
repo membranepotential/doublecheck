@@ -9,6 +9,8 @@
     backdropClass?: string;
     contentClass?: string;
     padding?: string;
+    titleClass?: string;
+    titleStyle?: string;
     children: Snippet;
   }
 
@@ -20,6 +22,8 @@
     backdropClass = 'bg-black/80',
     contentClass = 'bg-app-bg border border-app-border rounded-lg relative',
     padding = 'p-6',
+    titleClass = 'text-xl font-geist font-semibold text-white',
+    titleStyle,
     children,
   }: Props = $props();
 
@@ -59,7 +63,7 @@
 
 {#if isOpen}
   <div
-    class="fixed inset-0 {backdropClass} z-50 flex items-center justify-center p-4"
+    class="fixed inset-0 {backdropClass} z-50 flex items-center justify-center"
     onclick={handleBackdropClick}
     onkeydown={handleKeydown}
     role="button"
@@ -75,7 +79,7 @@
       {#if showHeader && (title || showCloseButton)}
         <div class="flex items-center justify-between mb-6">
           {#if title}
-            <h2 class="text-xl font-geist font-semibold text-white">{title}</h2>
+            <h2 class={titleClass} style={titleStyle}>{title}</h2>
           {:else}
             <div></div>
           {/if}

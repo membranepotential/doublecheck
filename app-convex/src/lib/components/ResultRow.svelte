@@ -12,9 +12,14 @@
   interface Props {
     statement: Doc<'statements'>;
     expanded?: boolean;
+    onShareClick?: (statement: Doc<'statements'>) => void;
   }
 
-  let { statement, expanded = $bindable(false) }: Props = $props();
+  let {
+    statement,
+    expanded = $bindable(false),
+    onShareClick,
+  }: Props = $props();
 
   type ExpandState = 'closed' | 'explanation' | 'sources';
   let expandState = $state<ExpandState>('closed');
@@ -333,6 +338,7 @@
         <!-- Share Button -->
         <button
           class="flex items-center gap-1.5 text-gray-500 hover:text-gray-400 transition-colors cursor-pointer"
+          onclick={() => onShareClick?.(statement)}
         >
           {@html ShareIcon}
           <span class="text-md font-afacad font-regular">
