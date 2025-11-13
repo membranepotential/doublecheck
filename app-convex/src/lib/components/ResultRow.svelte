@@ -1,8 +1,10 @@
 <script lang="ts">
   import { slide } from 'svelte/transition';
+
   import type { Doc } from '$convex/_generated/dataModel.js';
-  import ShareIcon from '$lib/assets/share.svg?raw';
+
   import ExplanationIcon from '$lib/assets/explanation.svg?raw';
+  import ShareIcon from '$lib/assets/share.svg?raw';
   import SourcesIcon from '$lib/assets/sources.svg?raw';
 
   type ResultStatus = 'processing' | 'confirmed' | 'refuted' | 'conflicting';

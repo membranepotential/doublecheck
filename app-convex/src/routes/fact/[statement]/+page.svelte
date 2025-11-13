@@ -1,21 +1,17 @@
 <script lang="ts">
-  import { page } from '$app/state';
   import { useQuery } from 'convex-svelte';
 
   import { api } from '$convex/_generated/api';
-  import ShareIcon from '$lib/assets/share.svg?raw';
+
+  import ShareButton from '$lib/components/ShareButton.svelte';
 
   import { type PageProps } from './$types';
 
-  let { data }: PageProps = $props();
-
-  if (!page.params.statement) {
-    throw new Error('Statement parameter is missing in the URL.');
-  }
+  let { params, data }: PageProps = $props();
 
   const statementQuery = useQuery(
     api.statement.get,
-    { statement: page.params.statement },
+    { statement: params.statement },
     { initialData: data.statement },
   );
 
@@ -105,11 +101,6 @@
           label: 'Unknown',
         };
     }
-  }
-
-  function copyShareLink() {
-    const url = window.location.href;
-    navigator.clipboard.writeText(url);
   }
 </script>
 
@@ -237,13 +228,7 @@
 
         <!-- Share Button -->
         <div class="flex items-center justify-start gap-3">
-          <button
-            class="flex items-center gap-1.5 text-gray-500 hover:text-gray-400 transition-colors cursor-pointer"
-            onclick={copyShareLink}
-          >
-            {@html ShareIcon}
-            <span class="text-md font-afacad font-regular">Share</span>
-          </button>
+          <ShareButton statementId={params.statement} />
         </div>
       </div>
     </div>
