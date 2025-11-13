@@ -2,6 +2,8 @@ import { v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
 import { internalQuery, type QueryCtx } from './_generated/server';
 
+import { calculateBillingTime } from './transcribe/utils';
+
 const llmRatesPer1MTokens = {
   ['claude-sonnet-4-5']: {
     input: 3, // per 1M tokens
@@ -29,8 +31,23 @@ const llmRatesPer1MTokens = {
 const gladiaRatePerSecond = 0.000193; // Euro
 const usdInEur = 0.86;
 
-function calculateLlmCost(model: string, usage: Doc<'usage'>['usage']) {
-  const rates = llmRatesPer1MTokens[model as keyof typeof llmRatesPer1MTokens];
+type ModelName = keyof typeof llmRatesPer1MTokens;
+
+interface LlmCostBreakdown {
+  model: ModelName;
+  input: number;
+  output: number;
+  cache5mWrite: number;
+  cache1hWrite: number;
+  cacheRead: number;
+  total: number;
+}
+
+function calculateLlmCost(
+  model: ModelName,
+  usage: Doc<'usage'>['usage'],
+): LlmCostBreakdown {
+  const rates = llmRatesPer1MTokens[model];
   if (!rates) {
     throw new Error(`Unknown model for cost calculation: ${model}`);
   }
@@ -46,13 +63,76 @@ function calculateLlmCost(model: string, usage: Doc<'usage'>['usage']) {
   const cacheReadCost =
     ((usage.cache_read_input_tokens ?? 0) / 1_000_000) * rates.cache;
 
-  return (
+  const total =
     inputCost +
     outputCost +
     cacheCreation5mCost +
     cacheCreation1hCost +
-    cacheReadCost
+    cacheReadCost;
+
+  return {
+    model,
+    input: inputCost,
+    output: outputCost,
+    cache5mWrite: cacheCreation5mCost,
+    cache1hWrite: cacheCreation1hCost,
+    cacheRead: cacheReadCost,
+    total,
+  };
+}
+
+function accLmmCost(
+  acc: Map<ModelName, LlmCostBreakdown>,
+  cost: LlmCostBreakdown,
+): Map<ModelName, LlmCostBreakdown> {
+  acc.set(cost.model, {
+    model: cost.model,
+    input: (acc.get(cost.model)?.input ?? 0) + cost.input,
+    output: (acc.get(cost.model)?.output ?? 0) + cost.output,
+    cache5mWrite: (acc.get(cost.model)?.cache5mWrite ?? 0) + cost.cache5mWrite,
+    cache1hWrite: (acc.get(cost.model)?.cache1hWrite ?? 0) + cost.cache1hWrite,
+    cacheRead: (acc.get(cost.model)?.cacheRead ?? 0) + cost.cacheRead,
+    total: (acc.get(cost.model)?.total ?? 0) + cost.total,
+  });
+  return acc;
+}
+
+function multiplyLlmCost(
+  cost: LlmCostBreakdown,
+  factor: number,
+): LlmCostBreakdown {
+  return {
+    model: cost.model,
+    input: cost.input * factor,
+    output: cost.output * factor,
+    cache5mWrite: cost.cache5mWrite * factor,
+    cache1hWrite: cost.cache1hWrite * factor,
+    cacheRead: cost.cacheRead * factor,
+    total: cost.total * factor,
+  };
+}
+
+async function calculateLlmCostsForSession(
+  ctx: QueryCtx,
+  sessionId: Id<'sessions'>,
+) {
+  const llmUsage = await ctx.db
+    .query('usage')
+    .withIndex('by_session', (q) => q.eq('session', sessionId))
+    .collect();
+
+  const costUsdMap = llmUsage.reduce(
+    (acc: Map<ModelName, LlmCostBreakdown>, record) => {
+      const cost = calculateLlmCost(record.model as ModelName, record.usage);
+      return accLmmCost(acc, cost);
+    },
+    new Map<ModelName, LlmCostBreakdown>(),
   );
+  const costUsd = Array.from(costUsdMap.values());
+  const costEur = costUsd.map((c) => multiplyLlmCost(c, usdInEur));
+  const totalCostEur = costUsd.reduce((sum, c) => sum + c.total, 0);
+
+  return { costUsd, costEur, totalCostEur };
 }
 
 export async function totalGladiaBillingTime(
@@ -72,30 +152,36 @@ export async function totalGladiaBillingTime(
 export const forSession = internalQuery({
   args: { sessionId: v.id('sessions') },
   handler: async (ctx: QueryCtx, { sessionId }) => {
-    const llmUsage = await ctx.db
-      .query('usage')
-      .withIndex('by_session', (q) => q.eq('session', sessionId))
-      .collect();
+    const duration = await calculateBillingTime(ctx, sessionId);
+    if (duration.runningSince) {
+      throw new Error(
+        'Cannot calculate costs for session with running transcriptions',
+      );
+    }
+    const billingTimeSeconds = duration.elapsed;
 
-    const totalLlmCostUsd = llmUsage.reduce((sum, record) => {
-      const cost = calculateLlmCost(record.model, record.usage);
-      return sum + cost;
-    }, 0);
-    const totalLlmCostEur = totalLlmCostUsd * usdInEur;
+    const agentsCosts = await calculateLlmCostsForSession(ctx, sessionId);
 
     const totalGladiaSeconds = await totalGladiaBillingTime(ctx, sessionId);
     const gladiaCost = totalGladiaSeconds * gladiaRatePerSecond;
 
-    const totalCostEur = totalLlmCostEur + gladiaCost;
-    const costPerMinuteEur = totalCostEur / (totalGladiaSeconds / 60);
+    const totalCostEur = agentsCosts.totalCostEur + gladiaCost;
+    const costPerMinuteEur = totalCostEur / (billingTimeSeconds / 60);
 
     return {
-      llmCostUsd: totalLlmCostUsd,
-      llmCostEur: totalLlmCostUsd * usdInEur,
-      gladiaCostEur: gladiaCost,
-      usdInEur,
+      billingTimeSeconds,
       totalCostEur,
       costPerMinuteEur,
+      gladia: {
+        billingTimeSeconds: totalGladiaSeconds,
+        costEur: gladiaCost,
+      },
+      agents: agentsCosts,
+      rates: {
+        gladiaEurPerSecond: gladiaRatePerSecond,
+        llmUsdPer1MTokens: llmRatesPer1MTokens,
+        usdInEur,
+      },
     };
   },
 });

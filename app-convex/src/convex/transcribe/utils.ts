@@ -37,6 +37,7 @@ export async function getCurrentTranscription(
     .first();
 }
 
+/* List all transcriptions for a given session */
 export async function list(
   ctx: QueryCtx,
   sessionId: Id<'sessions'>,
@@ -46,6 +47,30 @@ export async function list(
     .withIndex('by_session', (q) => q.eq('session', sessionId))
     .order('desc')
     .collect();
+}
+
+/* Calculate total billing time in seconds for all transcriptions in a session
+ * Returns elapsed time and runningSince timestamp (if any transcription is still running)
+ */
+export async function calculateBillingTime(
+  ctx: QueryCtx,
+  sessionId: Id<'sessions'>,
+): Promise<{ elapsed: number; runningSince?: number }> {
+  const transcriptions = await list(ctx, sessionId);
+
+  const elapsed = transcriptions.reduce((sum, transcription) => {
+    if (!transcription.completedAt) {
+      // Skip running transcription
+      return sum;
+    }
+    const billingTime = transcription.completedAt - transcription._creationTime;
+    return sum + billingTime / 1000;
+  }, 0);
+
+  const running = transcriptions.find((t) => !t.completedAt);
+  const runningSince = running ? running._creationTime : undefined;
+
+  return { elapsed, runningSince };
 }
 
 /* Extract callback parameters from request */

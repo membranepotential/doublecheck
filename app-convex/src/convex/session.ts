@@ -12,7 +12,10 @@ import {
 import { authComponent } from './auth';
 import { calculateUserBalance } from './credit';
 import { vSourceType } from './schema';
-import { list as listTranscriptions } from './transcribe/utils';
+import {
+  list as listTranscriptions,
+  calculateBillingTime,
+} from './transcribe/utils';
 
 export const create = mutation({
   args: { sourceType: vSourceType },
@@ -105,7 +108,7 @@ interface SessionView {
   sourceType: 'live' | 'recording';
   duration: {
     elapsed: number;
-    runningSince: number | null;
+    runningSince?: number;
   };
   statements: Doc<'statements'>[];
 }
@@ -146,13 +149,7 @@ export const view = query({
     const websocket = transcriptions?.[0]?.completedAt
       ? null
       : (transcriptions?.[0]?.url ?? null);
-    const runningSince = websocket ? transcriptions?.[0]._creationTime : null;
-    const elapsed = transcriptions.reduce((sum, t) => {
-      if (t.completedAt) {
-        sum += t.completedAt - t._creationTime;
-      }
-      return sum;
-    }, 0);
+    const duration = await calculateBillingTime(ctx, sessionId);
 
     const statements = await ctx.db
       .query('statements')
@@ -170,10 +167,7 @@ export const view = query({
       websocket: websocket || undefined,
       state,
       sourceType,
-      duration: {
-        elapsed,
-        runningSince,
-      },
+      duration,
       statements,
     };
   },
