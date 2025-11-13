@@ -1,0 +1,12 @@
+import { api } from '$convex/_generated/api';
+import { ConvexHttpClient } from 'convex/browser';
+import type { PageServerLoad } from './$types';
+import { PUBLIC_CONVEX_URL } from '$env/static/public';
+
+export const load: PageServerLoad = async ({ params }) => {
+  const client = new ConvexHttpClient(PUBLIC_CONVEX_URL);
+  const statement = await client.query(api.statement.get, {
+    statement: params.statement,
+  });
+  return { statement };
+};

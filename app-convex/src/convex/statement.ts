@@ -1,4 +1,4 @@
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 
 import type { Doc, Id } from './_generated/dataModel';
 import { internalMutation, internalQuery } from './_generated/server';
@@ -15,10 +15,14 @@ export const insert = internalMutation({
 });
 
 // Get a statement by ID
-export const get = internalQuery({
-  args: { statement: v.id('statements') },
+export const get = query({
+  args: { statement: v.string() },
   handler: async (ctx, { statement }) => {
-    return await ctx.db.get(statement);
+    const id = ctx.db.normalizeId('statements', statement);
+    if (!id) {
+      throw new ConvexError('Statement not found');
+    }
+    return await ctx.db.get(id);
   },
 });
 
