@@ -66,7 +66,4 @@ export const generate = agent.asObjectAction({
       )
       .describe('list of extracted statements'),
   }),
-  providerOptions: {
-    anthropic: { cacheControl: { type: 'ephemeral' } },
-  },
 });

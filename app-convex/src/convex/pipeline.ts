@@ -35,11 +35,7 @@ export async function processCaption(
   const { messageId } = await saveMessage(ctx, components.agent, {
     userId: session,
     threadId,
-    message: {
-      role: 'user',
-      content: text,
-      // providerOptions: { anthropic: { cache_control: { type: 'ephemeral' } } },
-    },
+    message: { role: 'user', content: text },
   });
 
   await ctx.scheduler.runAfter(0, internal.pipeline.process, {

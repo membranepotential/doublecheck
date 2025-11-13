@@ -28,6 +28,8 @@ const llmRatesPer1MTokens = {
   },
 }; // USD
 
+const webSearchCostUsd = 10 / 1000; // $10 per 1000 requests
+
 const gladiaRatePerSecond = 0.000193; // Euro
 const usdInEur = 0.86;
 
@@ -180,6 +182,7 @@ export const forSession = internalQuery({
       rates: {
         gladiaEurPerSecond: gladiaRatePerSecond,
         llmUsdPer1MTokens: llmRatesPer1MTokens,
+        webSearchUsdPerRequest: webSearchCostUsd,
         usdInEur,
       },
     };

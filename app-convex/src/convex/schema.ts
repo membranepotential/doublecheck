@@ -19,8 +19,8 @@ export const usageSchema = {
     output_tokens: v.number(),
     server_tool_use: v.optional(
       v.object({
-        web_fetch_requests: v.number(),
-        web_search_requests: v.number(),
+        web_fetch_requests: v.optional(v.number()),
+        web_search_requests: v.optional(v.number()),
       }),
     ),
   }),
