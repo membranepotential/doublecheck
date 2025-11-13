@@ -1,6 +1,8 @@
 import type { components } from './schema';
 
 export type AudioUploadResponse = components['schemas']['AudioUploadResponse'];
+export type InitStreamingResponse =
+  components['schemas']['InitStreamingResponse'];
 
 type CallbackLiveAudioChunkAckMessage =
   components['schemas']['CallbackLiveAudioChunkAckMessage'];

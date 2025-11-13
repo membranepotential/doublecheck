@@ -1,8 +1,12 @@
-import config from './config';
 import client from './client';
+import config from './config';
+import type { InitStreamingResponse } from './types';
 import { getCallbackURL, getRegion } from './utils';
 
-export async function initiate(sessionId: string, transcriptionId: string) {
+export async function initiate(
+  sessionId: string,
+  transcriptionId: string,
+): Promise<InitStreamingResponse> {
   const { data, error } = await client.POST(`/v2/live`, {
     params: {
       query: { region: getRegion() },

@@ -1,9 +1,12 @@
-import config from './config';
 import client, { getApiKey } from './client';
-import { getCallbackURL } from './utils';
+import config from './config';
 import type { AudioUploadResponse } from './types';
+import { getCallbackURL } from './utils';
 
-export async function upload(audio: File, contentType?: string) {
+export async function upload(
+  audio: File,
+  contentType?: string,
+): Promise<AudioUploadResponse> {
   const { data } = await client.POST('/v2/upload', {
     headers: {
       'Content-Type': contentType || 'multipart/form-data',
