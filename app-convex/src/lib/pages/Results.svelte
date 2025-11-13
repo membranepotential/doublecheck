@@ -56,8 +56,6 @@
     audioSessionHandler?.suspend();
   }
 
-  $inspect(sessionState);
-
   async function resume() {
     try {
       sessionState = 'resuming';
