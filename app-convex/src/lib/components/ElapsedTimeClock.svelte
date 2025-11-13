@@ -1,7 +1,7 @@
 <script lang="ts">
   interface Props {
     elapsed: number;
-    runningSince: number | null;
+    runningSince?: number | null;
   }
 
   let { elapsed, runningSince }: Props = $props();

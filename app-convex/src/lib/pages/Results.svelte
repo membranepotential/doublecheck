@@ -7,15 +7,17 @@
   import { api } from '$convex/_generated/api.js';
   import type { Id } from '$convex/_generated/dataModel.js';
 
-  import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
   import AudioSessionHandler from '$lib/components/AudioSessionHandler.svelte';
+  import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
   import AudioWaveform from '$lib/components/AudioWaveform.svelte';
   import CaptionTicker from '$lib/components/CaptionTicker.svelte';
   import ElapsedTimeClock from '$lib/components/ElapsedTimeClock.svelte';
   import FactCounter from '$lib/components/FactCounter.svelte';
   import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
+  import ShareDialog from '$lib/components/modals/ShareDialog.svelte';
   import ResultRow from '$lib/components/ResultRow.svelte';
   import SessionControlButton from '$lib/components/SessionControlButton.svelte';
+  import WakeLock from '$lib/components/WakeLock.svelte';
 
   const client = useConvexClient();
 
@@ -70,35 +72,9 @@
       }
     }
   }
-
-  // Inhibit display sleep during recording
-  let wakeLock: WakeLockSentinel | null = null;
-  $effect(() => {
-    if (sessionState === 'running') {
-      navigator.wakeLock
-        .request('screen')
-        .then((lock) => {
-          wakeLock = lock;
-        })
-        .catch((err) => {
-          console.error('Failed to acquire wake lock:', err);
-        });
-
-      return () => {
-        if (wakeLock) {
-          wakeLock
-            .release()
-            .then(() => {
-              wakeLock = null;
-            })
-            .catch((err) => {
-              console.error('Failed to release wake lock:', err);
-            });
-        }
-      };
-    }
-  });
 </script>
+
+<WakeLock enabled={sessionState == 'running'} />
 
 <header
   class="grid grid-cols-3 items-center p-4 bg-card-bg/50 backdrop-blur border-b border-app-border"
