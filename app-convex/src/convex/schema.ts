@@ -78,6 +78,7 @@ export const transcriptionSchema = {
   url: v.optional(v.string()),
   completedAt: v.optional(v.number()),
   billingTime: v.optional(v.number()),
+  audioDuration: v.optional(v.number()),
 };
 
 export const creditSchema = {

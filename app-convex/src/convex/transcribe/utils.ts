@@ -1,6 +1,12 @@
+import { v } from 'convex/values';
+
 import { internal } from '../_generated/api';
 import type { Doc, Id } from '../_generated/dataModel';
-import type { MutationCtx, QueryCtx } from '../_generated/server';
+import {
+  internalQuery,
+  type MutationCtx,
+  type QueryCtx,
+} from '../_generated/server';
 import { authComponent } from '../auth';
 
 /* Authorize session access */
@@ -91,3 +97,33 @@ export function parseCallbackParams(request: Request) {
 
   return { sessionId, transcriptionId };
 }
+
+/* Estimate current transcription speed */
+export const estimateTranscriptionSpeed = internalQuery({
+  args: { lookback: v.number() },
+  handler: async (ctx, { lookback }) => {
+    if (lookback <= 0) {
+      throw new Error('Lookback must be positive');
+    }
+
+    let audioDuration = 0;
+    let processingTime = 0;
+    let n = 0;
+
+    const transcriptions = ctx.db.query('transcriptions').order('desc');
+    for await (const transcription of transcriptions) {
+      if (transcription.audioDuration && transcription.completedAt) {
+        audioDuration += transcription.audioDuration;
+        processingTime +=
+          (transcription.completedAt - transcription._creationTime) / 1000;
+
+        n += 1;
+        if (n >= lookback) {
+          break;
+        }
+      }
+    }
+
+    return audioDuration / processingTime;
+  },
+});

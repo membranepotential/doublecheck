@@ -44,6 +44,7 @@ export const create = mutation({
 
     const transcriptionId = await ctx.db.insert('transcriptions', {
       session: sessionId,
+      audioDuration: audioDurationSeconds,
     });
 
     await ctx.scheduler.runAfter(0, internal.transcribe.recording.init, {
