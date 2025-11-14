@@ -2,36 +2,26 @@
 </script>
 
 <!-- How it works Section -->
-<div
-  class="flex gap-[10px] sm:flex-row grid items-start justify-center w-full py-16"
->
- <!-- Title -->
-    <div
-      class="flex flex-col lg:col-span-6 col-span-5 font-medium justify-center text-[#d2d2d2] text-center h-[116px] leading-[1.5] w-full"
-      style="font-family: 'Outfit', sans-serif;"
-    >
-      <p
-        class="mb-0 text-[44px]"
-        style="font-family: var(--font-family-platypi);  font-weight: 600;"
+<div class="bg-[#070e0e] py-16 px-8">
+  <div class="max-w-7xl mx-auto">
+    <!-- Title -->
+    <div class="text-center mb-12">
+      <h2
+        class="text-[44px] font-semibold text-[#d2d2d2] mb-4"
+        style="font-family: var(--font-family-platypi);"
       >
         How it works
-      </p>
-      <p class="font-extralight text-[20px]">
+      </h2>
+      <p class="font-extralight text-[20px] text-[#d2d2d2]" style="font-family: 'Outfit', sans-serif;">
         in 3 Minutes or less / No credit card required
       </p>
     </div>
-
-  <div
-    class="flex flex-1 flex-col flex-wrap w-full  gap-[10px] items-center justify-center max-w-[1200px] px-[16px] py-0"
-  >
    
     <!-- Steps Container -->
-    <div
-      class="flex gap-[10px]  lg:col-span-12 items-start w-full grid grid-cols-12"
-    >
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       <!-- Step 1: Capture audio -->
       <div
-        class="border border-[#3d3d3d] flex flex-1 flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px] col-span-3 lg:col-span-3"
+        class="border border-[#3d3d3d] flex flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]"
       >
         <div class="relative shrink-0 size-[32px]">
           <div class="absolute inset-[7.81%_20.31%_4.69%_20.31%]">
@@ -55,13 +45,13 @@
           class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
           style="font-family: 'Outfit', sans-serif;"
         >
-          <p>Introducing LegalEase, your trusted partner in navigating</p>
+          <p>Use your microphone to record live conversations or upload pre-recorded audio files.</p>
         </div>
       </div>
 
       <!-- Step 2: Extract statements -->
       <div
-        class="border border-[#3d3d3d] flex flex-1 col-span-3 flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]  lg:col-span-3"
+        class="border border-[#3d3d3d] flex flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]"
       >
         <div class="relative shrink-0 size-[32px]">
           <div class="absolute inset-[14.06%_10.94%_10.94%_10.94%]">
@@ -85,13 +75,13 @@
           class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
           style="font-family: 'Outfit', sans-serif;"
         >
-          <p>Introducing LegalEase, your trusted partner in navigating</p>
+          <p>AI automatically identifies and extracts factual claims from your audio content.</p>
         </div>
       </div>
 
       <!-- Step 3: Gather research -->
       <div
-        class="border border-[#3d3d3d] col-span-3 flex flex-1 flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]"
+        class="border border-[#3d3d3d] flex flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]"
       >
         <div class="relative shrink-0 size-[32px]">
           <div class="absolute inset-[7.81%_10.94%_14.06%_10.94%]">
@@ -115,13 +105,13 @@
           class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
           style="font-family: 'Outfit', sans-serif;"
         >
-          <p>Introducing LegalEase, your trusted partner in naviga</p>
+          <p>Research and cross-reference claims against reliable sources and databases.</p>
         </div>
       </div>
 
       <!-- Step 4: Doublecheck the facts -->
       <div
-        class="border border-[#3d3d3d] col-span-3 flex flex-1 flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]"
+        class="border border-[#3d3d3d] flex flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]"
       >
         <div class="relative shrink-0 size-[32px]">
           <div class="absolute inset-[26.54%_1.56%_29.69%_1.56%]">
@@ -135,7 +125,7 @@
           </div>
         </div>
         <div
-          class="flex flex-col font-bold justify-center text-[#d2d2d2] text-[20px] leading-none w-[328px]"
+          class="flex flex-col font-bold justify-center text-[#d2d2d2] text-[20px] leading-none"
           style="font-family: 'Outfit', sans-serif;"
         >
           <p class="mb-0 text-[#2bbf7f]">Doublecheck</p>
@@ -145,7 +135,7 @@
           class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
           style="font-family: 'Outfit', sans-serif;"
         >
-          <p>Introducing LegalEase, your trusted partner in naviga</p>
+          <p>Get instant verification results with supporting evidence and source citations.</p>
         </div>
       </div>
     </div>

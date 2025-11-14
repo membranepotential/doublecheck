@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 
+import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import {
   internalMutation,
@@ -13,6 +14,7 @@ import {
   calculateBillingTime,
   list as listTranscriptions,
 } from './transcribe/utils';
+import { generateSessionName } from '../lib/utils/sessionNameGenerator';
 
 export const create = mutation({
   returns: v.id('sessions'),
@@ -22,14 +24,20 @@ export const create = mutation({
       throw new Error('Unauthenticated');
     }
 
-    return await ctx.db.insert('sessions', { user: user._id });
+    return await ctx.runMutation(internal.session.insert, { user: user._id });
   },
 });
 
 export const insert = internalMutation({
   args: { user: v.string() },
   handler: async (ctx, { user }) => {
-    return await ctx.db.insert('sessions', { user });
+    const sessionId = await ctx.db.insert('sessions', { user });
+    const sessionName = generateSessionName(sessionId);
+
+    // Update the session with the generated name
+    await ctx.db.patch(sessionId, { name: sessionName });
+
+    return sessionId;
   },
 });
 
@@ -184,8 +192,8 @@ export const getWithTopics = query({
 
     const paginatedSessions = sessions.slice(offset, offset + limit);
 
-    // Get topics for each session
-    const sessionsWithTopics = await Promise.all(
+    // Get enhanced data for each session
+    const sessionsWithEnhancedData = await Promise.all(
       paginatedSessions.map(async (session) => {
         const statements = await ctx.db
           .query('statements')
@@ -196,15 +204,28 @@ export const getWithTopics = query({
           ...new Set(statements.map((s) => s.topic).filter(Boolean)),
         ]; // Unique topics only
 
+        // Calculate actual duration from transcription billing time
+        const duration = await calculateBillingTime(ctx, session._id);
+
+        // Get session name or generate legacy fallback
+        const displayName = session.name || generateSessionName(session._id);
+
+        // Handle legacy sessions without sourceType
+        const sourceType: 'live' | 'recording' = session.sourceType ?? 'live';
+
         return {
           ...session,
           topics,
+          displayName,
+          startTime: session._creationTime,
+          duration: duration.elapsed,
+          sourceType,
         };
       }),
     );
 
     return {
-      sessions: sessionsWithTopics,
+      sessions: sessionsWithEnhancedData,
       total: sessions.length,
       hasMore: offset + limit < sessions.length,
     };

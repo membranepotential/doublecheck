@@ -7,9 +7,10 @@
     statement: Doc<'statements'>;
     sessionId?: string;
     onClose: () => void;
+    inline?: boolean;
   }
 
-  let { statement, sessionId, onClose }: Props = $props();
+  let { statement, sessionId, onClose, inline = false }: Props = $props();
 
   // Share dialog reference
   let shareDialog: ShareDialog;
@@ -172,8 +173,9 @@
   });
 </script>
 
-<!-- Fixed overlay background -->
-<div class="fixed inset-0 bg-black/50 z-50">
+{#if !inline}
+  <!-- Fixed overlay background (Full-screen mode) -->
+  <div class="fixed inset-0 bg-black/50 z-50">
   <button
     onclick={onClose}
     class="text-gray-800 bg-gray-200 absolute top-[12vh] left-[46vw] rounded-full hover:text-whiten border border-white transition-colors p-1"
@@ -414,6 +416,90 @@
     </div>
   </div>
 </div>
+{:else}
+  <!-- Inline Panel Mode -->
+  <div class="h-full flex flex-col bg-[#070e0e]">
+    <!-- Content -->
+    <div class="flex-1 overflow-y-auto p-6">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6">
+        <div class="text-xs font-medium text-[#8b8b8b] tracking-[2.4px] uppercase" style="font-family: 'Outfit', sans-serif;">
+          Statement Check
+        </div>
+        <button
+          onclick={openShareDialog}
+          class="bg-white flex items-center gap-2 py-1 px-4 rounded-full hover:opacity-80 transition-opacity"
+        >
+          <span class="font-medium text-[#1c1c1c] text-sm" style="font-family: 'Outfit', sans-serif;">
+            Share
+          </span>
+        </button>
+      </div>
+
+      <!-- Statement Text -->
+      <div class="mb-6">
+        <div class="font-semibold text-[#d2d2d2] text-2xl lg:text-3xl tracking-[-0.5px] leading-[1.1] mb-4" style="font-family: var(--font-family-platypi);">
+          "{statement.claim}"
+        </div>
+
+        <!-- Status Badge -->
+        {#if statusBadge}
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full" style="background-color: {statusBadge.bgColor}20; border: 1px solid {statusBadge.bgColor};">
+            <div class="w-2 h-2 rounded-full" style="background-color: {statusBadge.bgColor};"></div>
+            <span class="font-medium text-sm" style="color: {statusBadge.textColor}; font-family: 'Outfit', sans-serif;">
+              {statusBadge.label}
+            </span>
+          </div>
+        {/if}
+      </div>
+
+      <!-- Summary Section -->
+      {#if statement?.check?.conclusion}
+        <div class="mb-6">
+          <h3 class="font-semibold text-white text-lg mb-3" style="font-family: var(--font-family-platypi);">
+            Summary
+          </h3>
+          <div class="font-normal text-[#d2d2d2] text-base leading-relaxed" style="font-family: 'Outfit', sans-serif;">
+            {statement.check.conclusion}
+          </div>
+        </div>
+      {/if}
+
+      <!-- Sources Section -->
+      {#if statement?.check?.sources && statement.check.sources.length > 0}
+        <div>
+          <h3 class="font-semibold text-white text-lg mb-4" style="font-family: var(--font-family-platypi);">
+            Sources
+          </h3>
+          <div class="space-y-4">
+            {#each statement.check.sources as source}
+              <div class="bg-[#191919] border border-gray-700 rounded-lg p-4">
+                <div class="flex items-start justify-between mb-2">
+                  <h4 class="font-semibold text-[#d2d2d2] text-base" style="font-family: var(--font-family-platypi);">
+                    {source.title}
+                  </h4>
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-app-primary hover:text-app-primary/80 transition-colors"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                  </a>
+                </div>
+                <p class="text-[#b8b8b8] text-sm leading-relaxed" style="font-family: 'Outfit', sans-serif;">
+                  {source.summary}
+                </p>
+              </div>
+            {/each}
+          </div>
+        </div>
+      {/if}
+    </div>
+  </div>
+{/if}
 
 <!-- Share Dialog -->
 <ShareDialog bind:this={shareDialog} {statement} />

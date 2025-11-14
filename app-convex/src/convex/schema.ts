@@ -32,6 +32,7 @@ export const sessionSchema = {
   user: v.string(),
   sourceType: v.optional(vSourceType),
   threadId: v.optional(v.string()),
+  name: v.optional(v.string()),
 };
 
 export const captionSchema = {

@@ -11,12 +11,12 @@
   import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
   import AudioWaveform from '$lib/components/AudioWaveform.svelte';
   import CaptionTicker from '$lib/components/CaptionTicker.svelte';
-  import ElapsedTimeClock from '$lib/components/ElapsedTimeClock.svelte';
   import FactCounter from '$lib/components/FactCounter.svelte';
   import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
   import ShareDialog from '$lib/components/modals/ShareDialog.svelte';
+  import EndSessionDialog from '$lib/components/modals/EndSessionDialog.svelte';
   import ResultRow from '$lib/components/ResultRow.svelte';
-  import SessionControlButton from '$lib/components/SessionControlButton.svelte';
+  import SessionTopNavbar from '$lib/components/SessionTopNavbar.svelte';
   import StatementDetailView from '$lib/components/StatementDetailView.svelte';
   import WakeLock from '$lib/components/WakeLock.svelte';
 
@@ -57,9 +57,11 @@
   let shareDialog: ShareDialog;
   let currentShareStatement = $state<any>(null);
 
+  // End session dialog
+  let endSessionDialog: EndSessionDialog;
+
   // Statement detail view
   let selectedStatement = $state<any>(null);
-  let showStatementDetail = $state(false);
 
   function openShareDialog(statement: any) {
     currentShareStatement = statement;
@@ -68,12 +70,18 @@
 
   function openStatementDetail(statement: any) {
     selectedStatement = statement;
-    showStatementDetail = true;
   }
 
   function closeStatementDetail() {
-    showStatementDetail = false;
     selectedStatement = null;
+  }
+
+  function handleEndSession() {
+    endSessionDialog.open();
+  }
+
+  function confirmEndSession() {
+    exit();
   }
 
   // TODO: Ensure that pause/resume doesnt have a race condition
@@ -100,6 +108,18 @@
       }
     }
   }
+
+  // Call onReady immediately when the component is mounted and session data is available
+  let hasCalledOnReady = $state(false);
+  $effect(() => {
+    if (session && onReady && !hasCalledOnReady) {
+      hasCalledOnReady = true;
+      // Small delay to ensure the component is fully rendered
+      setTimeout(() => {
+        onReady?.();
+      }, 50);
+    }
+  });
 </script>
 
 <WakeLock enabled={sessionState == 'running'} />
@@ -113,56 +133,21 @@
   bind:this={audioSessionHandler}
 />
 
-<header
-  class="grid grid-cols-3 items-center p-4 bg-card-bg/50 backdrop-blur border-b border-app-border"
->
-  <!-- Left: Back Button -->
-  <div class="flex items-center justify-start">
-    <button
-      onclick={exit}
-      class="flex items-center gap-2 text-app-secondary hover:text-app-primary transition-colors cursor-pointer"
-      aria-label="Stop session and go back"
-    >
-      <svg
-        class="w-5 h-5"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-    </button>
-  </div>
-
-  <!-- Center: Heading -->
-  <div class="flex items-center justify-center">
-    <div class="flex items-center gap-1.5 text-app-primary">
-      <span class="font-afacad font-medium"> Doublecheck </span>
-    </div>
-  </div>
-
-  <!-- Right: Volume and Timer -->
-  <div class="flex items-center justify-end gap-6 h-full">
-    {#if sessionState == 'running'}
-      <AudioWaveform barCount={5} bind:this={waveform} />
-    {:else if sessionState == 'paused'}
-      <!-- TODO: Toolbar for stopped session -->
-    {/if}
-
-    {#if session?.duration}
-      <ElapsedTimeClock
-        elapsed={session.duration.elapsed}
-        runningSince={session.duration.runningSince}
-      />
-    {/if}
-  </div>
-</header>
+<!-- Session Top Navbar -->
+<SessionTopNavbar
+  {sessionState}
+  duration={session?.duration}
+  bind:waveform
+  onPause={pause}
+  onResume={resume}
+  onEndSession={handleEndSession}
+/>
 
 {#if sessionState == 'running'}
   <CaptionTicker {sessionId} />
 {/if}
 
-<main class="flex-1 flex flex-col overflow-y-scroll">
+<main class="flex-1 flex h-screen">
   {#if !statements.length}
     <!-- Empty State with Loading Animation -->
     <div class="flex-1 flex flex-col items-center justify-center p-6 bg-app-bg">
@@ -170,53 +155,95 @@
       <LoadingAnimation />
     </div>
   {:else}
-    <!-- Results State -->
-    <div class="flex-1 p-4">
-      <!-- Mobile: Single Column, Desktop: Two Columns -->
-      <div class="lg:grid lg:grid-cols-3 lg:gap-6">
-        <!-- Results Rows - Left Column -->
-        <div class="lg:col-span-2">
-          <div class="space-y-4">
-            {#each statements as statement (statement._id)}
-              <div
-                class="transition-opacity duration-300 ease-out"
-                animate:flip={{ duration: 500, easing: quintOut }}
-                in:fly={{ y: -30, duration: 400, easing: quintOut }}
+    <!-- Split Layout: Statements (Left) + Details (Right) -->
+    <div class="flex w-full h-full">
+      <!-- Left Panel: Statements List (40% width) -->
+      <div class="w-2/5 border-r border-gray-600 flex flex-col">
+        <div class="p-4 border-b border-gray-600">
+          <h2 class="text-lg font-medium text-white font-afacad">
+            Found Statements ({statements.length})
+          </h2>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-3">
+          {#each statements as statement (statement._id)}
+            <div
+              class="transition-all duration-300 ease-out"
+              animate:flip={{ duration: 500, easing: quintOut }}
+              in:fly={{ y: -20, duration: 400, easing: quintOut }}
+            >
+              <button
+                class="w-full text-left p-4 bg-[#191919] hover:bg-[#1f1f1f] border border-gray-700 hover:border-gray-600 rounded-lg transition-all cursor-pointer"
+                class:!border-app-primary={selectedStatement?._id ===
+                  statement._id}
+                class:!bg-[#1f1f1f]={selectedStatement?._id === statement._id}
+                onclick={() => openStatementDetail(statement)}
               >
                 <ResultRow
                   {statement}
                   onShareClick={openShareDialog}
-                  onStatementClick={openStatementDetail}
+                  onStatementClick={() => {}}
+                  compact={true}
                 />
-              </div>
-            {/each}
-          </div>
-        </div>
-
-        <!-- Charts - Right Column (Desktop Only) -->
-        <div class="hidden lg:block lg:col-span-1">
-          <div class="sticky top-4 space-y-6">
-            <FactCounter {statements} />
-            <!-- <PopularTopics {statements} /> -->
-          </div>
+              </button>
+            </div>
+          {/each}
         </div>
       </div>
-    </div>
-  {/if}
 
-  {#if suspendable}
-    <SessionControlButton {sessionState} onPause={pause} onResume={resume} />
+      <!-- Right Panel: Statement Details (60% width) -->
+      <div class="w-3/5 flex flex-col">
+        {#if selectedStatement}
+          <div class="p-4 border-b border-gray-600">
+            <h2 class="text-lg font-medium text-white font-afacad">
+              Statement Details
+            </h2>
+          </div>
+          <div class="flex-1 overflow-y-auto">
+            <StatementDetailView
+              statement={selectedStatement}
+              {sessionId}
+              onClose={closeStatementDetail}
+              inline={true}
+            />
+          </div>
+        {:else}
+          <!-- Empty State for Details Panel -->
+          <div
+            class="flex-1 flex flex-col items-center justify-center p-8 text-center"
+          >
+            <div
+              class="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mb-4"
+            >
+              <svg
+                class="w-8 h-8 text-gray-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                ></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-medium text-white mb-2 font-afacad">
+              Select a Statement
+            </h3>
+            <p class="text-[#d2d2d2] font-afacad">
+              Click on any statement from the list to see its details, summary,
+              and sources.
+            </p>
+          </div>
+        {/if}
+      </div>
+    </div>
   {/if}
 </main>
 
 <!-- Share Dialog -->
 <ShareDialog bind:this={shareDialog} statement={currentShareStatement} />
 
-<!-- Statement Detail View -->
-{#if showStatementDetail && selectedStatement}
-  <StatementDetailView
-    statement={selectedStatement}
-    {sessionId}
-    onClose={closeStatementDetail}
-  />
-{/if}
+<!-- End Session Dialog -->
+<EndSessionDialog bind:this={endSessionDialog} onConfirm={confirmEndSession} />

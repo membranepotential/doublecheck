@@ -11,6 +11,7 @@
   import InsufficientCreditsModal from '$lib/components/modals/InsufficientCreditsModal.svelte';
   import RedeemCreditsModal from '$lib/components/modals/RedeemCreditsModal.svelte';
   import Sidebar from '$lib/components/Sidebar.svelte';
+  import FullScreenLoader from '$lib/components/FullScreenLoader.svelte';
   import Home from '$lib/pages/Home.svelte';
   import Results from '$lib/pages/Results.svelte';
   import { type PageProps } from './$types';
@@ -47,6 +48,8 @@
 
   // Audio source is managed by the auto-launch effect below
   let isLaunching = $state(false);
+  let isTransitioning = $state(false);
+  let loaderMessage = $state('Loading...');
 
   let authModal: AuthModal;
   let insufficientCreditsModal: InsufficientCreditsModal;
@@ -120,6 +123,8 @@
             '🧙 About to call handleStart with audioSource:',
             audioSource,
           );
+          isTransitioning = true;
+          loaderMessage = 'Preparing session...';
           handleStart();
         }
       }, 200); // Shorter delay but after Home component's delay
@@ -129,6 +134,14 @@
   function openAuthModal() {
     authModal.open();
   }
+
+  // Show loader during initial page load if we have a session in URL
+  $effect(() => {
+    if (sessionId && !sessionId.startsWith('undefined')) {
+      isTransitioning = true;
+      loaderMessage = 'Loading session...';
+    }
+  });
 
   function handleStart() {
     console.log(
@@ -142,6 +155,8 @@
       console.log('👤 No user, opening auth modal');
       signInCallback = () => {
         console.log('👤 Auth callback triggered');
+        isTransitioning = true;
+        loaderMessage = 'Signing in...';
         const interval = setInterval(() => {
           if (currentUser) {
             clearInterval(interval);
@@ -169,6 +184,11 @@
     }
 
     isLaunching = true;
+    isTransitioning = true;
+    loaderMessage =
+      audioSource.type === 'file'
+        ? 'Processing audio file...'
+        : 'Starting session...';
 
     try {
       // Create session
@@ -186,6 +206,7 @@
     } catch (error: any) {
       console.error('Failed to create session:', error);
       isLaunching = false;
+      isTransitioning = false;
 
       // Check if error is a ConvexError about insufficient credits
       if (error.data?.message === 'Insufficient credits') {
@@ -196,18 +217,17 @@
 
   function sessionReady() {
     isLaunching = false;
-  }
-
-  async function handleSessionSelect(sessionId: Id<'sessions'>) {
-    // Navigate to main page with session ID
-    await goto(`/?session=${sessionId}`, { replaceState: false });
+    isTransitioning = false;
   }
 
   async function exitSession() {
     isLaunching = false;
+    isTransitioning = true;
+    loaderMessage = 'Returning to homepage...';
 
     // Navigate to main page without session
     await goto('/', { replaceState: false });
+    isTransitioning = false;
   }
 
   function openRedeemCreditsModal() {
@@ -219,14 +239,9 @@
   }
 </script>
 
-{#if sessionId}
-  <Sidebar
-    {currentUser}
-    bind:isExpanded={isSidebarExpanded}
-    onSessionSelect={handleSessionSelect}
-    onAuthClick={openAuthModal}
-  />
-{/if}
+<FullScreenLoader visible={isTransitioning} message={loaderMessage} />
+
+<!-- Sidebar removed from session view for new design -->
 
 <AuthModal bind:this={authModal} {currentUser} onSignIn={signInCallback} />
 
@@ -238,16 +253,22 @@
 
 <RedeemCreditsModal bind:this={redeemCreditsModal} />
 
-<div class="transition-all duration-300 {sessionId ? sidebarMargin : ''}">
+<div class="transition-all duration-300">
   {#if !sessionId}
     <Home bind:audioSource dim={isLaunching} onStart={handleStart} />
   {:else}
-    <Results
-      {sessionId}
-      {audioSource}
-      onReady={sessionReady}
-      exit={exitSession}
-      {onInsufficientCredits}
-    />
+    <div
+      class:opacity-0={isTransitioning}
+      class:pointer-events-none={isTransitioning}
+      class="transition-opacity duration-300"
+    >
+      <Results
+        {sessionId}
+        {audioSource}
+        onReady={sessionReady}
+        exit={exitSession}
+        {onInsufficientCredits}
+      />
+    </div>
   {/if}
 </div>

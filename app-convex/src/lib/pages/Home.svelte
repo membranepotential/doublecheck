@@ -9,7 +9,10 @@
   import TopicsSlider from '$lib/components/TopicsSlider.svelte';
   import RecentChecks from '$lib/components/RecentChecks.svelte';
   import AuthModal from '$lib/components/modals/AuthModal.svelte';
-  import { useQuery } from 'convex-svelte';
+  import SessionWizardModal, {
+    type SessionConfiguration,
+  } from '$lib/components/modals/SessionWizardModal.svelte';
+  import { useQuery, useConvexClient } from 'convex-svelte';
   import { api } from '$convex/_generated/api';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
@@ -23,10 +26,14 @@
 
   let { audioSource = $bindable(), dim = false, onStart }: Props = $props();
 
+  // Convex client for mutations
+  const client = useConvexClient();
+
   // Authentication state
   const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
   let currentUser = $derived(currentUserResponse.data ?? null);
   let authModal: AuthModal;
+  let sessionWizardModal: SessionWizardModal;
 
   // Handle login button click
   function handleLoginClick() {
@@ -38,28 +45,25 @@
     // The query will automatically refetch when auth state changes
   }
 
-  // Redirect logged-in users to dashboard (unless starting a new session or already have a session)
-  $effect(() => {
-    if (currentUser && typeof window !== 'undefined') {
-      const urlParams = new URLSearchParams(window.location.search);
-      const isNewSession = urlParams.get('new-session') === 'true';
-      const hasSession = urlParams.get('session');
+  // Handle start session from navigation
+  function handleStartSession() {
+    sessionWizardModal.open();
+  }
 
-      // Only redirect if not in the middle of session creation flow
-      if (!isNewSession && !hasSession) {
-        // Add a small delay to prevent race conditions with other effects
-        setTimeout(() => {
-          const currentUrlParams = new URLSearchParams(window.location.search);
-          const stillNoSession =
-            !currentUrlParams.get('new-session') &&
-            !currentUrlParams.get('session');
-          if (stillNoSession) {
-            goto('/dashboard');
-          }
-        }, 100);
-      }
+  // Handle session creation from modal
+  async function handleSessionComplete(config: SessionConfiguration) {
+    try {
+      const sessionId = await client.mutation(api.session.create, {
+        sourceType: config.audioSource.type === 'microphone' ? 'live' : 'recording'
+      });
+
+      // Navigate to the created session
+      goto(`/?session=${sessionId}`);
+    } catch (error) {
+      console.error('Failed to create session:', error);
     }
-  });
+  }
+
 </script>
 
 <div
@@ -67,7 +71,11 @@
   class:opacity-0={dim}
 >
   <!-- Navigation -->
-  <Navigation onLoginClick={handleLoginClick} />
+  <Navigation
+    {currentUser}
+    onLoginClick={handleLoginClick}
+    onStartSession={handleStartSession}
+  />
 
   <!-- Hero Section -->
   <div class="flex-1 flex items-center justify-center min-h-[50vh]">
@@ -75,9 +83,7 @@
   </div>
 
   <!-- How It Works Section -->
-  <div class="bg-[#070e0e]">
-    <HowItWorks />
-  </div>
+  <HowItWorks />
 
   <!-- Recent Checks Section -->
   <div class="bg-[#070e0e] pt-16">
@@ -321,3 +327,6 @@
 
 <!-- Auth Modal -->
 <AuthModal bind:this={authModal} {currentUser} onSignIn={handleSignIn} />
+
+<!-- Session Wizard Modal -->
+<SessionWizardModal bind:this={sessionWizardModal} onComplete={handleSessionComplete} />

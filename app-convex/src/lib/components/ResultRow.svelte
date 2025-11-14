@@ -8,6 +8,7 @@
   interface Props {
     statement: Doc<'statements'>;
     expanded?: boolean;
+    compact?: boolean;
     onShareClick?: (statement: Doc<'statements'>) => void;
     onStatementClick?: (statement: Doc<'statements'>) => void;
   }
@@ -15,6 +16,7 @@
   let {
     statement,
     expanded = $bindable(false),
+    compact = false,
     onShareClick,
     onStatementClick,
   }: Props = $props();
