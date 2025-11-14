@@ -100,8 +100,9 @@ export function parseCallbackParams(request: Request) {
 
 /* Estimate current transcription speed */
 export const estimateTranscriptionSpeed = internalQuery({
-  args: { lookback: v.number() },
+  args: { lookback: v.optional(v.number()) },
   handler: async (ctx, { lookback }) => {
+    lookback = lookback ?? 10;
     if (lookback <= 0) {
       throw new Error('Lookback must be positive');
     }

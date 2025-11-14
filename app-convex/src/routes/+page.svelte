@@ -71,50 +71,65 @@
     }
   }
 
-  async function launchSession() {
-    if (audioSource.type === 'file' && !audioSource.file) {
-      console.error('Select an audio file before launching the session.');
-      return;
+  async function launchFileSession() {
+    if (audioSource.type !== 'file' || !audioSource.file) {
+      throw new Error('Select an audio file before launching the session.');
     }
 
+    // Upload file to get audio duration
+    const formData = new FormData();
+    formData.append('audio', audioSource.file);
+    const xhr = await fetcher('/api/upload', {
+      method: 'POST',
+      body: formData,
+      onUploadProgress: ({ loaded, total }) => {
+        const progress = total ? (loaded / total) * 100 : 0;
+        console.log(`Upload progress: ${progress}%`);
+      },
+    });
+
+    const {
+      audio_url: audioUrl,
+      audio_metadata: { audio_duration: audioDurationSeconds },
+    } = JSON.parse(xhr.response);
+
+    const sessionId = await client.mutation(api.session.create, {
+      sourceType: 'recording',
+    });
+
+    await client.mutation(api.transcribe.recording.create, {
+      sessionId,
+      audioUrl,
+      audioDurationSeconds,
+    });
+
+    return sessionId;
+  }
+
+  async function launchLiveSession() {
+    if (audioSource.type !== 'microphone') {
+      throw new Error(
+        'Select microphone as audio source before launching live session.',
+      );
+    }
+
+    const sessionId = await client.mutation(api.session.create, {
+      sourceType: 'live',
+    });
+
+    await client.mutation(api.transcribe.live.create, { sessionId });
+
+    return sessionId;
+  }
+
+  async function launchSession() {
     isLaunching = true;
 
     try {
-      const sourceType =
-        audioSource.type === 'microphone' ? 'live' : 'recording';
-
-      // For recordings, upload first to get audio duration
-      let audioDurationSeconds = 0;
-      let uploadedAudioUrl = '';
-
-      if (audioSource.type === 'file' && audioSource.file) {
-        const formData = new FormData();
-        formData.append('audio', audioSource.file);
-        const xhr = await fetcher('/api/upload', {
-          method: 'POST',
-          body: formData,
-          onUploadProgress: (progress) => {
-            console.log(`Upload progress: ${progress}%`);
-          },
-        });
-        const response = await JSON.parse(xhr.response);
-        uploadedAudioUrl = response.audio_url;
-        audioDurationSeconds = response.audio_metadata.audio_duration;
-      }
-
-      const sessionId = await client.mutation(api.session.create, {
-        sourceType,
-      });
-
-      if (audioSource.type === 'microphone') {
-        await client.mutation(api.transcribe.live.create, { sessionId });
-      } else if (audioSource.type === 'file') {
-        await client.mutation(api.transcribe.recording.create, {
-          sessionId,
-          audioUrl: uploadedAudioUrl,
-          audioDurationSeconds,
-        });
-      }
+      const sessionId =
+        audioSource.type === 'file'
+          ? await launchFileSession()
+          : await launchLiveSession();
 
       // Add session ID to URL
       const url = new URL(window.location.href);
@@ -129,7 +144,6 @@
         requiredCredits = error.data.required ?? 1;
         insufficientCreditsModal.open();
       }
-      return;
     }
   }
 
