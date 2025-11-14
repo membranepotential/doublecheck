@@ -5,12 +5,9 @@
 <div
   class="flex gap-[10px] sm:flex-row grid items-start justify-center w-full py-16"
 >
-  <div
-    class="flex flex-1 flex-col flex-wrap grid grid-cols-5 gap-[10px] items-center justify-center max-w-[1200px] px-[16px] py-0"
-  >
-    <!-- Title -->
+ <!-- Title -->
     <div
-      class="flex flex-col lg:col-span-2 col-span-5 font-medium justify-center text-[#d2d2d2] h-[116px] leading-[1.5] w-full"
+      class="flex flex-col lg:col-span-6 col-span-5 font-medium justify-center text-[#d2d2d2] text-center h-[116px] leading-[1.5] w-full"
       style="font-family: 'Outfit', sans-serif;"
     >
       <p
@@ -24,13 +21,17 @@
       </p>
     </div>
 
+  <div
+    class="flex flex-1 flex-col flex-wrap w-full  gap-[10px] items-center justify-center max-w-[1200px] px-[16px] py-0"
+  >
+   
     <!-- Steps Container -->
     <div
-      class="flex gap-[10px] col-span-5 lg:col-span-3 items-start w-full grid grid-cols-5"
+      class="flex gap-[10px]  lg:col-span-12 items-start w-full grid grid-cols-12"
     >
       <!-- Step 1: Capture audio -->
       <div
-        class="border border-[#3d3d3d] flex flex-1 flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px] col-span-3"
+        class="border border-[#3d3d3d] flex flex-1 flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px] col-span-3 lg:col-span-3"
       >
         <div class="relative shrink-0 size-[32px]">
           <div class="absolute inset-[7.81%_20.31%_4.69%_20.31%]">
@@ -60,7 +61,7 @@
 
       <!-- Step 2: Extract statements -->
       <div
-        class="border border-[#3d3d3d] flex flex-1 col-span-2 flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]"
+        class="border border-[#3d3d3d] flex flex-1 col-span-3 flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]  lg:col-span-3"
       >
         <div class="relative shrink-0 size-[32px]">
           <div class="absolute inset-[14.06%_10.94%_10.94%_10.94%]">
@@ -90,7 +91,7 @@
 
       <!-- Step 3: Gather research -->
       <div
-        class="border border-[#3d3d3d] col-span-2 flex flex-1 flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]"
+        class="border border-[#3d3d3d] col-span-3 flex flex-1 flex-col gap-[10px] h-[197px] items-start justify-center px-[12px] py-[16px] rounded-[8px]"
       >
         <div class="relative shrink-0 size-[32px]">
           <div class="absolute inset-[7.81%_10.94%_14.06%_10.94%]">

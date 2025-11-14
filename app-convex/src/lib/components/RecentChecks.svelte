@@ -7,7 +7,7 @@
 
   // Responsive state
   let isMobile = $state(false);
-  let limit = $derived(isMobile ? 4 : 8);
+  let limit = $derived(isMobile ? 4 : 6);
 
   const recentStatementsResponse = useQuery(api.statement.getRecent, { limit });
   let statements = $derived(recentStatementsResponse?.data ?? []);
@@ -71,13 +71,39 @@
     return columns;
   }
 
-  // Generate random line clamp between min and max
-  function getRandomLineClamp(min: number = 2, max: number = 9): number {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
+  // Get fixed line clamp based on card position for consistent heights
+  function getFixedLineClamp(globalIndex: number, isMobile: boolean): number {
+    if (isMobile) {
+      // Mobile: 2 columns, alternate between medium and small
+      const columnIndex = globalIndex % 2;
+      const positionInColumn = Math.floor(globalIndex / 2);
+
+      if (columnIndex === 0) {
+        return positionInColumn === 0 ? 5 : 3; // medium, then small
+      } else {
+        return positionInColumn === 0 ? 7 : 4; // large, then medium
+      }
+    } else {
+      // Desktop: 3 columns with specific pattern
+      // Column 0: medium (4-6), small (2-3)
+      // Column 1: large (7-9), medium (4-6)
+      // Column 2: medium (4-6), small (2-3)
+      const columnIndex = globalIndex % 3;
+      const positionInColumn = Math.floor(globalIndex / 3);
+
+      if (columnIndex === 0) {
+        return positionInColumn === 0 ? 5 : 3; // medium, then small
+      } else if (columnIndex === 1) {
+        return positionInColumn === 0 ? 8 : 5; // large, then medium
+      } else {
+        // columnIndex === 2
+        return positionInColumn === 0 ? 5 : 3; // medium, then small
+      }
+    }
   }
 
   // Responsive column count
-  let columnCount = $derived(isMobile ? 2 : 4);
+  let columnCount = $derived(isMobile ? 2 : 3);
   let masonryColumns = $derived(createMasonryColumns(statements, columnCount));
 
   // Navigate to single statement view
@@ -129,9 +155,10 @@
     <div class="flex gap-[10px] items-end w-full">
       {#each masonryColumns as column, columnIndex}
         <div class="flex flex-1 flex-col gap-[10px] items-start w-full">
-          {#each column as statement}
+          {#each column as statement, positionIndex}
             {@const statusBadge = getStatusBadge(statement)}
-            {@const lineClamp = getRandomLineClamp()}
+            {@const globalIndex = columnIndex + positionIndex * columnCount}
+            {@const lineClamp = getFixedLineClamp(globalIndex, isMobile)}
             <button
               class="bg-[#191919] flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full hover:bg-[#1f1f1f] transition-colors cursor-pointer text-left"
               onclick={() => handleStatementClick(statement._id)}

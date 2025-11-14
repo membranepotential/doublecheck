@@ -247,11 +247,11 @@
 </script>
 
 <div
-  class="bg-[#070707] flex justify-start items-start border border-[#2a2a2a] h-[36vw] w-[36vw] min-w-[360px] max-w-[640px] max-h-[640px] leading-10 line-height-lg rounded-[10px] shrink-0 p-4 -top--10 overflow-hidden relative transition-opacity leading-lg duration-1000 absolute top-0"
+  class="bg-[#070707] flex justify-start items-start border border-[#2a2a2a] h-[36vw] w-[36vw] min-w-[360px] max-w-[540px] max-h-[540px] leading-10 line-height-lg rounded-[10px] shrink-0 p-4 -top--10 overflow-hidden relative transition-opacity leading-lg duration-1000 absolute top-0"
   class:opacity-30={fadeOut}
 >
   <div
-    class="text-gray-600 text-[18px] leading-[1] font-light -translate-10 translate-x-5 margin-top-[-80px] rotate-[-0.8deg] leading-[30px] font-mono origin-top margin-top-[-10px] scale-220"
+    class="text-gray-600 text-[18px] leading-[1] font-light -translate-10 translate-x-5 margin-top-[-80px] rotate-[-0.8deg] leading-[30px] font-mono origin-top margin-top-[-10px] scale-120"
     style="font-family: 'Outfit', monospace;"
   >
     {@html renderTextWithLiveEffects()}

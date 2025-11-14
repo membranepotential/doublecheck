@@ -170,42 +170,49 @@
 
 <!-- Topics Slider Section -->
 <section
-  class="flex flex-col border-t overflow-hidden border-white border-b gap-[60px] items-start justify-center px-[20px] lg:px-[100px] py-24 w-full"
-  tabindex="0"
-  onkeydown={handleKeyDown}
-  aria-label="Topic slider - use arrow keys to navigate"
->
-  <!-- Scrollable Keywords Container -->
-  <div class="w-full overflow-visible" bind:this={containerRef}>
-    <div
-      bind:this={scrollContainer}
-      class="flex gap-[40px] lg:gap-[80px] items-start transition-transform duration-600 ease-out whitespace-nowrap"
-      style="transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);"
-    >
-      {#each topics as topic, index}
-        <button
-          class="flex flex-col justify-center shrink-0 cursor-pointer transition-all duration-300 hover:scale-105 focus:outline-none rounded-lg px-2"
-          class:opacity-100={Math.abs(index - activeIndex) < 0.1}
-          class:opacity-20={Math.abs(index - activeIndex) >= 0.1}
-          onclick={() => handleTopicClick(index)}
-          aria-label={`Select ${topic.name} topic`}
-        >
-          <div
-            class="font-semibold text-[48px] sm:text-[64px] lg:text-[128px] text-center tracking-[-1.5px] sm:tracking-[-2px] lg:tracking-[-3.84px] text-[#d2d2d2] leading-[0.95] select-none"
-            style="font-family: var(--font-family-platypi);"
-          >
-            {topic.name}
-          </div>
-        </button>
-      {/each}
-    </div>
-  </div>
+  class="relative flex flex-col border-t overflow-hidden border-gray-600 border-b gap-[60px] items-start justify-center px-[20px] lg:px-[100px] py-24 w-full"
+  tabindex="0">
 
-  <!-- Description Text -->
+  <!-- Dark Grid Lines Background - Barely Visible -->
   <div
-    class="font-light text-[18px] lg:text-[24px] pl-[120px] tracking-[-0.12px] text-[#d2d2d2] leading-[1.5] max-w-[791px] transition-opacity duration-300"
-    style="font-family: 'Outfit', sans-serif;"
-  >
-    {activeTopic.description}
+    class="absolute inset-0 z-0 opacity-30"
+    style="background-image: linear-gradient(to right, #262626 1px, transparent 1px), linear-gradient(to bottom, #262626 1px, transparent 1px); background-size: 20px 20px;"
+  />
+
+  <!-- Content with higher z-index -->
+  <div class="relative z-10 w-full">
+    <!-- Scrollable Keywords Container -->
+    <div class="w-full overflow-visible" bind:this={containerRef}>
+      <div
+        bind:this={scrollContainer}
+        class="flex gap-[40px] lg:gap-[80px] items-start transition-transform duration-600 ease-out whitespace-nowrap"
+        style="transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);"
+      >
+        {#each topics as topic, index}
+          <button
+            class="flex flex-col justify-center shrink-0 cursor-pointer transition-all duration-300 hover:scale-105 focus:outline-none rounded-lg px-2"
+            class:opacity-100={Math.abs(index - activeIndex) < 0.1}
+            class:opacity-20={Math.abs(index - activeIndex) >= 0.1}
+            onclick={() => handleTopicClick(index)}
+            aria-label={`Select ${topic.name} topic`}
+          >
+            <div
+              class="font-semibold text-[48px] sm:text-[64px] lg:text-[128px] text-center tracking-[-1.5px] sm:tracking-[-2px] lg:tracking-[-3.84px] text-[#d2d2d2] leading-[0.95] select-none"
+              style="font-family: var(--font-family-platypi);"
+            >
+              {topic.name}
+            </div>
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <!-- Description Text -->
+    <div
+      class="font-light text-[18px] lg:text-[24px] pt-6 pl-[120px] tracking-[-0.12px] text-[#d2d2d2] leading-[1.5] max-w-[791px] transition-opacity duration-300"
+      style="font-family: 'Outfit', sans-serif;"
+    >
+      {activeTopic.description}
+    </div>
   </div>
 </section>

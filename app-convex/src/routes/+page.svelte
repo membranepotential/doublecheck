@@ -219,12 +219,14 @@
   }
 </script>
 
-<Sidebar
-  {currentUser}
-  bind:isExpanded={isSidebarExpanded}
-  onSessionSelect={handleSessionSelect}
-  onAuthClick={openAuthModal}
-/>
+{#if sessionId}
+  <Sidebar
+    {currentUser}
+    bind:isExpanded={isSidebarExpanded}
+    onSessionSelect={handleSessionSelect}
+    onAuthClick={openAuthModal}
+  />
+{/if}
 
 <AuthModal bind:this={authModal} {currentUser} onSignIn={signInCallback} />
 
@@ -236,7 +238,7 @@
 
 <RedeemCreditsModal bind:this={redeemCreditsModal} />
 
-<div class="transition-all duration-300 {sidebarMargin}">
+<div class="transition-all duration-300 {sessionId ? sidebarMargin : ''}">
   {#if !sessionId}
     <Home bind:audioSource dim={isLaunching} onStart={handleStart} />
   {:else}
