@@ -1,18 +1,13 @@
 <script lang="ts">
   import Modal from './Modal.svelte';
 
+  import type { Statement } from '$convex/statement';
+
   interface Props {
-    statement: {
-      _id: string;
-      claim: string;
-      check?: {
-        factual: 'confirmed' | 'refuted' | 'uncertain';
-      };
-    } | null;
-    sessionId?: string;
+    statement: Statement | null;
   }
 
-  let { statement, sessionId }: Props = $props();
+  let { statement }: Props = $props();
 
   let modal: Modal;
 
@@ -41,7 +36,7 @@
 
     // Always use standalone statement URL for sharing
     const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-    const link = `${baseUrl}/check/${statement._id}`;
+    const link = `${baseUrl}/fact/${statement._id}`;
 
     return `"${statement.claim}" ${status} using DoubleCheck ${link}`;
   });
@@ -52,7 +47,7 @@
     const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
 
     // Always use standalone statement URL for sharing
-    return `${baseUrl}/check/${statement._id}`;
+    return `${baseUrl}/fact/${statement._id}`;
   });
 
   // Copy to clipboard function
@@ -87,9 +82,13 @@
       <div
         class="flex flex-[1_0_0] flex-col gap-[10px] items-start justify-center min-h-0"
       >
-        <div class="flex flex-col gap-[24px] items-start w-full overflow-hidden">
+        <div
+          class="flex flex-col gap-[24px] items-start w-full overflow-hidden"
+        >
           <!-- Message Section -->
-          <div class="flex flex-col gap-[8px] items-start w-full overflow-hidden">
+          <div
+            class="flex flex-col gap-[8px] items-start w-full overflow-hidden"
+          >
             <div
               class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-pre-wrap overflow-hidden text-ellipsis leading-[14px]"
               style="font-family: 'Outfit', sans-serif;"
@@ -99,7 +98,9 @@
             <div
               class="bg-[#353535] flex gap-[4px] items-start p-[10px] rounded-[8px] max-w-[360px] overflow-hidden relative"
             >
-              <div class="flex flex-[1_0_0] gap-[2px] items-center min-h-0 overflow-hidden">
+              <div
+                class="flex flex-[1_0_0] gap-[2px] items-center min-h-0 overflow-hidden"
+              >
                 <div
                   class="font-normal text-[#b2b2b2] text-[14px] leading-[20px] w-full whitespace-pre-wrap flex-[1_0_0] min-h-0 overlow-hidden text-ellipsis"
                   style="font-family: 'Outfit', sans-serif;"
@@ -146,7 +147,9 @@
             <div
               class="bg-[#353535] flex gap-[4px] items-start p-[10px] rounded-[8px] max-w-[360px] overflow-hidden w-full relative"
             >
-              <div class="flex flex-[1_0_0] gap-[2px] items-center min-h-0 w-full overflow-hidden">
+              <div
+                class="flex flex-[1_0_0] gap-[2px] items-center min-h-0 w-full overflow-hidden"
+              >
                 <div
                   class="font-normal text-[#b2b2b2] text-[16px] leading-[20px] whitespace-pre-wrap flex-[1_0_0] min-h-0 overflow-hidden text-ellipsis"
                   style="font-family: 'Outfit', sans-serif;"

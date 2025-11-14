@@ -188,8 +188,4 @@
 {/if}
 
 <!-- Share Dialog -->
-<ShareDialog
-  bind:this={shareDialog}
-  statement={currentShareStatement}
-  {sessionId}
-/>
+<ShareDialog bind:this={shareDialog} statement={currentShareStatement} />

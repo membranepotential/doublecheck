@@ -341,9 +341,7 @@
           onclick={() => onShareClick?.(statement)}
         >
           {@html ShareIcon}
-          <span class="text-md font-afacad font-regular">
-            <a href="/fact/{statement._id}">Share</a>
-          </span>
+          <span class="text-md font-afacad font-regular"> Share </span>
         </button>
       </div>
     </div>
