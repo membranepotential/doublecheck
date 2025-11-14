@@ -3,8 +3,6 @@ import { ConvexError, v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
 import { internalMutation, internalQuery, query } from './_generated/server';
 
-import { statementSchema } from './schema';
-
 export type Statement = Doc<'statements'>;
 
 export const insert = internalMutation({
@@ -36,6 +34,7 @@ export const list = internalQuery({
     return await ctx.db
       .query('statements')
       .withIndex('by_session', (q) => q.eq('session', session))
+      .order('desc')
       .collect();
   },
 });

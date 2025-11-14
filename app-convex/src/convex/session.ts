@@ -38,7 +38,6 @@ export const create = mutation({
       user: user._id,
       sourceType,
     });
-    await ctx.runMutation(internal.pipeline.create, { session });
 
     return session;
   },

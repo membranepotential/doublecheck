@@ -4,8 +4,8 @@ import { internal } from './_generated/api';
 import { type Doc } from './_generated/dataModel';
 import { internalMutation, internalQuery, query } from './_generated/server';
 
+import { scheduleExtraction } from './agents/statements';
 import { authComponent } from './auth';
-import { processCaption } from './pipeline';
 import { captionSchema } from './schema';
 
 export const insert = internalMutation({
@@ -32,8 +32,7 @@ export const insert = internalMutation({
     }
 
     if (caption.final) {
-      // Send the caption to the agents
-      await processCaption(ctx, caption.session, caption.text);
+      await scheduleExtraction(ctx, caption.session);
     }
   },
 });

@@ -1,9 +1,12 @@
-import { Agent } from '@convex-dev/agent';
+import { anthropic } from '@ai-sdk/anthropic';
+import { generateObject, type ModelMessage } from 'ai';
+import { v } from 'convex/values';
 import { z } from 'zod';
 
-import { anthropic } from '@ai-sdk/anthropic';
-import { components } from '../_generated/api';
-import { usageHandler } from './usage';
+import { internal } from '../_generated/api';
+import { type Id } from '../_generated/dataModel';
+import { internalAction, type MutationCtx } from '../_generated/server';
+import rateLimiter from '../rateLimiter';
 
 const system = `
 You extract statements from a transcript.
@@ -41,29 +44,80 @@ User: We can look at the area, germany is larger than france.
 Assistant: {statements: [{topic: 'Geography', claim: 'Germany is larger than France.'}]}
 `.trim();
 
-export const agent = new Agent(components.agent, {
-  name: 'StatementExtractor',
-  languageModel: anthropic.chat('claude-haiku-4-5'),
-  instructions: system,
-  contextOptions: {
-    recentMessages: 20,
-    excludeToolMessages: false,
-  },
-  callSettings: {
-    temperature: 0,
-  },
-  usageHandler,
+const schema = z.object({
+  statements: z
+    .array(
+      z.object({
+        topic: z.string().describe('current conversational topic'),
+        claim: z.string().describe('verifiable/falsifiable claim'),
+      }),
+    )
+    .describe('list of extracted statements'),
 });
 
-export const generate = agent.asObjectAction({
-  schema: z.object({
-    statements: z
-      .array(
-        z.object({
-          topic: z.string().describe('current conversational topic'),
-          claim: z.string().describe('verifiable/falsifiable claim'),
-        }),
-      )
-      .describe('list of extracted statements'),
-  }),
+export const extract = internalAction({
+  args: { sessionId: v.id('sessions') },
+  handler: async (ctx, { sessionId }) => {
+    const captions = await ctx.runQuery(internal.caption.list, {
+      session: sessionId,
+    });
+    const statements = await ctx.runQuery(internal.statement.list, {
+      session: sessionId,
+    });
+
+    const transcript = captions.map((c) => c.text).join('\n');
+    const messages: ModelMessage[] = [
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: transcript },
+          { type: 'text', text: JSON.stringify({ statements }) },
+        ],
+      },
+    ];
+
+    const { object } = await generateObject({
+      model: anthropic.chat('claude-haiku-4-5'),
+      system,
+      schema,
+      messages,
+      temperature: 0,
+    });
+
+    // TODO: Record usage
+    // await ctx.scheduler.runAfter(0, internal.agents.usage.u
+
+    // Schedule fact checks
+    for (const { topic, claim } of object?.statements) {
+      const statementId = await ctx.runMutation(internal.statement.insert, {
+        session: sessionId,
+        topic,
+        claim,
+      });
+      await ctx.scheduler.runAfter(0, internal.agents.check.run, {
+        session: sessionId,
+        statement: statementId,
+        claim,
+      });
+    }
+  },
 });
+
+export async function scheduleExtraction(
+  ctx: MutationCtx,
+  sessionId: Id<'sessions'>,
+) {
+  const { ok, retryAfter } = await rateLimiter.limit(
+    ctx,
+    'statementExtraction',
+    { key: sessionId, reserve: true },
+  );
+
+  if (ok) {
+    return await ctx.scheduler.runAfter(
+      retryAfter ?? 0,
+      internal.agents.statements.extract,
+      { sessionId },
+    );
+  }
+}
