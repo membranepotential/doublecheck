@@ -27,6 +27,13 @@ export class DoubleCheckClient {
     this.logger = createLogger(ui);
   }
 
+  /**
+   * Clean up all resources including WebSocket connections
+   */
+  cleanup() {
+    this.audioStreamer.cleanup();
+  }
+
   async authenticate(email: string, password: string): Promise<void> {
     this.logger.info("🔐 Authenticating...");
     const token = await this.authManager.authenticate(email, password);

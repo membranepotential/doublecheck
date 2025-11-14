@@ -59,11 +59,37 @@ const main = async () => {
     process.exit(1);
   }
 
-  // Create UI if enabled
-  const ui = options.ui !== false ? new DoubleCheckUI() : undefined;
+  let client: DoubleCheckClient | null = null;
+
+  // Global cleanup handler
+  const cleanup = () => {
+    if (client) {
+      client.cleanup();
+    }
+  };
+
+  // Create UI with cleanup callback
+  const ui = options.ui !== false ? new DoubleCheckUI(cleanup) : undefined;
+
+  // Register cleanup on exit signals
+  process.on("SIGINT", () => {
+    cleanup();
+    if (ui) {
+      ui.destroy();
+    }
+    process.exit(0);
+  });
+
+  process.on("SIGTERM", () => {
+    cleanup();
+    if (ui) {
+      ui.destroy();
+    }
+    process.exit(0);
+  });
 
   try {
-    const client = new DoubleCheckClient(ui);
+    client = new DoubleCheckClient(ui);
 
     await client.authenticate(options.email, options.password);
     await client.run(audioFilePath, outputPath, speed);

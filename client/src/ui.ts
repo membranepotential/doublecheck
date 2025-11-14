@@ -10,8 +10,11 @@ export class DoubleCheckUI {
   private statusBox: blessed.Widgets.BoxElement;
   private renderInterval: NodeJS.Timeout;
   private statementLines: Map<string, number> = new Map(); // Track line numbers for each statement
+  private onExitCallback?: () => void;
 
-  constructor() {
+  constructor(onExitCallback?: () => void) {
+    this.onExitCallback = onExitCallback;
+
     // Create screen
     this.screen = blessed.screen({
       smartCSR: true,
@@ -101,6 +104,9 @@ export class DoubleCheckUI {
 
     // Quit on Escape, q, or Control-C
     this.screen.key(["escape", "q", "C-c"], () => {
+      if (this.onExitCallback) {
+        this.onExitCallback();
+      }
       this.destroy();
       process.exit(0);
     });

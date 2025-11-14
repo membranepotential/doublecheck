@@ -4,6 +4,28 @@ import { AUDIO, TIMEOUTS } from "./constants.js";
 import { AudioStreamError } from "./errors.js";
 
 export class AudioStreamer {
+  private currentWebSocket: WebSocket | null = null;
+  private currentFfmpegProcess: ReturnType<typeof spawn> | null = null;
+
+  /**
+   * Close the current WebSocket connection with code 1000
+   */
+  cleanup() {
+    if (this.currentFfmpegProcess) {
+      this.currentFfmpegProcess.kill();
+      this.currentFfmpegProcess = null;
+    }
+    if (this.currentWebSocket) {
+      if (
+        this.currentWebSocket.readyState === WebSocket.OPEN ||
+        this.currentWebSocket.readyState === WebSocket.CONNECTING
+      ) {
+        this.currentWebSocket.close(1000, "Client exiting");
+      }
+      this.currentWebSocket = null;
+    }
+  }
+
   async streamAudio(
     audioFilePath: string,
     websocketUrl: string,
@@ -11,6 +33,7 @@ export class AudioStreamer {
   ): Promise<void> {
     return new Promise((resolve, reject) => {
       const ws = new WebSocket(websocketUrl);
+      this.currentWebSocket = ws;
       let audioStarted = false;
       let ffmpegProcess: ReturnType<typeof spawn> | null = null;
 
@@ -28,6 +51,8 @@ export class AudioStreamer {
           ffmpegProcess.kill();
         }
         closeWebSocket();
+        this.currentWebSocket = null;
+        this.currentFfmpegProcess = null;
         if (removeListeners) {
           process.off("SIGINT", handleSignal);
           process.off("SIGTERM", handleSignal);
@@ -54,6 +79,7 @@ export class AudioStreamer {
         ];
 
         ffmpegProcess = spawn("ffmpeg", ffmpegArgs);
+        this.currentFfmpegProcess = ffmpegProcess;
 
         ffmpegProcess.stdout?.on("data", (chunk: Buffer) => {
           audioStarted = true;
