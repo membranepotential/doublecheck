@@ -3,22 +3,20 @@
 
   import type { Doc } from '$convex/_generated/dataModel.js';
 
-  import ExplanationIcon from '$lib/assets/explanation.svg?raw';
-  import ShareIcon from '$lib/assets/share.svg?raw';
-  import SourcesIcon from '$lib/assets/sources.svg?raw';
-
   type ResultStatus = 'processing' | 'confirmed' | 'refuted' | 'conflicting';
 
   interface Props {
     statement: Doc<'statements'>;
     expanded?: boolean;
     onShareClick?: (statement: Doc<'statements'>) => void;
+    onStatementClick?: (statement: Doc<'statements'>) => void;
   }
 
   let {
     statement,
     expanded = $bindable(false),
     onShareClick,
+    onStatementClick,
   }: Props = $props();
 
   type ExpandState = 'closed' | 'explanation' | 'sources';
@@ -111,7 +109,12 @@
 </script>
 
 <!-- Statement Card -->
-<div class="bg-card-bg border-b border-stone-800">
+<div
+  class="bg-card-bg border-b border-stone-800 {onStatementClick
+    ? 'cursor-pointer hover:bg-card-bg/80 transition-colors'
+    : ''}"
+  onclick={() => onStatementClick?.(statement)}
+>
   <!-- Main Content -->
   <div class="p-4">
     <!-- Status Indicator removed from top - moved to bottom -->
@@ -299,51 +302,5 @@
         </div>
       </div>
     {/if}
-    <!-- Status Badge and Actions -->
-    <div class="flex items-center justify-start mt-2 gap-3 mb-4">
-      <div class="flex items-center gap-3">
-        {#if canExpand}
-          <button
-            class="flex items-center gap-1.5 cursor-pointer text-gray-500 text-md hover:text-gray-400 transition-colors {expandState ===
-            'explanation'
-              ? 'text-gray-300'
-              : ''}"
-            onclick={() =>
-              (expandState =
-                expandState === 'explanation' ? 'closed' : 'explanation')}
-          >
-            {@html ExplanationIcon}
-            <span class="font-afacad text-md font-regular">
-              {expandState === 'explanation' ? 'Hide' : 'Show'} explanation
-            </span>
-          </button>
-        {/if}
-
-        {#if hasSources}
-          <button
-            class="flex items-center gap-1.5 text-gray-500 text-md cursor-pointer hover:text-gray-400 transition-colors {expandState ===
-            'sources'
-              ? 'text-gray-300'
-              : ''}"
-            onclick={() =>
-              (expandState = expandState === 'sources' ? 'closed' : 'sources')}
-          >
-            {@html SourcesIcon}
-            <span class="font-afacad text-md font-regular">
-              {expandState === 'sources' ? 'Hide' : 'Show'} sources ({sources})
-            </span>
-          </button>
-        {/if}
-
-        <!-- Share Button -->
-        <button
-          class="flex items-center gap-1.5 text-gray-500 hover:text-gray-400 transition-colors cursor-pointer"
-          onclick={() => onShareClick?.(statement)}
-        >
-          {@html ShareIcon}
-          <span class="text-md font-afacad font-regular"> Share </span>
-        </button>
-      </div>
-    </div>
   </div>
 </div>

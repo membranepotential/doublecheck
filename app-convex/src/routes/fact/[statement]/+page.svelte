@@ -203,31 +203,6 @@
                   </div>
                 </div>
               {/if}
-              <!-- Share Button -->
-              <button
-                onclick={openShareDialog}
-                class="bg-[#2bbf7f] hover:bg-[#238259] flex items-center gap-[4px] px-[8px] py-[4px] rounded-[4px] transition-colors"
-                aria-label="Share this check"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M18 16.08C17.24 16.08 16.56 16.38 16.04 16.85L8.91 12.7C8.96 12.47 9 12.24 9 12C9 11.76 8.96 11.53 8.91 11.3L15.96 7.19C16.5 7.69 17.21 8 18 8C19.66 8 21 6.66 21 5C21 3.34 19.66 2 18 2C16.34 2 15 3.34 15 5C15 5.24 15.04 5.47 15.09 5.7L8.04 9.81C7.5 9.31 6.79 9 6 9C4.34 9 3 10.34 3 12C3 13.66 4.34 15 6 15C6.79 15 7.5 14.69 8.04 14.19L15.16 18.34C15.11 18.55 15.08 18.77 15.08 19C15.08 20.61 16.39 21.92 18 21.92C19.61 21.92 20.92 20.61 20.92 19C20.92 17.39 19.61 16.08 18 16.08Z"
-                    fill="white"
-                  />
-                </svg>
-                <span
-                  class="font-medium text-white text-[12px]"
-                  style="font-family: 'Outfit', sans-serif;"
-                >
-                  Share
-                </span>
-              </button>
             </div>
           </div>
         </div>
@@ -443,10 +418,10 @@
 
 <!-- Desktop Layout -->
 <div
-  class="hidden lg:block bg-[#070e0e] flex flex-col gap-[10px] items-center justify-center pl-[73px] pr-[160px] py-0 size-full"
+  class="hidden lg:flex bg-[#070e0e] flex flex-col gap-[10px] items-center justify-center pl-[73px] pr-[160px] py-0 size-full"
 >
   <div
-    class="bg-[#070e0e] flex flex-[1_0_0] flex-col gap-[10px] items-start min-h-0 p-[10px] w-full"
+    class="bg-[#070e0e] flex flex-[1_0_0] flex-col gap-[10px] justify-center items-center min-h-0 p-[10px] w-full max-w-[1400px]"
   >
     <div
       class="flex flex-[1_0_0] flex-col gap-[16px] items-start min-h-0 w-full"
@@ -486,7 +461,7 @@
       </div>
 
       <div
-        class="flex gap-[16px] h-[526px] items-center my-12 justify-center w-full"
+        class="flex gap-[16px] h-[526px] min-h-[50vh] items-center my-12 justify-center w-full"
       >
         <div
           class="flex flex-[1_0_0] flex-col gap-[20px] h-full items-start justify-center min-h-0 pl-0 pr-[40px] py-0"
@@ -505,7 +480,7 @@
               </div>
             </div>
             <div
-              class="font-semibold text-[#d2d2d2] text-[50px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap"
+              class="font-semibold text-[#d2d2d2] text-[60px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap"
               style="font-family: var(--font-family-platypi);"
             >
               "{statement?.claim || 'Loading statement...'}"
@@ -532,62 +507,46 @@
                   </div>
                 </div>
               {/if}
-
-              <!-- Share Button -->
-              <button
-                onclick={openShareDialog}
-                class="bg-[#2bbf7f] hover:bg-[#238259] flex items-center gap-[6px] px-[12px] py-[6px] rounded-[4px] transition-colors"
-                aria-label="Share this check"
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M18 16.08C17.24 16.08 16.56 16.38 16.04 16.85L8.91 12.7C8.96 12.47 9 12.24 9 12C9 11.76 8.96 11.53 8.91 11.3L15.96 7.19C16.5 7.69 17.21 8 18 8C19.66 8 21 6.66 21 5C21 3.34 19.66 2 18 2C16.34 2 15 3.34 15 5C15 5.24 15.04 5.47 15.09 5.7L8.04 9.81C7.5 9.31 6.79 9 6 9C4.34 9 3 10.34 3 12C3 13.66 4.34 15 6 15C6.79 15 7.5 14.69 8.04 14.19L15.16 18.34C15.11 18.55 15.08 18.77 15.08 19C15.08 20.61 16.39 21.92 18 21.92C19.61 21.92 20.92 20.61 20.92 19C20.92 17.39 19.61 16.08 18 16.08Z"
-                    fill="white"
-                  />
-                </svg>
-                <span
-                  class="font-medium text-white text-[14px]"
-                  style="font-family: 'Outfit', sans-serif;"
-                >
-                  Share
-                </span>
-              </button>
             </div>
           </div>
         </div>
         {#if statement?.check?.conclusion}
           <div
-            class="bg-[#191919] flex flex-col gap-[10px] items-start px-[16px] py-[10px] rounded-[4px] w-[359px]"
+            class=" flex flex-col gap-[10px] items-start px-[16px] py-[10px] rounded-[4px] min-w-[420px] max-w-[25vw]"
           >
-            <div class="flex gap-[10px] items-start w-full">
+            <div
+              class="font-normal flex text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
+              style="font-family: 'Outfit', sans-serif;"
+            >
+              <div class="size-[16px]">
+                <img
+                  src="https://www.figma.com/api/mcp/asset/e1f9bcd4-889d-4936-aa4f-14f5638d0634"
+                  alt="Summary icon"
+                  class="block max-w-none size-full mr-6"
+                />
+              </div>
+              <span class="ml-2">SUMMARY</span>
+            </div>
+
+            <div
+              class="flex bg-[#191919] gap-[10px] items-start w-full p-6 pt-3"
+            >
               <div
                 class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
               >
                 <div class="flex gap-[17px] my-2 items-center w-full">
-                  <div class="flex gap-[2px] items-center">
-                    <div class="size-[16px]">
-                      <img
-                        src="https://www.figma.com/api/mcp/asset/e1f9bcd4-889d-4936-aa4f-14f5638d0634"
-                        alt="Summary icon"
-                        class="block max-w-none size-full mr-3"
-                      />
-                    </div>
+                  <!-- <div class="flex gap-[2px] items-center ">
+                    
                     <div
-                      class="font-normal text-[#f8f8f8] text-[18px] ml-2 whitespace-nowrap leading-[14px]"
+                      class="font-normal text-[#f8f8f8] text-[20px] ml-2 whitespace-nowrap leading-[150%]"
                       style="font-family: 'Afacad', sans-serif;"
                     >
                       Summary
                     </div>
-                  </div>
+                  </div> -->
                 </div>
                 <div
-                  class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] whitespace-pre-wrap"
+                  class="font-light text-[#b8b8b8] text-[18px] w-full leading-[1.8] whitespace-pre-wrap"
                   style="font-family: 'Outfit', sans-serif;"
                 >
                   {statement.check.conclusion}
@@ -627,9 +586,9 @@
                   class="flex flex-[1_0_0] flex-col gap-[16px] items-start justify-center min-h-0"
                 >
                   <div
-                    class="bg-[#191919] flex flex-col gap-[10px] items-start overflow-clip px-[16px] py-[10px] rounded-[4px] w-full"
+                    class="bg-[#191919] flex flex-col gap-[10px] items-start overflow-clip px-[16px] py-[10px] rounded-[10px] w-full"
                   >
-                    <div class="flex gap-[10px] items-start w-full">
+                    <div class="flex gap-[10px] items-start w-full px-2 py-2">
                       <div
                         class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
                       >
@@ -638,12 +597,12 @@
                             class="flex flex-[1_0_0] flex-col items-start min-h-0"
                           >
                             <div
-                              class="flex gap-[8px] h-[34px] items-center w-full"
+                              class="flex gap-[8px] h-[40px] items-center w-full"
                             >
                               <div
-                                class="{sourceStyling.bgColor} flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
+                                class="{sourceStyling.bgColor} flex items-center justify-center rounded-[2px] size-[28px]"
                               >
-                                <div class="mr-[-3px] h-[11px] w-[26px]">
+                                <div class=" h-[20px] w-[22px]">
                                   <img
                                     src={sourceStyling.icon}
                                     alt="Status icon"
@@ -652,7 +611,7 @@
                                 </div>
                               </div>
                               <div
-                                class="font-semibold text-white text-[18px] whitespace-nowrap leading-[1.5]"
+                                class="font-medium text-white text-[24px] mb-1 ml-1 whitespace-nowrap leading-[1.5]"
                                 style="font-family: 'Outfit', sans-serif;"
                               >
                                 {getDomain(source.url)}

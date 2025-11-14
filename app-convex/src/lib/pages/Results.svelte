@@ -17,6 +17,7 @@
   import ShareDialog from '$lib/components/modals/ShareDialog.svelte';
   import ResultRow from '$lib/components/ResultRow.svelte';
   import SessionControlButton from '$lib/components/SessionControlButton.svelte';
+  import StatementDetailView from '$lib/components/StatementDetailView.svelte';
   import WakeLock from '$lib/components/WakeLock.svelte';
 
   const client = useConvexClient();
@@ -55,9 +56,23 @@
   let shareDialog: ShareDialog;
   let currentShareStatement = $state<any>(null);
 
+  // Statement detail view
+  let selectedStatement = $state<any>(null);
+  let showStatementDetail = $state(false);
+
   function openShareDialog(statement: any) {
     currentShareStatement = statement;
     shareDialog.open();
+  }
+
+  function openStatementDetail(statement: any) {
+    selectedStatement = statement;
+    showStatementDetail = true;
+  }
+
+  function closeStatementDetail() {
+    showStatementDetail = false;
+    selectedStatement = null;
   }
 
   // TODO: Ensure that pause/resume doesnt have a race condition
@@ -155,7 +170,11 @@
                 animate:flip={{ duration: 500, easing: quintOut }}
                 in:fly={{ y: -30, duration: 400, easing: quintOut }}
               >
-                <ResultRow {statement} onShareClick={openShareDialog} />
+                <ResultRow
+                  {statement}
+                  onShareClick={openShareDialog}
+                  onStatementClick={openStatementDetail}
+                />
               </div>
             {/each}
           </div>
@@ -189,3 +208,12 @@
 
 <!-- Share Dialog -->
 <ShareDialog bind:this={shareDialog} statement={currentShareStatement} />
+
+<!-- Statement Detail View -->
+{#if showStatementDetail && selectedStatement}
+  <StatementDetailView
+    statement={selectedStatement}
+    {sessionId}
+    onClose={closeStatementDetail}
+  />
+{/if}
