@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
 </script>
 
 <svelte:head>
@@ -23,7 +23,7 @@
           class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
           style="font-family: 'Outfit', sans-serif;"
         >
-          ERROR {$page.status || 404}
+          ERROR {page.status || 404}
         </div>
 
         <div
@@ -37,7 +37,7 @@
           class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] text-center max-w-[300px]"
           style="font-family: 'Outfit', sans-serif;"
         >
-          {$page.error?.message ||
+          {page.error?.message ||
             'The requested statement could not be found or may have been removed.'}
         </div>
       </div>
