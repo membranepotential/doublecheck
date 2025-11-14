@@ -85,8 +85,11 @@ export const extract = internalAction({
       temperature: 0,
     });
 
-    // TODO: Record usage
-    // await ctx.scheduler.runAfter(0, internal.agents.usage.u
+    await ctx.runMutation(internal.statement.createMany, {
+      session: sessionId,
+      statements: response.object?.statements ?? [],
+    });
+
     await usage(
       ctx,
       sessionId,
@@ -94,20 +97,6 @@ export const extract = internalAction({
       'claude-haiku-4-5',
       response,
     );
-
-    // Schedule fact checks
-    for (const { topic, claim } of response.object?.statements) {
-      const statementId = await ctx.runMutation(internal.statement.insert, {
-        session: sessionId,
-        topic,
-        claim,
-      });
-      await ctx.scheduler.runAfter(0, internal.agents.check.run, {
-        sessionId,
-        statementId,
-        claim,
-      });
-    }
   },
 });
 

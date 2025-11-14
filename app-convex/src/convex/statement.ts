@@ -1,18 +1,48 @@
 import { ConvexError, v } from 'convex/values';
 
+import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { internalMutation, internalQuery, query } from './_generated/server';
+import {
+  internalMutation,
+  internalQuery,
+  query,
+  type MutationCtx,
+} from './_generated/server';
 
 export type Statement = Doc<'statements'>;
 
-export const insert = internalMutation({
+async function create(
+  ctx: MutationCtx,
+  session: Id<'sessions'>,
+  { topic, claim }: { topic: string; claim: string },
+) {
+  const statementId = await ctx.db.insert('statements', {
+    session,
+    topic,
+    claim,
+  });
+  await ctx.scheduler.runAfter(0, internal.agents.check.run, {
+    sessionId: session,
+    statementId,
+    claim,
+  });
+  return statementId;
+}
+
+export const createMany = internalMutation({
   args: {
     session: v.id('sessions'),
-    topic: v.string(),
-    claim: v.string(),
+    statements: v.array(
+      v.object({
+        topic: v.string(),
+        claim: v.string(),
+      }),
+    ),
   },
-  handler: async (ctx, statement): Promise<Id<'statements'>> => {
-    return await ctx.db.insert('statements', statement);
+  handler: async (ctx, { session, statements }) => {
+    for (const statement of statements) {
+      await create(ctx, session, statement);
+    }
   },
 });
 
