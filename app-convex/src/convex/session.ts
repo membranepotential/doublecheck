@@ -139,7 +139,8 @@ export const view = query({
       .order('desc')
       .collect();
 
-    const sourceType = session.sourceType ?? 'live';
+    // Handle legacy sessions without sourceType
+    const sourceType: 'live' | 'recording' = session.sourceType ?? 'live';
     const state = getSessionState(sourceType, transcriptions?.[0]);
 
     return {

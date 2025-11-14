@@ -96,3 +96,14 @@ export const updateCheck = internalMutation({
     await ctx.db.patch(statementId, { check });
   },
 });
+
+export const getRecent = query({
+  args: { limit: v.optional(v.number()) },
+  handler: async (ctx, { limit = 8 }): Promise<Doc<'statements'>[]> => {
+    return await ctx.db
+      .query('statements')
+      .filter((q) => q.neq(q.field('check'), undefined))
+      .order('desc')
+      .take(limit);
+  },
+});

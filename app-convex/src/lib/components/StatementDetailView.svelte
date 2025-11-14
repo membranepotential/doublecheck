@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { fly } from 'svelte/transition';
+  import { fly, fade, scale } from 'svelte/transition';
   import type { Doc } from '$convex/_generated/dataModel.js';
   import ShareDialog from './modals/ShareDialog.svelte';
 
@@ -21,8 +21,6 @@
   let lineOpacities = $state<number[]>([]);
   let summaryVisible = $state(false);
   let summaryOpacity = $state(0);
-  let statusVisible = $state(false);
-  let statusOpacity = $state(0);
   let sourcesVisible = $state(false);
   let sourcesOpacity = $state(0);
   let textContainerHeight = $state('auto');
@@ -115,8 +113,6 @@
       // Reset animation state
       summaryVisible = false;
       summaryOpacity = 0;
-      statusVisible = false;
-      statusOpacity = 0;
       sourcesVisible = false;
       sourcesOpacity = 0;
       isAnimating = false;
@@ -158,20 +154,12 @@
                 setTimeout(() => {
                   summaryOpacity = 1;
 
-                  // Trigger status/share
+                  // Trigger sources
                   setTimeout(() => {
-                    statusVisible = true;
+                    sourcesVisible = true;
                     setTimeout(() => {
-                      statusOpacity = 1;
-
-                      // Trigger sources
-                      setTimeout(() => {
-                        sourcesVisible = true;
-                        setTimeout(() => {
-                          sourcesOpacity = 1;
-                          isAnimating = false;
-                        }, 50);
-                      }, 200);
+                      sourcesOpacity = 1;
+                      isAnimating = false;
                     }, 50);
                   }, 200);
                 }, 50);
@@ -186,6 +174,28 @@
 
 <!-- Fixed overlay background -->
 <div class="fixed inset-0 bg-black/50 z-50">
+  <button
+    onclick={onClose}
+    class="text-gray-800 bg-gray-200 absolute top-[12vh] left-[46vw] rounded-full hover:text-whiten border border-white transition-colors p-1"
+    aria-label="Close statement detail"
+    in:scale={{ duration: 200, delay: 300, start: 0.8 }}
+    out:fade={{ duration: 150 }}
+  >
+    <svg
+      width="40"
+      height="40"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M6 18L18 6M6 6l12 12"
+      />
+    </svg>
+  </button>
   <!-- Slide-up panel container -->
   <div
     class="fixed bottom-0 left-[2%] w-[96%] h-[84%] bg-[#070e0e] rounded-t-lg overflow-hidden"
@@ -209,27 +219,20 @@
           </div>
 
           <!-- Close button -->
+
           <button
-            onclick={onClose}
-            class="text-gray-400 hover:text-white transition-colors p-1"
-            aria-label="Close statement detail"
+            onclick={openShareDialog}
+            class="bg-white flex gap-[2px] items-center bg-gray-1justify-center py-1 px-[16px] rounded-[20px] hover:opacity-80 transition-opacity"
           >
-            <svg
-              width="24"
-              height="24"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+            <span
+              class="font-medium text-[#1c1c1c] text-[16px] whitespace-nowrap leading-[14px]"
+              style="font-family: 'Outfit', sans-serif;"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
+              Share
+            </span>
           </button>
         </div>
+        <!-- Share Button -->
 
         <!-- Statement and status -->
         <div class="flex flex-col gap-[20px] mb-6">
@@ -244,21 +247,21 @@
 
           <!-- Actual text container with fixed height -->
           <div
-            class="font-semibold text-[#d2d2d2] text-[40px] mt-16 lg:text-[48px] tracking-[-1.2px] w-full leading-[1.1]"
+            class="font-semibold text-[#d2d2d2] text-[36px] mt-16 lg:text-[48px] tracking-[-1.2px] w-full leading-[1.1]"
             style="font-family: var(--font-family-platypi); height: {textContainerHeight};"
           >
             {#if textLines.length > 0}
               {#each textLines as line, index}
                 {#if visibleLines[index]}
                   <div
-                    class="transform transition-all duration-500"
+                    class="transform transition-all ease-both duration-700"
                     style="opacity: {lineOpacities[
                       index
                     ]}; transform: translateY({lineOpacities[index] === 1
                       ? 0
                       : 20}px);"
                   >
-                    "{line}"
+                    {line}
                   </div>
                 {/if}
               {/each}
@@ -266,51 +269,6 @@
               "{fullText || 'Loading statement...'}"
             {/if}
           </div>
-
-          {#if statusVisible}
-            <div
-              class="flex gap-[4px] items-center justify-between w-full transform transition-all duration-500"
-              style="opacity: {statusOpacity}; transform: translateX({statusOpacity ===
-              1
-                ? 0
-                : -20}px);"
-            >
-              {#if statusBadge}
-                <div class="flex gap-[8px] items-center">
-                  <div
-                    class="{statusBadge.bgColor} flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[25px]"
-                  >
-                    <div class=" size-[24px]">
-                      <img
-                        src={statusBadge.icon}
-                        alt="Status icon"
-                        class="block max-w-none size-full"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="font-medium {statusBadge.textColor} text-[18px] leading-[20px] whitespace-pre-wrap"
-                    style="font-family: 'Outfit', sans-serif;"
-                  >
-                    {statusBadge.label}
-                  </div>
-                </div>
-              {/if}
-
-              <!-- Share Button -->
-              <button
-                onclick={openShareDialog}
-                class="bg-white flex gap-[2px] items-center justify-center py-1 px-[16px] rounded-[20px] hover:opacity-80 transition-opacity"
-              >
-                <span
-                  class="font-medium text-[#1c1c1c] text-[16px] whitespace-nowrap leading-[14px]"
-                  style="font-family: 'Outfit', sans-serif;"
-                >
-                  Share
-                </span>
-              </button>
-            </div>
-          {/if}
         </div>
 
         <!-- Summary section -->
@@ -322,7 +280,7 @@
               ? 0
               : 20}px);"
           >
-            <div
+            <!-- <div
               class="font-normal flex text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] mb-2"
               style="font-family: 'Outfit', sans-serif;"
             >
@@ -334,15 +292,33 @@
                 />
               </div>
               <span class="ml-2">SUMMARY</span>
-            </div>
-
-            <div class="bg-[#191919] rounded-[4px] p-6">
-              <div
-                class="font-light text-[#b8b8b8] text-[16px] lg:text-[18px] w-full leading-[1.8] whitespace-pre-wrap"
-                style="font-family: 'Outfit', sans-serif;"
-              >
-                {statement.check.conclusion}
+            </div> -->
+            {#if statusBadge}
+              <div class="flex gap-[8px] items-center">
+                <div
+                  class="{statusBadge.bgColor} flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[25px]"
+                >
+                  <div class=" size-[24px]">
+                    <img
+                      src={statusBadge.icon}
+                      alt="Status icon"
+                      class="block max-w-none size-full"
+                    />
+                  </div>
+                </div>
+                <div
+                  class="font-medium {statusBadge.textColor} text-[18px] leading-[20px] whitespace-pre-wrap"
+                  style="font-family: 'Outfit', sans-serif;"
+                >
+                  {statusBadge.label}
+                </div>
               </div>
+            {/if}
+            <div
+              class="font-light text-[#b8b8b8] text-[20px] lg:text-[18px] w-full leading-[1.8] whitespace-pre-wrap"
+              style="font-family: 'Outfit', sans-serif;"
+            >
+              {statement.check.conclusion}
             </div>
           </div>
         {/if}
