@@ -1,4 +1,4 @@
-import { RateLimiter, SECOND } from '@convex-dev/rate-limiter';
+import { MINUTE, RateLimiter, SECOND } from '@convex-dev/rate-limiter';
 import { components } from './_generated/api';
 
 export default new RateLimiter(components.rateLimiter, {
@@ -9,5 +9,11 @@ export default new RateLimiter(components.rateLimiter, {
     maxReserved: 1,
     rate: 1,
     period: 5 * SECOND,
+  },
+  factCheck: {
+    kind: 'token bucket',
+    capacity: 1,
+    rate: 1,
+    period: MINUTE,
   },
 });

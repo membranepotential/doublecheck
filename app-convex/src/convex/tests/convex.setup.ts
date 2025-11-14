@@ -1,6 +1,5 @@
 /// <reference types="vite/client" />
 
-import agentTest from '@convex-dev/agent/test';
 import { convexTest } from 'convex-test';
 import { test as baseTest } from 'vitest';
 
@@ -33,7 +32,6 @@ export const test = baseTest.extend<ConvexTestContext>({
       authSchema,
       import.meta.glob('../betterAuth/**/!(*.*.*)*.*s'),
     );
-    agentTest.register(client, 'agent');
     await use(client);
   },
   user: async ({ client }, use) => {

@@ -7,6 +7,7 @@ import { internal } from '../_generated/api';
 import { type Id } from '../_generated/dataModel';
 import { internalAction, type MutationCtx } from '../_generated/server';
 import rateLimiter from '../rateLimiter';
+import { usage } from './usage';
 
 const system = `
 You extract statements from a transcript.
@@ -76,7 +77,7 @@ export const extract = internalAction({
       },
     ];
 
-    const { object } = await generateObject({
+    const response = await generateObject({
       model: anthropic.chat('claude-haiku-4-5'),
       system,
       schema,
@@ -86,17 +87,24 @@ export const extract = internalAction({
 
     // TODO: Record usage
     // await ctx.scheduler.runAfter(0, internal.agents.usage.u
+    await usage(
+      ctx,
+      sessionId,
+      'statementExtraction',
+      'claude-haiku-4-5',
+      response,
+    );
 
     // Schedule fact checks
-    for (const { topic, claim } of object?.statements) {
+    for (const { topic, claim } of response.object?.statements) {
       const statementId = await ctx.runMutation(internal.statement.insert, {
         session: sessionId,
         topic,
         claim,
       });
       await ctx.scheduler.runAfter(0, internal.agents.check.run, {
-        session: sessionId,
-        statement: statementId,
+        sessionId,
+        statementId,
         claim,
       });
     }

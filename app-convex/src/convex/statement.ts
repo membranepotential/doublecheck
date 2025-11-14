@@ -41,7 +41,7 @@ export const list = internalQuery({
 
 export const updateCheck = internalMutation({
   args: {
-    statement: v.id('statements'),
+    statementId: v.id('statements'),
     factual: v.union(
       v.literal('confirmed'),
       v.literal('refuted'),
@@ -60,7 +60,7 @@ export const updateCheck = internalMutation({
       }),
     ),
   },
-  handler: async (ctx, { statement, ...check }) => {
-    await ctx.db.patch(statement, { check });
+  handler: async (ctx, { statementId, ...check }) => {
+    await ctx.db.patch(statementId, { check });
   },
 });

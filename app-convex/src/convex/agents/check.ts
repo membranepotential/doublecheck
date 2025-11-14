@@ -1,12 +1,17 @@
 import { anthropic } from '@ai-sdk/anthropic';
-import { Agent } from '@convex-dev/agent';
-import { hasToolCall, tool } from 'ai';
+import { generateText, hasToolCall, tool } from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
 
-import { components, internal } from '../_generated/api';
-import { type ActionCtx, internalAction } from '../_generated/server';
-import { usageHandler } from './usage';
+import { internal } from '../_generated/api';
+import type { Id } from '../_generated/dataModel';
+import {
+  type ActionCtx,
+  MutationCtx,
+  internalAction,
+} from '../_generated/server';
+import rateLimiter from '../rateLimiter';
+import { usage } from './usage';
 
 const system = `
 You are a fact checker.
@@ -57,63 +62,68 @@ const outputTool = tool({
   inputSchema: schema,
 });
 
-export const agent = new Agent(components.agent, {
-  name: 'FactChecker',
-  languageModel: anthropic.chat('claude-sonnet-4-5'),
-  instructions: system,
-  tools: {
-    output: outputTool,
-    web_search: anthropic.tools.webSearch_20250305({ maxUses: 5 }),
-  },
-  usageHandler,
-});
+export async function generate(
+  ctx: ActionCtx,
+  sessionId: Id<'sessions'>,
+  prompt: string,
+): Promise<z.infer<typeof schema>> {
+  const response = await generateText({
+    model: anthropic.chat('claude-sonnet-4-5'),
+    system,
+    tools: {
+      output: outputTool,
+      web_search: anthropic.tools.webSearch_20250305({ maxUses: 5 }),
+    },
+    prompt,
+    stopWhen: hasToolCall('output'),
+    maxOutputTokens: 4000,
+    temperature: 1,
+  });
 
-export const generate = internalAction({
-  args: {
-    threadId: v.optional(v.string()),
-    userId: v.optional(v.string()),
-    prompt: v.string(),
-  },
-  handler: async (
-    ctx: ActionCtx,
-    { threadId, userId, prompt },
-  ): Promise<z.infer<typeof schema>> => {
-    const response = await agent.generateText(
-      ctx,
-      { threadId, userId },
-      {
-        prompt,
-        stopWhen: hasToolCall('output'),
-        maxOutputTokens: 16000,
-        temperature: 1,
-      },
-    );
+  await usage(ctx, sessionId, 'factCheck', 'claude-sonnet-4-5', response);
 
-    const msg = response.toolCalls.find((msg) => msg.toolName === 'output');
+  const msg = response.toolCalls.find((msg) => msg.toolName === 'output');
 
-    if (!msg) {
-      throw new Error('No output tool call found in the response');
-    }
+  if (!msg) {
+    throw new Error('No output tool call found in the response');
+  }
 
-    return msg.input as z.infer<typeof schema>;
-  },
-});
+  return msg.input as z.infer<typeof schema>;
+}
 
 export const run = internalAction({
   args: {
-    session: v.id('sessions'),
-    statement: v.id('statements'),
+    sessionId: v.id('sessions'),
+    statementId: v.id('statements'),
     claim: v.string(),
   },
-  handler: async (ctx: ActionCtx, { session, statement, claim }) => {
-    const { threadId } = await agent.createThread(ctx, { userId: session });
-    const response = await ctx.runAction(internal.agents.check.generate, {
-      threadId,
-      prompt: claim,
-    });
+  handler: async (ctx: ActionCtx, { sessionId, statementId, claim }) => {
+    const response = await generate(ctx, sessionId, claim);
     await ctx.runMutation(internal.statement.updateCheck, {
-      statement,
+      statementId,
       ...response,
     });
   },
 });
+
+export async function scheduleFactCheck(
+  ctx: MutationCtx,
+  sessionId: Id<'sessions'>,
+  statementId: Id<'statements'>,
+  claim: string,
+) {
+  const { ok, retryAfter } = await rateLimiter.limit(ctx, 'factCheck', {
+    key: sessionId,
+    reserve: true,
+  });
+
+  if (!ok || retryAfter === undefined) {
+    throw new Error('Rate limit exceeded for fact checking');
+  }
+
+  return await ctx.scheduler.runAfter(retryAfter, internal.agents.check.run, {
+    sessionId,
+    statementId,
+    claim,
+  });
+}
