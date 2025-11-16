@@ -14,10 +14,17 @@
     audioSource: AudioSourceSelection;
     websocket: string | undefined;
     waveform: AudioWaveform | undefined;
+    readonly suspendable?: boolean;
     onReady?: () => void;
   }
 
-  let { audioSource, websocket, waveform, onReady }: Props = $props();
+  let {
+    audioSource,
+    websocket,
+    waveform,
+    suspendable = $bindable(false),
+    onReady,
+  }: Props = $props();
 
   let source = $state<AudioFrameSource | null>(null);
   let socket = $state<WebSocket | null>(null);
@@ -40,6 +47,8 @@
             return;
           }
 
+          suspendable = source.suspendable;
+
           // Listen to level events
           source.addEventListener('level', ({ level }) =>
             waveform?.addLevel(level),
@@ -61,7 +70,7 @@
           // Listen to ended events
           source.addEventListener('ended', async () => {
             await source?.stop();
-            socket?.close();
+            closeSocket;
             source = null;
             socket = null;
           });
@@ -119,7 +128,7 @@
 
         // Cleanup
         return () => {
-          socket?.close();
+          closeSocket();
           socket = null;
         };
       });
@@ -130,18 +139,20 @@
   $effect(() => {
     if (source) {
       if (socket?.readyState === WebSocket.OPEN) {
-        source.resume();
+        source.resume?.();
       } else {
-        source.suspend();
+        source.suspend?.();
       }
     }
   });
 
-  export function suspend() {
-    socket?.close();
+  function closeSocket() {
+    if (socket) {
+      socket.close(1000);
+    }
   }
 
-  export function getPlaybackSpeed(): number {
-    return source?.speedMultiplier ?? 1.0;
+  export function suspend() {
+    closeSocket();
   }
 </script>

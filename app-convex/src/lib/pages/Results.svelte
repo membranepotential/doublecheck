@@ -50,6 +50,7 @@
   >(session?.state ?? 'loading');
 
   let waveform = $state<AudioWaveform>();
+  let suspendable = $state(false);
   let audioSessionHandler = $state<AudioSessionHandler>();
 
   // Share dialog for statements
@@ -87,7 +88,7 @@
       sessionState = 'resuming';
       await client.mutation(api.transcribe.live.create, {
         sessionId,
-        playbackSpeed: audioSessionHandler?.getPlaybackSpeed() ?? 1,
+        playbackSpeed: audioSource.playbackSpeed ?? 1.0,
       });
     } catch (error: any) {
       console.error('Failed to resume session:', error);
@@ -102,6 +103,15 @@
 </script>
 
 <WakeLock enabled={sessionState == 'running'} />
+
+<AudioSessionHandler
+  {audioSource}
+  {websocket}
+  {waveform}
+  {onReady}
+  bind:suspendable
+  bind:this={audioSessionHandler}
+/>
 
 <header
   class="grid grid-cols-3 items-center p-4 bg-card-bg/50 backdrop-blur border-b border-app-border"
@@ -194,20 +204,10 @@
     </div>
   {/if}
 
-  {#if session?.sourceType === 'live'}
+  {#if suspendable}
     <SessionControlButton {sessionState} onPause={pause} onResume={resume} />
   {/if}
 </main>
-
-{#if session?.sourceType === 'live'}
-  <AudioSessionHandler
-    {audioSource}
-    {websocket}
-    {waveform}
-    {onReady}
-    bind:this={audioSessionHandler}
-  />
-{/if}
 
 <!-- Share Dialog -->
 <ShareDialog bind:this={shareDialog} statement={currentShareStatement} />

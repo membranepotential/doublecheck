@@ -42,9 +42,13 @@ export abstract class AudioFrameSource extends TypedEventTarget<
   abstract start(): Promise<void>;
   abstract stop(): Promise<void>;
 
-  async suspend(): Promise<void> {}
-  async resume(): Promise<void> {}
+  suspend?(): Promise<void>;
+  resume?(): Promise<void>;
 
   abstract readonly isActive: boolean;
   abstract readonly speedMultiplier: number;
+
+  get suspendable(): boolean {
+    return this.suspend !== undefined && this.resume !== undefined;
+  }
 }

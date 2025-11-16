@@ -1,6 +1,7 @@
 <script lang="ts">
   type MicrophoneSelection = {
     type: 'microphone';
+    playbackSpeed?: number;
   };
 
   type FileSelection = {
