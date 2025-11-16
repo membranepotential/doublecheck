@@ -11,7 +11,6 @@
   import InsufficientCreditsModal from '$lib/components/modals/InsufficientCreditsModal.svelte';
   import RedeemCreditsModal from '$lib/components/modals/RedeemCreditsModal.svelte';
   import Sidebar from '$lib/components/Sidebar.svelte';
-  import { fetcher } from '$lib/fetcher';
   import Home from '$lib/pages/Home.svelte';
   import Results from '$lib/pages/Results.svelte';
   import { type PageProps } from './$types';
@@ -71,65 +70,19 @@
     }
   }
 
-  async function launchFileSession() {
-    if (audioSource.type !== 'file' || !audioSource.file) {
-      throw new Error('Select an audio file before launching the session.');
-    }
-
-    // Upload file to get audio duration
-    const formData = new FormData();
-    formData.append('audio', audioSource.file);
-    const xhr = await fetcher('/api/upload', {
-      method: 'POST',
-      body: formData,
-      onUploadProgress: ({ loaded, total }) => {
-        const progress = total ? (loaded / total) * 100 : 0;
-        console.log(`Upload progress: ${progress}%`);
-      },
-    });
-
-    const {
-      audio_url: audioUrl,
-      audio_metadata: { audio_duration: audioDurationSeconds },
-    } = JSON.parse(xhr.response);
-
-    const sessionId = await client.mutation(api.session.create, {
-      sourceType: 'recording',
-    });
-
-    await client.mutation(api.transcribe.recording.create, {
-      sessionId,
-      audioUrl,
-      audioDurationSeconds,
-    });
-
-    return sessionId;
-  }
-
-  async function launchLiveSession() {
-    if (audioSource.type !== 'microphone') {
-      throw new Error(
-        'Select microphone as audio source before launching live session.',
-      );
-    }
-
-    const sessionId = await client.mutation(api.session.create, {
-      sourceType: 'live',
-    });
-
-    await client.mutation(api.transcribe.live.create, { sessionId });
-
-    return sessionId;
-  }
-
   async function launchSession() {
+    if (audioSource.type === 'file' && !audioSource.file) {
+      throw new Error('No audio file selected.');
+    }
+
     isLaunching = true;
 
     try {
-      const sessionId =
-        audioSource.type === 'file'
-          ? await launchFileSession()
-          : await launchLiveSession();
+      const sessionId = await client.mutation(api.session.create, {
+        sourceType: 'live',
+      });
+
+      await client.mutation(api.transcribe.live.create, { sessionId });
 
       // Add session ID to URL
       const url = new URL(window.location.href);

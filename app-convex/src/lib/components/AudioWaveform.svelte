@@ -1,16 +1,48 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+
   interface Props {
-    levels?: number[];
+    intervalMs?: number;
     barCount?: number;
   }
 
-  let { levels = [], barCount = 5 }: Props = $props();
+  let { intervalMs = 200, barCount = 5 }: Props = $props();
+
+  // Completed levels that are displayed
+  let levels = $state<number[]>([]);
+
+  // Aggregator for next level (not displayed)
+  let nextLevels: number[] = [];
 
   export function addLevel(level: number) {
-    levels = [...levels, level];
+    nextLevels.push(level);
+  }
+
+  function calculateNextLevel() {
+    if (nextLevels.length > 0) {
+      const avgLevel =
+        nextLevels.reduce((sum, l) => sum + l, 0) / nextLevels.length;
+
+      // Convert to a more useful range (0-1) with some scaling
+      // Apply logarithmic scaling to better represent perceived loudness
+      const scaledLevel = Math.min(1, avgLevel * 10);
+      const logLevel = scaledLevel > 0 ? Math.log10(scaledLevel * 9 + 1) : 0;
+
+      return logLevel;
+    } else {
+      return 0;
+    }
+  }
+
+  function completeBin() {
+    levels = [...levels, calculateNextLevel()];
+
+    // Keep only the last barCount bins
     while (levels.length > barCount) {
       levels.shift();
     }
+
+    nextLevels = [];
   }
 
   // Create display levels by left-padding with zeros if needed
@@ -20,6 +52,21 @@
       padded.unshift(0);
     }
     return padded;
+  });
+
+  let intervalId: ReturnType<typeof setInterval> | null = null;
+
+  onMount(() => {
+    // Set up interval to complete bins periodically
+    intervalId = setInterval(() => {
+      completeBin();
+    }, intervalMs);
+
+    return () => {
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+      }
+    };
   });
 </script>
 

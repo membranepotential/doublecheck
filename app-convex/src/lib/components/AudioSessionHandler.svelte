@@ -1,6 +1,12 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { AudioSessionManager } from '$lib/audioSession.svelte';
+
+  import {
+    type AudioFrameSource,
+    FileSource,
+    MicrophoneSource,
+  } from '$lib/audio/sources';
+  import { sendWithBackpressure } from '$lib/audio/ws';
   import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
   import type AudioWaveform from '$lib/components/AudioWaveform.svelte';
 
@@ -13,77 +19,125 @@
 
   let { audioSource, websocket, waveform, onReady }: Props = $props();
 
-  const audioSessionManager = new AudioSessionManager();
-
-  audioSessionManager.addEventListener('connected', () => {
-    onReady?.();
-  });
+  let source = $state<AudioFrameSource | null>(null);
+  let socket = $state<WebSocket | null>(null);
+  let error = $state<string | null>(null);
 
   // Set audio source
   $effect(() => {
     if (audioSource) {
-      return untrack(() => {
-        audioSessionManager.setSource(audioSource);
-        return () => {
-          audioSessionManager.close();
-        };
-      });
-    }
-  });
-
-  // Handle level events and socket disconnection
-  $effect(() => {
-    if (audioSessionManager.source) {
-      audioSessionManager.source.addEventListener('level', (event) => {
-        const level = (event as MessageEvent).data.level;
-        waveform?.addLevel(level);
-      });
-
-      audioSessionManager.addEventListener('socketDisconnected', () => {
-        let counter = 0;
-
-        const afterDisconnect = () => {
-          waveform?.addLevel(0);
-          counter++;
-          if (counter < 5) {
-            setTimeout(afterDisconnect, 200);
+      untrack(async () => {
+        try {
+          // Create source
+          if (audioSource.type === 'microphone') {
+            source = new MicrophoneSource();
+          } else if (audioSource.type === 'file' && audioSource.file) {
+            source = new FileSource(audioSource.file, {
+              speedMultiplier: 2.0,
+              frameSize: 4096,
+            });
+          } else {
+            return;
           }
-        };
 
-        setTimeout(afterDisconnect, 200);
+          // Listen to level events
+          source.addEventListener('level', ({ level }) =>
+            waveform?.addLevel(level),
+          );
+
+          // Listen to frame events
+          source.addEventListener('frame', async ({ data }) => {
+            if (socket && socket.readyState === WebSocket.OPEN) {
+              await sendWithBackpressure(socket, data);
+            }
+          });
+
+          // Listen to error events
+          source.addEventListener('error', ({ message }) => {
+            error = message;
+            console.error('Audio source error:', error);
+          });
+
+          // Listen to ended events
+          source.addEventListener('ended', async () => {
+            await source?.stop();
+            socket?.close();
+            source = null;
+            socket = null;
+          });
+
+          // Start the source
+          await source.start();
+        } catch (err) {
+          error =
+            err instanceof Error ? err.message : 'Failed to initialize source';
+          console.error('Failed to initialize audio source:', err);
+        }
       });
+
+      // Cleanup
+      return () => {
+        source?.stop();
+        source = null;
+      };
     }
   });
 
-  // Connect when websocket becomes available
+  // Connect to WebSocket
   $effect(() => {
     if (websocket) {
       return untrack(() => {
-        audioSessionManager.connect(websocket);
-        console.log('Connected to websocket');
+        socket = new WebSocket(websocket);
 
-        return () => audioSessionManager.disconnect();
+        socket.onopen = () => {
+          console.log('WebSocket connected');
+          if (source) {
+            onReady?.();
+          }
+        };
+
+        socket.onerror = (err) => {
+          error = 'WebSocket error';
+          console.error('WebSocket error:', err);
+        };
+
+        socket.onclose = () => {
+          console.log('WebSocket closed');
+          socket = null;
+
+          // Add zero levels after disconnect for waveform fadeout
+          let counter = 0;
+          const afterDisconnect = () => {
+            waveform?.addLevel(0);
+            counter++;
+            if (counter < 5) {
+              setTimeout(afterDisconnect, 200);
+            }
+          };
+          setTimeout(afterDisconnect, 200);
+        };
+
+        // Cleanup
+        return () => {
+          socket?.close();
+          socket = null;
+        };
       });
     }
   });
 
-  // Resume audio source when source and socket ready
+  // Suspend/resume based on socket connection
   $effect(() => {
-    if (audioSessionManager.source) {
-      if (audioSessionManager.socket) {
-        audioSessionManager.source.resume();
+    if (source) {
+      if (socket?.readyState === WebSocket.OPEN) {
+        source.resume();
       } else {
-        audioSessionManager.source.suspend();
+        source.suspend();
       }
     }
   });
 
-  // Export manager for external access
-  export function getManager() {
-    return audioSessionManager;
-  }
-
   export function suspend() {
-    audioSessionManager.disconnect();
+    socket?.close();
   }
 </script>
