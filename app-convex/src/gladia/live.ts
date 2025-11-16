@@ -6,15 +6,20 @@ import { getCallbackURL, getRegion } from './utils';
 export async function initiate(
   sessionId: string,
   transcriptionId: string,
+  playbackSpeed?: number,
 ): Promise<InitStreamingResponse> {
+  // Adjust endpointing and maximum duration according to playback speed
+  const endpointing = config.endpointing / (playbackSpeed ?? 1);
+  const maximumDurationWithoutEndpointing =
+    config.maximumDurationWithoutEndpointing / (playbackSpeed ?? 1);
+
   const { data, error } = await client.POST(`/v2/live`, {
     params: {
       query: { region: getRegion() },
     },
     body: {
-      endpointing: config.endpointing,
-      maximum_duration_without_endpointing:
-        config.maximumDurationWithoutEndpointing,
+      endpointing,
+      maximum_duration_without_endpointing: maximumDurationWithoutEndpointing,
       language_config: {
         code_switching: config.codeSwitching,
         languages: config.languages,

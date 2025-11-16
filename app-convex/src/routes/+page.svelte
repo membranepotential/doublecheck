@@ -78,11 +78,13 @@
     isLaunching = true;
 
     try {
-      const sessionId = await client.mutation(api.session.create, {
-        sourceType: 'live',
-      });
+      const sessionId = await client.mutation(api.session.create, {});
 
-      await client.mutation(api.transcribe.live.create, { sessionId });
+      await client.mutation(api.transcribe.live.create, {
+        sessionId,
+        playbackSpeed:
+          audioSource.type === 'file' ? audioSource.playbackSpeed : undefined,
+      });
 
       // Add session ID to URL
       const url = new URL(window.location.href);

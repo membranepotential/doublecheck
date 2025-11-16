@@ -14,8 +14,9 @@ export interface FileSourceOptions {
 }
 
 export class FileSource extends AudioFrameSource {
+  readonly speedMultiplier: number;
+
   private file: File;
-  private speedMultiplier: number;
   private frameSize: number;
   private processedBuffer: Int16Array | null = null;
   private isStreaming: boolean = false;

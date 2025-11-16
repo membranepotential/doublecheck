@@ -12,6 +12,8 @@ import {
 } from './AudioFrameSource';
 
 export class MicrophoneSource extends AudioFrameSource {
+  readonly speedMultiplier: number = 1.0;
+
   private audioContext: AudioContext | null = null;
   private mediaStream: MediaStream | null = null;
   private sourceNode: MediaStreamAudioSourceNode | null = null;

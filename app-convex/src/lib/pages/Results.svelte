@@ -82,10 +82,13 @@
     audioSessionHandler?.suspend();
   }
 
-  async function resume() {
+  export async function resume() {
     try {
       sessionState = 'resuming';
-      await client.mutation(api.transcribe.live.create, { sessionId });
+      await client.mutation(api.transcribe.live.create, {
+        sessionId,
+        playbackSpeed: audioSessionHandler?.getPlaybackSpeed() ?? 1,
+      });
     } catch (error: any) {
       console.error('Failed to resume session:', error);
       sessionState = 'paused';

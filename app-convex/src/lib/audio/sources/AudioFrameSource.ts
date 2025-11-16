@@ -46,4 +46,5 @@ export abstract class AudioFrameSource extends TypedEventTarget<
   async resume(): Promise<void> {}
 
   abstract readonly isActive: boolean;
+  abstract readonly speedMultiplier: number;
 }

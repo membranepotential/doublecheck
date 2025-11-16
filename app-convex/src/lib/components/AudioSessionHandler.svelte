@@ -33,7 +33,7 @@
             source = new MicrophoneSource();
           } else if (audioSource.type === 'file' && audioSource.file) {
             source = new FileSource(audioSource.file, {
-              speedMultiplier: 2.0,
+              speedMultiplier: audioSource.playbackSpeed ?? 1,
               frameSize: 4096,
             });
           } else {
@@ -139,5 +139,9 @@
 
   export function suspend() {
     socket?.close();
+  }
+
+  export function getPlaybackSpeed(): number {
+    return source?.speedMultiplier ?? 1.0;
   }
 </script>

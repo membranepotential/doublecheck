@@ -11,8 +11,8 @@ import {
 } from './utils';
 
 export const create = mutation({
-  args: { sessionId: v.id('sessions') },
-  handler: async (ctx, { sessionId }) => {
+  args: { sessionId: v.id('sessions'), playbackSpeed: v.optional(v.number()) },
+  handler: async (ctx, { sessionId, playbackSpeed }) => {
     const session = await authorizeSession(ctx, sessionId);
 
     if (session.sourceType !== 'live') {
@@ -45,6 +45,7 @@ export const create = mutation({
     await ctx.scheduler.runAfter(0, internal.transcribe.live.init, {
       sessionId,
       transcriptionId,
+      playbackSpeed,
     });
 
     return transcriptionId;
@@ -55,11 +56,13 @@ export const init = internalAction({
   args: {
     sessionId: v.id('sessions'),
     transcriptionId: v.id('transcriptions'),
+    playbackSpeed: v.optional(v.number()),
   },
-  handler: async (ctx, { sessionId, transcriptionId }) => {
+  handler: async (ctx, { sessionId, transcriptionId, playbackSpeed }) => {
     const { id: gladiaId, url } = await gladia.live.initiate(
       sessionId,
       transcriptionId,
+      playbackSpeed,
     );
     await ctx.runMutation(internal.transcribe.update.afterStart, {
       transcriptionId,

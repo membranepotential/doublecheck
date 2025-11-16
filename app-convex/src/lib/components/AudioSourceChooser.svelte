@@ -6,6 +6,7 @@
   type FileSelection = {
     type: 'file';
     file: File | null;
+    playbackSpeed?: number;
   };
 
   export type AudioSourceSelection = MicrophoneSelection | FileSelection;
@@ -20,7 +21,7 @@
 
   function toggleSource() {
     if (value.type === 'microphone') {
-      value = { type: 'file', file: null };
+      value = { type: 'file', file: null, playbackSpeed: 2.0 };
     } else {
       value = { type: 'microphone' };
     }

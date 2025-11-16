@@ -18,9 +18,8 @@ import {
 } from './transcribe/utils';
 
 export const create = mutation({
-  args: { sourceType: vSourceType },
   returns: v.id('sessions'),
-  handler: async (ctx, { sourceType }): Promise<Id<'sessions'>> => {
+  handler: async (ctx): Promise<Id<'sessions'>> => {
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
       throw new Error('Unauthenticated');
@@ -36,7 +35,7 @@ export const create = mutation({
 
     const session = await ctx.runMutation(internal.session.insert, {
       user: user._id,
-      sourceType,
+      sourceType: 'live',
     });
 
     return session;
