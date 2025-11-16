@@ -27,7 +27,7 @@
     audioSource: AudioSourceSelection;
     onReady?: () => void;
     exit: () => void;
-    onInsufficientCredits?: (required: number) => void;
+    onInsufficientCredits?: (required?: number) => void;
   }
 
   let { sessionId, audioSource, onReady, exit, onInsufficientCredits }: Props =
@@ -96,7 +96,7 @@
 
       // Check if error is a ConvexError about insufficient credits
       if (error.data?.message === 'Insufficient credits') {
-        onInsufficientCredits?.(1);
+        onInsufficientCredits?.();
       }
     }
   }

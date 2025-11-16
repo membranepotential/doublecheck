@@ -35,11 +35,6 @@
     isSidebarExpanded ? 'md:ml-80' : 'ml-0 md:ml-12',
   );
 
-  let requiredCredits = $state(0);
-  let sessionType = $derived<'live' | 'recording'>(
-    audioSource.type === 'microphone' ? 'live' : 'recording',
-  );
-
   const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
   let currentUser = $derived(
     currentUserResponse.data ?? data.currentUser ?? null,
@@ -78,25 +73,26 @@
     isLaunching = true;
 
     try {
+      // Create session
       const sessionId = await client.mutation(api.session.create, {});
-
-      await client.mutation(api.transcribe.live.create, {
-        sessionId,
-        playbackSpeed:
-          audioSource.type === 'file' ? audioSource.playbackSpeed : undefined,
-      });
 
       // Add session ID to URL
       const url = new URL(window.location.href);
       url.searchParams.set('session', sessionId);
       await goto(url.pathname + url.search, { replaceState: false });
+
+      // Start transcription
+      await client.mutation(api.transcribe.live.create, {
+        sessionId,
+        playbackSpeed:
+          audioSource.type === 'file' ? audioSource.playbackSpeed : undefined,
+      });
     } catch (error: any) {
       console.error('Failed to create session:', error);
       isLaunching = false;
 
       // Check if error is a ConvexError about insufficient credits
       if (error.data?.message === 'Insufficient credits') {
-        requiredCredits = error.data.required ?? 1;
         insufficientCreditsModal.open();
       }
     }
@@ -106,28 +102,27 @@
     isLaunching = false;
   }
 
-  function handleSessionSelect(sessionId: Id<'sessions'>) {
+  async function handleSessionSelect(sessionId: Id<'sessions'>) {
     // Add session ID to URL
     const url = new URL(window.location.href);
     url.searchParams.set('session', sessionId);
-    goto(url.pathname + url.search, { replaceState: false });
+    await goto(url.pathname + url.search, { replaceState: false });
   }
 
-  function exitSession() {
+  async function exitSession() {
     isLaunching = false;
 
     // Clear session ID from URL
     const url = new URL(window.location.href);
     url.searchParams.delete('session');
-    goto(url.pathname + url.search, { replaceState: false });
+    await goto(url.pathname + url.search, { replaceState: false });
   }
 
   function openRedeemCreditsModal() {
     redeemCreditsModal.open();
   }
 
-  function onInsufficientCredits(required: number) {
-    requiredCredits = required;
+  function onInsufficientCredits() {
     insufficientCreditsModal.open();
   }
 </script>
@@ -144,8 +139,6 @@
 <InsufficientCreditsModal
   bind:this={insufficientCreditsModal}
   availableCredits={balance ?? 0}
-  {requiredCredits}
-  {sessionType}
   onRedeemCredits={openRedeemCreditsModal}
 />
 

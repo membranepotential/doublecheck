@@ -3,17 +3,11 @@
 
   interface Props {
     availableCredits: number;
-    requiredCredits: number;
-    sessionType: 'live' | 'recording';
+    requiredCredits?: number;
     onRedeemCredits?: () => void;
   }
 
-  let {
-    availableCredits,
-    requiredCredits,
-    sessionType,
-    onRedeemCredits,
-  }: Props = $props();
+  let { availableCredits, requiredCredits, onRedeemCredits }: Props = $props();
 
   let modal: Modal;
 
@@ -38,7 +32,7 @@
 <Modal bind:this={modal} title="Insufficient Credits">
   <div class="space-y-4">
     <div class="text-stone-300 font-afacad">
-      {#if sessionType === 'recording'}
+      {#if requiredCredits !== undefined}
         <p class="mb-3">
           You don't have enough credits to process this recording. The audio
           file is approximately <strong class="text-white"
@@ -64,26 +58,29 @@
             >{Math.floor(availableCredits)} minutes</span
           >
         </div>
-        <div class="flex justify-between">
-          <span>Required credits:</span>
-          <span class="text-white font-medium"
-            >{Math.floor(requiredCredits)} minute{Math.floor(
-              requiredCredits,
-            ) !== 1
-              ? 's'
-              : ''}</span
-          >
-        </div>
-        <div class="border-t border-stone-700 pt-2 mt-2 flex justify-between">
-          <span>Credits needed:</span>
-          <span class="text-yellow-400 font-medium"
-            >{Math.ceil(requiredCredits - availableCredits)} minute{Math.ceil(
-              requiredCredits - availableCredits,
-            ) !== 1
-              ? 's'
-              : ''}</span
-          >
-        </div>
+
+        {#if requiredCredits !== undefined}
+          <div class="flex justify-between">
+            <span>Required credits:</span>
+            <span class="text-white font-medium"
+              >{Math.floor(requiredCredits)} minute{Math.floor(
+                requiredCredits,
+              ) !== 1
+                ? 's'
+                : ''}</span
+            >
+          </div>
+          <div class="border-t border-stone-700 pt-2 mt-2 flex justify-between">
+            <span>Credits needed:</span>
+            <span class="text-yellow-400 font-medium"
+              >{Math.ceil(requiredCredits - availableCredits)} minute{Math.ceil(
+                requiredCredits - availableCredits,
+              ) !== 1
+                ? 's'
+                : ''}</span
+            >
+          </div>
+        {/if}
       </div>
     </div>
 

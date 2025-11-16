@@ -15,12 +15,6 @@ export const create = mutation({
   handler: async (ctx, { sessionId, playbackSpeed }) => {
     const session = await authorizeSession(ctx, sessionId);
 
-    if (session.sourceType !== 'live') {
-      throw new Error(
-        'Can create live transcription only for session with sourceType="live"',
-      );
-    }
-
     const current = await getCurrentTranscription(ctx, sessionId);
     if (current && !current.completedAt) {
       // Have an active transcription session already
@@ -32,10 +26,7 @@ export const create = mutation({
     // Check if user has credits available for live transcription
     const balance = await calculateUserBalance(ctx, session.user);
     if (balance <= 0) {
-      throw new ConvexError({
-        message: 'Insufficient credits',
-        required: 1,
-      });
+      throw new ConvexError({ message: 'Insufficient credits' });
     }
 
     const transcriptionId = await ctx.db.insert('transcriptions', {

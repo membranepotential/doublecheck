@@ -1,6 +1,5 @@
-import { ConvexError, v } from 'convex/values';
+import { v } from 'convex/values';
 
-import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import {
   internalMutation,
@@ -10,11 +9,9 @@ import {
 } from './_generated/server';
 
 import { authComponent } from './auth';
-import { calculateUserBalance } from './credit';
-import { vSourceType } from './schema';
 import {
-  list as listTranscriptions,
   calculateBillingTime,
+  list as listTranscriptions,
 } from './transcribe/utils';
 
 export const create = mutation({
@@ -25,27 +22,7 @@ export const create = mutation({
       throw new Error('Unauthenticated');
     }
 
-    const credit = await calculateUserBalance(ctx, user._id);
-    if (credit <= 0) {
-      throw new ConvexError({
-        message: 'Insufficient credits',
-        required: 1,
-      });
-    }
-
-    const session = await ctx.runMutation(internal.session.insert, {
-      user: user._id,
-      sourceType: 'live',
-    });
-
-    return session;
-  },
-});
-
-export const insert = internalMutation({
-  args: { user: v.string(), sourceType: vSourceType },
-  handler: async (ctx, { user, sourceType }) => {
-    return await ctx.db.insert('sessions', { user, sourceType });
+    return await ctx.db.insert('sessions', { user: user._id });
   },
 });
 
