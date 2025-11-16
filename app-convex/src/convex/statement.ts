@@ -14,12 +14,13 @@ export type Statement = Doc<'statements'>;
 async function create(
   ctx: MutationCtx,
   session: Id<'sessions'>,
-  { topic, claim }: { topic: string; claim: string },
+  { topic, claim, before }: { topic: string; claim: string; before: number },
 ) {
   const statementId = await ctx.db.insert('statements', {
     session,
     topic,
     claim,
+    before,
   });
   await ctx.scheduler.runAfter(0, internal.agents.check.run, {
     sessionId: session,
@@ -32,6 +33,7 @@ async function create(
 export const createMany = internalMutation({
   args: {
     session: v.id('sessions'),
+    before: v.number(),
     statements: v.array(
       v.object({
         topic: v.string(),
@@ -39,9 +41,9 @@ export const createMany = internalMutation({
       }),
     ),
   },
-  handler: async (ctx, { session, statements }) => {
+  handler: async (ctx, { session, before, statements }) => {
     for (const statement of statements) {
-      await create(ctx, session, statement);
+      await create(ctx, session, { ...statement, before });
     }
   },
 });

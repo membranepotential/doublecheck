@@ -33,7 +33,7 @@
             source = new MicrophoneSource();
           } else if (audioSource.type === 'file' && audioSource.file) {
             source = new FileSource(audioSource.file, {
-              speedMultiplier: audioSource.playbackSpeed ?? 1,
+              speedMultiplier: audioSource.playbackSpeed ?? 1.0,
               frameSize: 4096,
             });
           } else {

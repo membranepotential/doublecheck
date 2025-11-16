@@ -49,6 +49,7 @@ export const statementSchema = {
   session: v.id('sessions'),
   topic: v.string(),
   claim: v.string(),
+  before: v.optional(v.number()),
   check: v.optional(
     v.object({
       factual: v.union(

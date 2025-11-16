@@ -4,7 +4,7 @@ import { v } from 'convex/values';
 import { z } from 'zod';
 
 import { internal } from '../_generated/api';
-import { type Id } from '../_generated/dataModel';
+import type { Id, Doc } from '../_generated/dataModel';
 import { internalAction, type MutationCtx } from '../_generated/server';
 import rateLimiter from '../rateLimiter';
 import { usage } from './usage';
@@ -56,6 +56,71 @@ const schema = z.object({
     .describe('list of extracted statements'),
 });
 
+function getStatementsAtTime(
+  statements: Doc<'statements'>[],
+  start: number,
+  end: number,
+) {
+  return statements.filter(
+    (statement) =>
+      (statement.before ?? Infinity) > start &&
+      (statement.before ?? Infinity) <= end,
+  );
+}
+
+function captionsToMessage(captions: Doc<'captions'>[]): ModelMessage {
+  return {
+    role: 'user',
+    content: [{ type: 'text', text: captions.map((c) => c.text).join(' ') }],
+  };
+}
+
+function statementsToMessage(statements: Doc<'statements'>[]): ModelMessage {
+  return {
+    role: 'assistant',
+    content: [
+      {
+        type: 'text',
+        text: JSON.stringify({
+          statements: statements.map((statement) => ({
+            topic: statement.topic,
+            claim: statement.claim,
+          })),
+        }),
+      },
+    ],
+  };
+}
+
+function reconstructMessages(
+  captions: Doc<'captions'>[],
+  statements: Doc<'statements'>[],
+) {
+  const messages: ModelMessage[] = [];
+  let time = 0;
+  let nextCaptions: Doc<'captions'>[] = [];
+  for (const caption of captions) {
+    nextCaptions.push(caption);
+
+    // Find statements that occur before the end of this caption
+    const nextStatements = getStatementsAtTime(statements, time, caption.end);
+
+    // If captions have statements, append a user/assistant message pair
+    if (nextStatements.length > 0) {
+      messages.push(captionsToMessage(nextCaptions));
+      messages.push(statementsToMessage(nextStatements));
+
+      nextCaptions = [];
+      time = caption.end;
+    }
+  }
+
+  // Append unprocessed captions
+  messages.push(captionsToMessage(nextCaptions));
+
+  return messages;
+}
+
 export const extract = internalAction({
   args: { sessionId: v.id('sessions') },
   handler: async (ctx, { sessionId }) => {
@@ -66,16 +131,8 @@ export const extract = internalAction({
       session: sessionId,
     });
 
-    const transcript = captions.map((c) => c.text).join('\n');
-    const messages: ModelMessage[] = [
-      {
-        role: 'user',
-        content: [
-          { type: 'text', text: transcript },
-          { type: 'text', text: JSON.stringify({ statements }) },
-        ],
-      },
-    ];
+    const messages = reconstructMessages(captions, statements);
+    // console.debug('Statement extraction', messages);
 
     const response = await generateObject({
       model: anthropic.chat('claude-haiku-4-5'),
@@ -87,6 +144,7 @@ export const extract = internalAction({
 
     await ctx.runMutation(internal.statement.createMany, {
       session: sessionId,
+      before: captions[captions.length - 1].end,
       statements: response.object?.statements ?? [],
     });
 
