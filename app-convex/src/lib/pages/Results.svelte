@@ -177,12 +177,7 @@
                 class:!bg-[#1f1f1f]={selectedStatement?._id === statement._id}
                 onclick={() => openStatementDetail(statement)}
               >
-                <ResultRow
-                  {statement}
-                  onShareClick={openShareDialog}
-                  onStatementClick={() => {}}
-                  compact={true}
-                />
+                <ResultRow {statement} />
               </button>
             </div>
           {/each}

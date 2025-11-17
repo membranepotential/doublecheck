@@ -1,28 +1,13 @@
 <script lang="ts">
-  import { slide } from 'svelte/transition';
-
   import type { Doc } from '$convex/_generated/dataModel.js';
 
   type ResultStatus = 'processing' | 'confirmed' | 'refuted' | 'conflicting';
 
   interface Props {
     statement: Doc<'statements'>;
-    expanded?: boolean;
-    compact?: boolean;
-    onShareClick?: (statement: Doc<'statements'>) => void;
-    onStatementClick?: (statement: Doc<'statements'>) => void;
   }
 
-  let {
-    statement,
-    expanded = $bindable(false),
-    compact = false,
-    onShareClick,
-    onStatementClick,
-  }: Props = $props();
-
-  type ExpandState = 'closed' | 'explanation' | 'sources';
-  let expandState = $state<ExpandState>('closed');
+  let { statement }: Props = $props();
 
   // Helper function to get status badge styling
   function getStatusBadge(status: string) {
@@ -72,55 +57,11 @@
   );
 
   const statusBadge = $derived(getStatusBadge(status));
-  const sources = $derived(statement?.check?.sources?.length ?? 0);
-  const explanation = $derived(statement?.check?.conclusion ?? '');
-  const canExpand = $derived(
-    status !== 'processing' && explanation && explanation.length > 0,
-  );
-  const hasSources = $derived(sources > 0);
-
-  // Function to extract domain from URL
-  function getDomain(url: string): string {
-    try {
-      return new URL(url).hostname.replace('www.', '');
-    } catch {
-      return url;
-    }
-  }
-
-  // Function to get badge styling based on corroboration
-  function getCorroborationBadge(corroboration: string) {
-    switch (corroboration) {
-      case 'confirms':
-        return {
-          class: 'bg-green-300/60 text-black border border-green-600/30',
-          label: 'Confirms',
-        };
-      case 'refutes':
-        return {
-          class: 'bg-red-300 text-black',
-          label: 'Refutes',
-        };
-      case 'uncertain':
-        return {
-          class: 'text-yellow-500/70',
-          label: 'Unclear',
-        };
-      default:
-        return {
-          class: 'text-gray-400',
-          label: 'Unknown',
-        };
-    }
-  }
 </script>
 
 <!-- Statement Card -->
 <div
-  class="bg-[#21222a] flex flex-col gap-[10px] px-[16px] py-[12px] rounded-[4px] {onStatementClick
-    ? 'cursor-pointer hover:bg-[#25262e] transition-colors'
-    : ''}"
-  onclick={() => onStatementClick?.(statement)}
+  class="bg-[#21222a] flex flex-col gap-[10px] px-[16px] py-[12px] rounded-[4px]"
 >
   <div class="flex gap-[10px] items-start w-full">
     <div class="flex flex-col flex-1 min-w-0">
