@@ -1,8 +1,6 @@
-import type { GenerateObjectResult } from 'ai';
-
 import { internal } from '../_generated/api';
-import { Id } from '../_generated/dataModel';
-import { ActionCtx, internalMutation } from '../_generated/server';
+import { type Id } from '../_generated/dataModel';
+import { type ActionCtx, internalMutation } from '../_generated/server';
 import { usageSchema } from '../schema';
 
 interface CacheCreation {

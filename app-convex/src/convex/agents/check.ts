@@ -7,7 +7,7 @@ import { internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
 import {
   type ActionCtx,
-  MutationCtx,
+  type MutationCtx,
   internalAction,
 } from '../_generated/server';
 import rateLimiter from '../rateLimiter';

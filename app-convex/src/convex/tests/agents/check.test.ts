@@ -30,15 +30,18 @@ describe('fact checking agent', () => {
     // Manually update with check data to test the data structure
     await client.mutation(internal.statement.updateCheck, {
       statementId,
-      factual: 'confirmed',
-      conclusion: 'The Eiffel Tower is located in Paris, France.',
-      sources: [
-        {
-          url: 'https://example.com/source1',
-          summary: 'Confirms the location.',
-          corroboration: 'confirms',
-        },
-      ],
+      check: {
+        factual: 'confirmed',
+        conclusion: 'The Eiffel Tower is located in Paris, France.',
+        sources: [
+          {
+            url: 'https://example.com/source1',
+            title: 'Eiffel Tower Information',
+            summary: 'Confirms the location.',
+            corroboration: 'confirms',
+          },
+        ],
+      },
     });
 
     // Verify the statement was updated with fact check results
@@ -71,15 +74,18 @@ describe('fact checking agent', () => {
 
       await client.mutation(internal.statement.updateCheck, {
         statementId,
-        factual: state,
-        conclusion: `This is ${state}.`,
-        sources: [
-          {
-            url: 'https://example.com',
-            summary: 'Test source',
-            corroboration: state === 'confirmed' ? 'confirms' : 'refutes',
-          },
-        ],
+        check: {
+          factual: state,
+          conclusion: `This is ${state}.`,
+          sources: [
+            {
+              url: 'https://example.com',
+              title: 'Test Source',
+              summary: 'Test source',
+              corroboration: state === 'confirmed' ? 'confirms' : 'refutes',
+            },
+          ],
+        },
       });
 
       const statement = await client.run(async (ctx) => {
@@ -113,9 +119,11 @@ describe('fact checking agent', () => {
 
     await client.mutation(internal.statement.updateCheck, {
       statementId,
-      factual: 'uncertain',
-      conclusion: 'Mixed evidence from sources.',
-      sources,
+      check: {
+        factual: 'uncertain',
+        conclusion: 'Mixed evidence from sources.',
+        sources,
+      },
     });
 
     const statement = await client.run(async (ctx) => {
@@ -209,16 +217,19 @@ describe('fact checking agent', () => {
 
     await client.mutation(internal.statement.updateCheck, {
       statementId,
-      factual: 'confirmed',
-      conclusion:
-        'This is a valid conclusion explaining the fact check result.',
-      sources: [
-        {
-          url: 'https://example.com',
-          summary: 'Test source summary.',
-          corroboration: 'confirms',
-        },
-      ],
+      check: {
+        factual: 'confirmed',
+        conclusion:
+          'This is a valid conclusion explaining the fact check result.',
+        sources: [
+          {
+            url: 'https://example.com',
+            title: 'Test Source',
+            summary: 'Test source summary.',
+            corroboration: 'confirms',
+          },
+        ],
+      },
     });
 
     const statement = await client.run(async (ctx) => {

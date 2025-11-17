@@ -195,7 +195,6 @@
           <div class="flex-1 overflow-y-auto">
             <StatementDetailView
               statement={selectedStatement}
-              {sessionId}
               onClose={closeStatementDetail}
               inline={true}
             />

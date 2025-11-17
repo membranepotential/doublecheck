@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+
   interface Topic {
     name: string;
     description: string;
@@ -46,7 +48,6 @@
   let containerRef: HTMLDivElement;
   let scrollContainer: HTMLDivElement;
   let isScrolling = $state(false);
-  let itemWidths = $state<number[]>([]);
 
   // Derived values
   const activeTopic = $derived(coreTopics[activeIndex % coreTopics.length]);
@@ -80,12 +81,7 @@
     activeIndex = targetIndex;
 
     const positions = calculatePositions();
-    const containerWidth = containerRef.offsetWidth;
     const targetPosition = positions[targetIndex] || 0;
-
-    // Get the target button element to calculate its width
-    const targetButton = scrollContainer.children[targetIndex] as HTMLElement;
-    const buttonWidth = targetButton ? targetButton.offsetWidth : 0;
 
     // Align the left edge of the active item with the left edge of the description text
     // Account for container padding (20px on mobile, 100px on desktop)
@@ -153,7 +149,7 @@
   }
 
   // Initialize scroll position on mount
-  import { onMount } from 'svelte';
+
   onMount(() => {
     setTimeout(() => {
       if (scrollContainer && containerRef) {
@@ -171,13 +167,13 @@
 <!-- Topics Slider Section -->
 <section
   class="relative flex flex-col border-t overflow-hidden border-gray-600 border-b gap-[60px] items-start justify-center px-[20px] lg:px-[100px] py-24 w-full"
-  tabindex="0">
-
+  tabindex="-1"
+>
   <!-- Dark Grid Lines Background - Barely Visible -->
   <div
     class="absolute inset-0 z-0 opacity-30"
     style="background-image: linear-gradient(to right, #262626 1px, transparent 1px), linear-gradient(to bottom, #262626 1px, transparent 1px); background-size: 20px 20px;"
-  />
+  ></div>
 
   <!-- Content with higher z-index -->
   <div class="relative z-10 w-full">

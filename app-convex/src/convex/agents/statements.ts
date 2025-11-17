@@ -4,7 +4,7 @@ import { v } from 'convex/values';
 import { z } from 'zod';
 
 import { internal } from '../_generated/api';
-import type { Id, Doc } from '../_generated/dataModel';
+import type { Doc, Id } from '../_generated/dataModel';
 import { internalAction, type MutationCtx } from '../_generated/server';
 import rateLimiter from '../rateLimiter';
 import { usage } from './usage';

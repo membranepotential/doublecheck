@@ -264,7 +264,7 @@
           <ul class="space-y-2">
             <li>
               <a
-                href="#"
+                href="#api"
                 class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
               >
                 API Documentation
@@ -272,7 +272,7 @@
             </li>
             <li>
               <a
-                href="#"
+                href="#privacy"
                 class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
               >
                 Privacy Policy
@@ -280,7 +280,7 @@
             </li>
             <li>
               <a
-                href="#"
+                href="#tos"
                 class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
               >
                 Terms of Service
@@ -297,7 +297,7 @@
           <ul class="space-y-2">
             <li>
               <a
-                href="#"
+                href="#support"
                 class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
               >
                 Support
@@ -305,7 +305,7 @@
             </li>
             <li>
               <a
-                href="#"
+                href="#feedback"
                 class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
               >
                 Feedback
@@ -313,7 +313,7 @@
             </li>
             <li>
               <a
-                href="#"
+                href="#contact"
                 class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
               >
                 Contact Us
@@ -331,7 +331,7 @@
           </p>
           <div class="flex space-x-6">
             <a
-              href="#"
+              href="#twitter"
               class="text-app-secondary hover:text-[#d2d2d2] transition-colors"
               aria-label="Twitter"
             >
@@ -347,7 +347,7 @@
               </svg>
             </a>
             <a
-              href="#"
+              href="#github"
               class="text-app-secondary hover:text-[#d2d2d2] transition-colors"
               aria-label="GitHub"
             >
@@ -365,7 +365,7 @@
               </svg>
             </a>
             <a
-              href="#"
+              href="#external"
               class="text-app-secondary hover:text-[#d2d2d2] transition-colors"
               aria-label="External Link"
             >
