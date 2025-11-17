@@ -2,6 +2,7 @@
 
 import { convexTest } from 'convex-test';
 import { test as baseTest } from 'vitest';
+import { register as registerRateLimiter } from '@convex-dev/rate-limiter/test';
 
 import { internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
@@ -27,11 +28,14 @@ interface ConvexTestContext {
 export const test = baseTest.extend<ConvexTestContext>({
   client: async ({}, use) => {
     const client = convexTest(schema, import.meta.glob('../**/!(*.*.*)*.*s'));
+
     client.registerComponent(
       'betterAuth',
       authSchema,
       import.meta.glob('../betterAuth/**/!(*.*.*)*.*s'),
     );
+    registerRateLimiter(client, 'rateLimiter');
+
     await use(client);
   },
   user: async ({ client }, use) => {
@@ -70,7 +74,6 @@ export const test = baseTest.extend<ConvexTestContext>({
   session: async ({ client, user }, use) => {
     const sessionId = await client.mutation(internal.session.insert, {
       user: user.id,
-      sourceType: 'live',
     });
     await use(sessionId);
   },

@@ -26,6 +26,13 @@ export const create = mutation({
   },
 });
 
+export const insert = internalMutation({
+  args: { user: v.string() },
+  handler: async (ctx, { user }) => {
+    return await ctx.db.insert('sessions', { user });
+  },
+});
+
 export const delete_ = internalMutation({
   args: { id: v.id('sessions') },
   handler: async (ctx, { id }) => {
