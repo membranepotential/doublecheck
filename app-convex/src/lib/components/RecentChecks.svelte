@@ -3,13 +3,14 @@
   import { api } from '$convex/_generated/api';
   import type { Statement } from '$convex/statement';
   import { goto } from '$app/navigation';
-  import { onMount } from 'svelte';
 
-  // Responsive state
-  let isMobile = $state(false);
+  let innerWidth = $state<number>(window.innerWidth);
+  let isMobile = $derived(innerWidth < 768);
   let limit = $derived(isMobile ? 4 : 6);
 
-  const recentStatementsResponse = useQuery(api.statement.getRecent, { limit });
+  const recentStatementsResponse = useQuery(api.statement.getRecent, () => ({
+    limit,
+  }));
   let statements = $derived(recentStatementsResponse?.data ?? []);
 
   function getStatusBadge(statement: Statement) {
@@ -110,21 +111,9 @@
   function handleStatementClick(statementId: string) {
     goto(`/fact/${statementId}`);
   }
-
-  // Check if mobile on mount and window resize
-  onMount(() => {
-    const checkMobile = () => {
-      isMobile = window.innerWidth < 768;
-    };
-
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-
-    return () => {
-      window.removeEventListener('resize', checkMobile);
-    };
-  });
 </script>
+
+<svelte:window bind:innerWidth />
 
 <!-- Recent Checks Section -->
 <div class="flex gap-[10px] items-start justify-center w-full px-[20px] py-0">
