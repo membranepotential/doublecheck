@@ -11,10 +11,9 @@
   import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
   import AudioWaveform from '$lib/components/AudioWaveform.svelte';
   import CaptionTicker from '$lib/components/CaptionTicker.svelte';
-  import FactCounter from '$lib/components/FactCounter.svelte';
   import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
-  import ShareDialog from '$lib/components/modals/ShareDialog.svelte';
   import EndSessionDialog from '$lib/components/modals/EndSessionDialog.svelte';
+  import ShareDialog from '$lib/components/modals/ShareDialog.svelte';
   import ResultRow from '$lib/components/ResultRow.svelte';
   import SessionTopNavbar from '$lib/components/SessionTopNavbar.svelte';
   import StatementDetailView from '$lib/components/StatementDetailView.svelte';

@@ -7,11 +7,10 @@
   import type { Id } from '$convex/_generated/dataModel.js';
 
   import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
+  import FullScreenLoader from '$lib/components/FullScreenLoader.svelte';
   import AuthModal from '$lib/components/modals/AuthModal.svelte';
   import InsufficientCreditsModal from '$lib/components/modals/InsufficientCreditsModal.svelte';
   import RedeemCreditsModal from '$lib/components/modals/RedeemCreditsModal.svelte';
-  import Sidebar from '$lib/components/Sidebar.svelte';
-  import FullScreenLoader from '$lib/components/FullScreenLoader.svelte';
   import Home from '$lib/pages/Home.svelte';
   import Results from '$lib/pages/Results.svelte';
   import { type PageProps } from './$types';
@@ -55,10 +54,6 @@
   let insufficientCreditsModal: InsufficientCreditsModal;
   let redeemCreditsModal: RedeemCreditsModal;
   let signInCallback = $state<(() => void) | undefined>(undefined);
-  let isSidebarExpanded = $state(false);
-  const sidebarMargin = $derived(
-    isSidebarExpanded ? 'md:ml-80' : 'ml-0 md:ml-12',
-  );
 
   const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
   let currentUser = $derived(
@@ -240,8 +235,6 @@
 </script>
 
 <FullScreenLoader visible={isTransitioning} message={loaderMessage} />
-
-<!-- Sidebar removed from session view for new design -->
 
 <AuthModal bind:this={authModal} {currentUser} onSignIn={signInCallback} />
 
