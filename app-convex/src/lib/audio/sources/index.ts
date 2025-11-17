@@ -14,3 +14,15 @@ export type FileSelection = {
 };
 
 export type AudioSourceSelection = MicrophoneSelection | FileSelection;
+
+// Scenario types
+export type SessionScenario =
+  | 'free'
+  | 'consultation'
+  | 'second-opinion'
+  | 'exam-prep';
+
+export interface SessionConfiguration {
+  audioSource: AudioSourceSelection;
+  scenario: SessionScenario;
+}

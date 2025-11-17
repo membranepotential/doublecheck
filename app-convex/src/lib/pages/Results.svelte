@@ -8,7 +8,7 @@
   import type { Id } from '$convex/_generated/dataModel.js';
 
   import AudioSessionHandler from '$lib/components/session/AudioSessionHandler.svelte';
-  import type { AudioSourceSelection } from '$lib/components/home/AudioSourceChooser.svelte';
+  import type { AudioSourceSelection } from '$lib/audio/sources';
   import AudioWaveform from '$lib/components/session/AudioWaveform.svelte';
   import CaptionTicker from '$lib/components/session/CaptionTicker.svelte';
   import LoadingAnimation from '$lib/components/session/LoadingAnimation.svelte';

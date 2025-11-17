@@ -2,8 +2,7 @@
   import { authClient } from '$lib/auth-client';
   import Modal from './Modal.svelte';
 
-  let modal: Modal;
-
+  let isOpen = $state(false);
   let currentPassword = $state('');
   let newPassword = $state('');
   let confirmPassword = $state('');
@@ -12,16 +11,16 @@
   let successMessage = $state('');
 
   export function open() {
-    modal.open();
+    isOpen = true;
   }
 
   export function close() {
     resetForm();
-    modal.close();
+    isOpen = false;
   }
 
   export function toggle() {
-    modal.toggle();
+    isOpen = !isOpen;
   }
 
   function resetForm() {
@@ -78,7 +77,8 @@
   }
 </script>
 
-<Modal bind:this={modal} title="Settings">
+{#if isOpen}
+<Modal title="Settings" onClose={close}>
   <form onsubmit={handleSubmit} class="space-y-4">
     <div>
       <label
@@ -155,3 +155,4 @@
     </div>
   </form>
 </Modal>
+{/if}

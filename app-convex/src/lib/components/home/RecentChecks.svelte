@@ -4,7 +4,7 @@
   import type { Statement } from '$convex/statement';
   import { goto } from '$app/navigation';
 
-  let innerWidth = $state<number>(window.innerWidth);
+  let innerWidth = $state<number>(768);
   let isMobile = $derived(innerWidth < 768);
   let limit = $derived(isMobile ? 4 : 6);
 

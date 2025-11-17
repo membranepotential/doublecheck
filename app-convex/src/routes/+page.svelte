@@ -5,12 +5,10 @@
 
   import { api } from '$convex/_generated/api.js';
   import type { Id } from '$convex/_generated/dataModel.js';
+  import { modals } from '$lib/modals.svelte';
 
   import type { AudioSourceSelection } from '$lib/audio/sources';
   import FullScreenLoader from '$lib/components/FullScreenLoader.svelte';
-  import AuthModal from '$lib/components/modals/AuthModal.svelte';
-  import InsufficientCreditsModal from '$lib/components/modals/InsufficientCreditsModal.svelte';
-  import RedeemCreditsModal from '$lib/components/modals/RedeemCreditsModal.svelte';
   import Home from '$lib/pages/Home.svelte';
   import Results from '$lib/pages/Results.svelte';
   import { type PageProps } from './$types';
@@ -49,11 +47,6 @@
   let isLaunching = $state(false);
   let isTransitioning = $state(false);
   let loaderMessage = $state('Loading...');
-
-  let authModal: AuthModal;
-  let insufficientCreditsModal: InsufficientCreditsModal;
-  let redeemCreditsModal: RedeemCreditsModal;
-  let signInCallback = $state<(() => void) | undefined>(undefined);
 
   const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
   let currentUser = $derived(
@@ -126,10 +119,6 @@
     }
   });
 
-  function openAuthModal() {
-    authModal.open();
-  }
-
   // Show loader during initial page load if we have a session in URL
   $effect(() => {
     if (sessionId && !sessionId.startsWith('undefined')) {
@@ -138,7 +127,7 @@
     }
   });
 
-  function handleStart() {
+  async function handleStart() {
     console.log(
       '🚀 handleStart called with audioSource:',
       audioSource,
@@ -148,21 +137,23 @@
 
     if (!currentUser) {
       console.log('👤 No user, opening auth modal');
-      signInCallback = () => {
-        console.log('👤 Auth callback triggered');
-        isTransitioning = true;
-        loaderMessage = 'Signing in...';
-        const interval = setInterval(() => {
-          if (currentUser) {
-            clearInterval(interval);
-            signInCallback = undefined;
-            console.log('👤 User authenticated, calling launchSession');
-            launchSession();
-          }
-        }, 200);
-      };
+      const authResult = await modals.open('auth');
+      if (!authResult) {
+        console.log('👤 Auth cancelled');
+        return;
+      }
+      console.log('👤 User authenticated, waiting for currentUser to update');
+      isTransitioning = true;
+      loaderMessage = 'Signing in...';
 
-      openAuthModal();
+      // Wait for currentUser to be populated
+      const interval = setInterval(() => {
+        if (currentUser) {
+          clearInterval(interval);
+          console.log('👤 User authenticated, calling launchSession');
+          launchSession();
+        }
+      }, 200);
     } else {
       console.log(
         '👤 User already authenticated, calling launchSession immediately',
@@ -208,7 +199,13 @@
 
       // Check if error is a ConvexError about insufficient credits
       if (error.data?.message === 'Insufficient credits') {
-        insufficientCreditsModal.open();
+        const result = await modals.open('insufficientCredits', {
+          availableCredits: balance ?? 0,
+        });
+
+        if (result?.action === 'redeem') {
+          await modals.open('redeemCredits');
+        }
       }
     }
   }
@@ -228,26 +225,18 @@
     isTransitioning = false;
   }
 
-  function openRedeemCreditsModal() {
-    redeemCreditsModal.open();
-  }
+  async function onInsufficientCredits() {
+    const result = await modals.open('insufficientCredits', {
+      availableCredits: balance ?? 0,
+    });
 
-  function onInsufficientCredits() {
-    insufficientCreditsModal.open();
+    if (result?.action === 'redeem') {
+      await modals.open('redeemCredits');
+    }
   }
 </script>
 
 <FullScreenLoader visible={isTransitioning} message={loaderMessage} />
-
-<AuthModal bind:this={authModal} {currentUser} onSignIn={signInCallback} />
-
-<InsufficientCreditsModal
-  bind:this={insufficientCreditsModal}
-  availableCredits={balance ?? 0}
-  onRedeemCredits={openRedeemCreditsModal}
-/>
-
-<RedeemCreditsModal bind:this={redeemCreditsModal} />
 
 <div class="transition-all duration-300">
   {#if !sessionId}

@@ -3,15 +3,9 @@
 
   import { goto, invalidate } from '$app/navigation';
   import { api } from '$convex/_generated/api';
+  import type { SessionConfiguration } from '$lib/audio/sources';
   import { authClient } from '$lib/auth-client';
-  import RedeemCreditsModal from '$lib/components/modals/RedeemCreditsModal.svelte';
-  import SessionWizardModal, {
-    type SessionConfiguration,
-  } from '$lib/components/modals/SessionWizardModal.svelte';
-
-  // Modal references
-  let redeemCreditsModal: RedeemCreditsModal;
-  let sessionWizardModal: SessionWizardModal;
+  import { modals } from '$lib/modals.svelte';
 
   // Fetch user sessions
   const userSessionsResponse = useQuery(api.session.getWithTopics, {
@@ -59,8 +53,11 @@
   let formattedSessions = $derived(userSessions.map(formatSessionForDisplay));
 
   // Event handlers
-  function handleStartNewSession() {
-    sessionWizardModal.open();
+  async function handleStartNewSession() {
+    const config = await modals.open('sessionWizard');
+    if (config) {
+      await handleWizardComplete(config);
+    }
   }
 
   async function handleWizardComplete(config: SessionConfiguration) {
@@ -89,8 +86,8 @@
     await goto(`/?${params.toString()}`);
   }
 
-  function handleRedeemCredits() {
-    redeemCreditsModal.open();
+  async function handleRedeemCredits() {
+    await modals.open('redeemCredits');
   }
 
   function handleSettings() {
@@ -491,10 +488,3 @@
     </div>
   </div>
 </div>
-
-<!-- Modals -->
-<RedeemCreditsModal bind:this={redeemCreditsModal} />
-<SessionWizardModal
-  bind:this={sessionWizardModal}
-  onComplete={handleWizardComplete}
-/>

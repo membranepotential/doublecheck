@@ -1,28 +1,11 @@
 <script lang="ts">
+  import { modals } from '$lib/modals.svelte';
   import Modal from './Modal.svelte';
-  import type { AudioSourceSelection } from '$lib/audio/sources';
-
-  // Scenario types
-  export type SessionScenario =
-    | 'free'
-    | 'consultation'
-    | 'second-opinion'
-    | 'exam-prep';
-
-  export interface SessionConfiguration {
-    audioSource: AudioSourceSelection;
-    scenario: SessionScenario;
-  }
-
-  // Props
-  interface Props {
-    onComplete?: (config: SessionConfiguration) => void;
-  }
-
-  let { onComplete }: Props = $props();
-
-  // Modal reference
-  let modal: Modal;
+  import type {
+    AudioSourceSelection,
+    SessionScenario,
+    SessionConfiguration,
+  } from '$lib/audio/sources';
 
   // Form state
   let audioSource = $state<AudioSourceSelection>({ type: 'microphone' });
@@ -57,17 +40,13 @@
     },
   ];
 
-  // Export modal control methods
-  export function open() {
-    modal.open();
-    // Reset state when opening
-    audioSource = { type: 'microphone' };
-    selectedScenario = 'free';
-  }
-
-  export function close() {
-    modal.close();
-  }
+  // Reset state when modal opens
+  $effect(() => {
+    if (modals.current === 'sessionWizard') {
+      audioSource = { type: 'microphone' };
+      selectedScenario = 'free';
+    }
+  });
 
   // Validation
   function isFormValid(): boolean {
@@ -115,19 +94,23 @@
         audioSource,
         scenario: selectedScenario,
       };
-      onComplete?.(config);
-      close();
+      modals.close(config);
     }
+  }
+
+  // Handle cancel
+  function handleCancel() {
+    modals.close();
   }
 </script>
 
 <Modal
-  bind:this={modal}
   title="Create New Session"
   maxWidth="lg"
   contentClass="bg-[#030304] border border-[#191919] rounded-lg relative"
   titleClass="text-xl font-['Outfit'] font-semibold text-white"
   backdropClass="bg-black/80"
+  onClose={handleCancel}
 >
   <div class="space-y-6">
     <!-- Audio Source Selection -->

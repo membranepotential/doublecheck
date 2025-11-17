@@ -9,14 +9,14 @@
 
   let { statement }: Props = $props();
 
-  let modal: Modal;
+  let isOpen = $state(false);
 
   export function open() {
-    modal.open();
+    isOpen = true;
   }
 
   export function close() {
-    modal.close();
+    isOpen = false;
   }
 
   // State for copy confirmation overlays
@@ -68,13 +68,14 @@
   }
 </script>
 
+{#if isOpen}
 <Modal
-  bind:this={modal}
   title="Share this check"
   contentClass="bg-[#191919] border border-[#313131] rounded-lg relative max-w-sm"
   padding="pt-[24px] pb-[32px] px-[8px]"
   titleClass="font-semibold text-[#d2d2d2] px-4 text-[28px] tracking-[-0.84px] leading-[1.1]"
   titleStyle="font-family: var(--font-family-platypi);"
+  onClose={close}
 >
   <div class="flex flex-col gap-[10px] items-start w-full px-4">
     <!-- Content -->
@@ -189,6 +190,7 @@
     </div>
   </div>
 </Modal>
+{/if}
 
 <style>
   @keyframes fade-in {

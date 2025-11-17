@@ -2,17 +2,19 @@
   import { goto } from '$app/navigation';
   import { useConvexClient, useQuery } from 'convex-svelte';
 
+  import { modals } from '$lib/modals.svelte';
   import { api } from '$convex/_generated/api';
   import logo from '$lib/assets/logo.svg';
-  import type { AudioSourceSelection } from '$lib/audio/sources';
+  import type {
+    AudioSourceSelection,
+    SessionConfiguration,
+  } from '$lib/audio/sources';
   import AudioSourceChooser from '$lib/components/home/AudioSourceChooser.svelte';
   import HeroSection from '$lib/components/home/HeroSection.svelte';
   import HowItWorks from '$lib/components/home/HowItWorks.svelte';
   import Navigation from '$lib/components/home/Navigation.svelte';
   import RecentChecks from '$lib/components/home/RecentChecks.svelte';
   import TopicsSlider from '$lib/components/home/TopicsSlider.svelte';
-  import AuthModal from '$lib/components/modals/AuthModal.svelte';
-  import SessionWizardModal from '$lib/components/modals/SessionWizardModal.svelte';
 
   interface Props {
     audioSource: AudioSourceSelection;
@@ -29,29 +31,24 @@
   const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
   let currentUser = $derived(currentUserResponse.data ?? null);
 
-  let authModal: AuthModal;
-  let sessionWizardModal: SessionWizardModal;
-
   // Handle login button click
-  function handleLoginClick() {
-    authModal.open();
-  }
-
-  // Handle successful sign in
-  function handleSignIn() {
-    // The query will automatically refetch when auth state changes
+  async function handleLoginClick() {
+    await modals.open('auth');
   }
 
   // Handle start session from navigation
-  function handleStartSession() {
-    sessionWizardModal.open();
+  async function handleStartSession() {
+    const config = await modals.open('sessionWizard');
+    if (config) {
+      await createSession(config);
+    }
   }
 
-  // Handle session creation from modal
-  async function handleSessionComplete() {
+  // Create session from configuration
+  async function createSession(config: SessionConfiguration) {
     try {
       const sourceType =
-        audioSource.type === 'microphone' ? 'live' : 'recording';
+        config.audioSource.type === 'microphone' ? 'live' : 'recording';
       const sessionId = await client.mutation(api.session.create, {
         sourceType,
       });
@@ -392,12 +389,3 @@
     </div>
   </footer>
 </div>
-
-<!-- Auth Modal -->
-<AuthModal bind:this={authModal} {currentUser} onSignIn={handleSignIn} />
-
-<!-- Session Wizard Modal -->
-<SessionWizardModal
-  bind:this={sessionWizardModal}
-  onComplete={handleSessionComplete}
-/>

@@ -1,35 +1,23 @@
 <script lang="ts">
+  import { modals, type InsufficientCreditsData } from '$lib/modals.svelte';
   import Modal from './Modal.svelte';
 
-  interface Props {
-    availableCredits: number;
-    requiredCredits?: number;
-    onRedeemCredits?: () => void;
-  }
+  // Get data passed when modal was opened (fully typed)
+  let modalData = $derived(modals.data as InsufficientCreditsData | undefined);
 
-  let { availableCredits, requiredCredits, onRedeemCredits }: Props = $props();
-
-  let modal: Modal;
-
-  export function open() {
-    modal.open();
-  }
-
-  export function close() {
-    modal.close();
-  }
-
-  export function toggle() {
-    modal.toggle();
-  }
+  let availableCredits = $derived(modalData?.availableCredits ?? 0);
+  let requiredCredits = $derived(modalData?.requiredCredits);
 
   function handleRedeemCredits() {
-    close();
-    onRedeemCredits?.();
+    modals.close({ action: 'redeem' });
+  }
+
+  function handleCancel() {
+    modals.close();
   }
 </script>
 
-<Modal bind:this={modal} title="Insufficient Credits">
+<Modal title="Insufficient Credits" onClose={handleCancel}>
   <div class="space-y-4">
     <div class="text-stone-300 font-afacad">
       {#if requiredCredits !== undefined}
@@ -87,20 +75,18 @@
     <div class="flex gap-3 pt-2">
       <button
         type="button"
-        onclick={close}
+        onclick={handleCancel}
         class="flex-1 px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-afacad rounded transition-colors"
       >
         Cancel
       </button>
-      {#if onRedeemCredits}
-        <button
-          type="button"
-          onclick={handleRedeemCredits}
-          class="flex-1 px-4 py-2 bg-white hover:bg-gray-100 text-black font-afacad font-medium rounded transition-colors"
-        >
-          Redeem Credits
-        </button>
-      {/if}
+      <button
+        type="button"
+        onclick={handleRedeemCredits}
+        class="flex-1 px-4 py-2 bg-white hover:bg-gray-100 text-black font-afacad font-medium rounded transition-colors"
+      >
+        Redeem Credits
+      </button>
     </div>
   </div>
 </Modal>

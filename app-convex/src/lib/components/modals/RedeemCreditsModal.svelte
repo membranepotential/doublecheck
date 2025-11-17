@@ -1,9 +1,8 @@
 <script lang="ts">
+  import { modals } from '$lib/modals.svelte';
   import { useConvexClient } from 'convex-svelte';
   import { api } from '$convex/_generated/api.js';
   import Modal from './Modal.svelte';
-
-  let modal: Modal;
 
   let redemptionCode = $state('');
   let error = $state('');
@@ -12,24 +11,18 @@
 
   const client = useConvexClient();
 
-  export function open() {
-    modal.open();
-  }
+  // Reset form when modal opens
+  $effect(() => {
+    if (modals.current === 'redeemCredits') {
+      redemptionCode = '';
+      error = '';
+      successMessage = '';
+      isSubmitting = false;
+    }
+  });
 
-  export function close() {
-    resetForm();
-    modal.close();
-  }
-
-  export function toggle() {
-    modal.toggle();
-  }
-
-  function resetForm() {
-    redemptionCode = '';
-    error = '';
-    successMessage = '';
-    isSubmitting = false;
+  function handleCancel() {
+    modals.close();
   }
 
   async function handleSubmit(e: Event) {
@@ -52,7 +45,10 @@
       if (result?.success) {
         successMessage = `Successfully redeemed ${result.credits} credits!`;
         setTimeout(() => {
-          close();
+          modals.close({
+            success: true,
+            credits: result.credits as number | undefined,
+          });
         }, 2000);
       } else {
         error = 'Invalid redemption code';
@@ -66,7 +62,7 @@
   }
 </script>
 
-<Modal bind:this={modal} title="Redeem Credits">
+<Modal title="Redeem Credits" onClose={handleCancel}>
   <form onsubmit={handleSubmit} class="space-y-4">
     <div>
       <label
@@ -96,7 +92,7 @@
     <div class="flex gap-3 pt-2">
       <button
         type="button"
-        onclick={close}
+        onclick={handleCancel}
         class="flex-1 px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-afacad rounded transition-colors"
         disabled={isSubmitting}
       >

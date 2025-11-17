@@ -1,10 +1,10 @@
-import { api } from '$convex/_generated/api';
 import { createConvexHttpClient } from '@mmailaender/convex-better-auth-svelte/sveltekit';
-import type { PageServerLoad } from './$types';
 
+import { api } from '$convex/_generated/api';
 import type { User } from '$convex/auth';
+import type { LayoutServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({
+export const load: LayoutServerLoad = async ({
   locals,
   depends,
 }): Promise<{ currentUser: User | null }> => {

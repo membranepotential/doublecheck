@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { modals } from '$lib/modals.svelte';
   import { authClient } from '$lib/auth-client';
   import logo from '$lib/assets/logo.svg';
   import type { User } from '$convex/auth';
@@ -6,12 +7,9 @@
 
   interface Props {
     currentUser: User | null;
-    onSignIn?: () => void;
   }
 
-  let { currentUser, onSignIn }: Props = $props();
-
-  let modal: Modal;
+  let { currentUser }: Props = $props();
 
   // Sign in/up form state
   let showSignIn = $state(true);
@@ -19,18 +17,6 @@
   let email = $state('');
   let password = $state('');
   let isSubmitting = $state(false);
-
-  export function open() {
-    modal.open();
-  }
-
-  export function close() {
-    modal.close();
-  }
-
-  export function toggle() {
-    modal.toggle();
-  }
 
   // Handle form submission
   async function handlePasswordSubmit(event: Event) {
@@ -45,27 +31,25 @@
           { email, password },
           {
             onSuccess: () => {
-              onSignIn?.();
+              modals.close({ success: true });
             },
             onError: (ctx) => {
               alert(ctx.error.message);
             },
           },
         );
-        close();
       } else {
         await authClient.signUp.email(
           { name, email, password },
           {
             onSuccess: () => {
-              onSignIn?.();
+              modals.close({ success: true });
             },
             onError: (ctx) => {
               alert(ctx.error.message);
             },
           },
         );
-        close();
       }
     } catch (error) {
       console.error('Authentication error:', error);
@@ -89,11 +73,16 @@
     if (result.error) {
       console.error('Sign out error:', result.error);
     }
-    close();
+    modals.close();
+  }
+
+  // Handle cancel
+  function handleCancel() {
+    modals.close();
   }
 </script>
 
-<Modal bind:this={modal} title={showSignIn ? 'Sign In' : 'Sign Up'}>
+<Modal title={showSignIn ? 'Sign In' : 'Sign Up'} onClose={handleCancel}>
   {#if currentUser}
     <!-- User Profile View -->
     <div class="text-center">
