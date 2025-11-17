@@ -6,7 +6,7 @@
   import { api } from '$convex/_generated/api.js';
   import type { Id } from '$convex/_generated/dataModel.js';
 
-  import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
+  import type { AudioSourceSelection } from '$lib/components/home/AudioSourceChooser.svelte';
   import FullScreenLoader from '$lib/components/FullScreenLoader.svelte';
   import AuthModal from '$lib/components/modals/AuthModal.svelte';
   import InsufficientCreditsModal from '$lib/components/modals/InsufficientCreditsModal.svelte';

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { useQuery } from 'convex-svelte';
   import { untrack } from 'svelte';
-  import { api } from '../../convex/_generated/api.js';
-  import type { Id } from '../../convex/_generated/dataModel.js';
+  import { api } from '$convex/_generated/api.js';
+  import type { Id } from '$convex/_generated/dataModel.js';
 
   interface Props {
     sessionId: Id<'sessions'>;

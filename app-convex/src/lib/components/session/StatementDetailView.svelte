@@ -1,7 +1,7 @@
 <script lang="ts">
   import { fly, fade, scale } from 'svelte/transition';
   import type { Doc } from '$convex/_generated/dataModel.js';
-  import ShareDialog from './modals/ShareDialog.svelte';
+  import ShareDialog from '$lib/components/modals/ShareDialog.svelte';
 
   interface Props {
     statement: Doc<'statements'>;

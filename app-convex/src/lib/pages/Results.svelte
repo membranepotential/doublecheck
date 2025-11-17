@@ -7,17 +7,17 @@
   import { api } from '$convex/_generated/api.js';
   import type { Id } from '$convex/_generated/dataModel.js';
 
-  import AudioSessionHandler from '$lib/components/AudioSessionHandler.svelte';
-  import type { AudioSourceSelection } from '$lib/components/AudioSourceChooser.svelte';
-  import AudioWaveform from '$lib/components/AudioWaveform.svelte';
-  import CaptionTicker from '$lib/components/CaptionTicker.svelte';
-  import LoadingAnimation from '$lib/components/LoadingAnimation.svelte';
+  import AudioSessionHandler from '$lib/components/session/AudioSessionHandler.svelte';
+  import type { AudioSourceSelection } from '$lib/components/home/AudioSourceChooser.svelte';
+  import AudioWaveform from '$lib/components/session/AudioWaveform.svelte';
+  import CaptionTicker from '$lib/components/session/CaptionTicker.svelte';
+  import LoadingAnimation from '$lib/components/session/LoadingAnimation.svelte';
   import EndSessionDialog from '$lib/components/modals/EndSessionDialog.svelte';
   import ShareDialog from '$lib/components/modals/ShareDialog.svelte';
-  import ResultRow from '$lib/components/ResultRow.svelte';
-  import SessionTopNavbar from '$lib/components/SessionTopNavbar.svelte';
-  import StatementDetailView from '$lib/components/StatementDetailView.svelte';
-  import WakeLock from '$lib/components/WakeLock.svelte';
+  import ResultRow from '$lib/components/session/ResultRow.svelte';
+  import SessionTopNavbar from '$lib/components/session/SessionTopNavbar.svelte';
+  import StatementDetailView from '$lib/components/session/StatementDetailView.svelte';
+  import WakeLock from '$lib/components/session/WakeLock.svelte';
 
   const client = useConvexClient();
 

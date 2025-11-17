@@ -1,6 +1,6 @@
 <script lang="ts">
   import Modal from './Modal.svelte';
-  import type { AudioSourceSelection } from '../AudioSourceChooser.svelte';
+  import type { AudioSourceSelection } from '../home/AudioSourceChooser.svelte';
 
   // Scenario types
   export type SessionScenario =

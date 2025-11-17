@@ -6,12 +6,12 @@
   import logo from '$lib/assets/logo.svg';
   import AudioSourceChooser, {
     type AudioSourceSelection,
-  } from '$lib/components/AudioSourceChooser.svelte';
-  import HeroSection from '$lib/components/HeroSection.svelte';
-  import HowItWorks from '$lib/components/HowItWorks.svelte';
-  import Navigation from '$lib/components/Navigation.svelte';
-  import RecentChecks from '$lib/components/RecentChecks.svelte';
-  import TopicsSlider from '$lib/components/TopicsSlider.svelte';
+  } from '$lib/components/home/AudioSourceChooser.svelte';
+  import HeroSection from '$lib/components/home/HeroSection.svelte';
+  import HowItWorks from '$lib/components/home/HowItWorks.svelte';
+  import Navigation from '$lib/components/home/Navigation.svelte';
+  import RecentChecks from '$lib/components/home/RecentChecks.svelte';
+  import TopicsSlider from '$lib/components/home/TopicsSlider.svelte';
   import AuthModal from '$lib/components/modals/AuthModal.svelte';
   import SessionWizardModal from '$lib/components/modals/SessionWizardModal.svelte';
 
