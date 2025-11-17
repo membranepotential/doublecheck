@@ -7,7 +7,7 @@ describe('sessions', () => {
   test('create', async ({ client, user, identity }) => {
     const sessionId = await client
       .withIdentity(identity)
-      .mutation(api.session.create);
+      .mutation(api.session.create, { sourceType: 'live' });
 
     const session = await client
       .withIdentity(identity)

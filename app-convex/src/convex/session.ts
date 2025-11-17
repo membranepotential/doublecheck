@@ -15,26 +15,34 @@ import {
   list as listTranscriptions,
 } from './transcribe/utils';
 import { generateSessionName } from '../lib/utils/sessionNameGenerator';
+import { vSourceType } from './schema';
 
 export const create = mutation({
+  args: { sourceType: vSourceType },
   returns: v.id('sessions'),
-  handler: async (ctx): Promise<Id<'sessions'>> => {
+  handler: async (ctx, { sourceType }): Promise<Id<'sessions'>> => {
     const user = await authComponent.safeGetAuthUser(ctx);
+
     if (!user) {
       throw new Error('Unauthenticated');
     }
 
-    return await ctx.runMutation(internal.session.insert, { user: user._id });
+    const session = await ctx.runMutation(internal.session.insert, {
+      user: user._id,
+      sourceType,
+    });
+
+    return session;
   },
 });
 
 export const insert = internalMutation({
-  args: { user: v.string() },
-  handler: async (ctx, { user }) => {
-    const sessionId = await ctx.db.insert('sessions', { user });
-    const sessionName = generateSessionName(sessionId);
+  args: { user: v.string(), sourceType: vSourceType },
+  handler: async (ctx, { user, sourceType }) => {
+    const sessionId = await ctx.db.insert('sessions', { user, sourceType });
 
     // Update the session with the generated name
+    const sessionName = generateSessionName(sessionId);
     await ctx.db.patch(sessionId, { name: sessionName });
 
     return sessionId;

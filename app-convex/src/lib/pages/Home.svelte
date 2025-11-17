@@ -4,9 +4,8 @@
 
   import { api } from '$convex/_generated/api';
   import logo from '$lib/assets/logo.svg';
-  import AudioSourceChooser, {
-    type AudioSourceSelection,
-  } from '$lib/components/home/AudioSourceChooser.svelte';
+  import type { AudioSourceSelection } from '$lib/audio/sources';
+  import AudioSourceChooser from '$lib/components/home/AudioSourceChooser.svelte';
   import HeroSection from '$lib/components/home/HeroSection.svelte';
   import HowItWorks from '$lib/components/home/HowItWorks.svelte';
   import Navigation from '$lib/components/home/Navigation.svelte';
@@ -29,6 +28,7 @@
   // Authentication state
   const currentUserResponse = useQuery(api.auth.getCurrentUser, {});
   let currentUser = $derived(currentUserResponse.data ?? null);
+
   let authModal: AuthModal;
   let sessionWizardModal: SessionWizardModal;
 
@@ -50,10 +50,14 @@
   // Handle session creation from modal
   async function handleSessionComplete() {
     try {
-      const sessionId = await client.mutation(api.session.create, {});
+      const sourceType =
+        audioSource.type === 'microphone' ? 'live' : 'recording';
+      const sessionId = await client.mutation(api.session.create, {
+        sourceType,
+      });
 
       // Navigate to the created session
-      goto(`/?session=${sessionId}`);
+      await goto(`/?session=${sessionId}`);
     } catch (error) {
       console.error('Failed to create session:', error);
     }

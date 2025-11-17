@@ -1,16 +1,5 @@
 <script lang="ts">
-  type MicrophoneSelection = {
-    type: 'microphone';
-    playbackSpeed?: number;
-  };
-
-  type FileSelection = {
-    type: 'file';
-    file: File | null;
-    playbackSpeed?: number;
-  };
-
-  export type AudioSourceSelection = MicrophoneSelection | FileSelection;
+  import type { AudioSourceSelection } from '$lib/audio/sources';
 
   interface Props {
     value: AudioSourceSelection;

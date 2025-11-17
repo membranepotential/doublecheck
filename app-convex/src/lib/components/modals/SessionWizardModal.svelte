@@ -1,6 +1,6 @@
 <script lang="ts">
   import Modal from './Modal.svelte';
-  import type { AudioSourceSelection } from '../home/AudioSourceChooser.svelte';
+  import type { AudioSourceSelection } from '$lib/audio/sources';
 
   // Scenario types
   export type SessionScenario =
@@ -72,7 +72,8 @@
   // Validation
   function isFormValid(): boolean {
     // Check audio source validity
-    const audioValid = audioSource.type === 'microphone' ||
+    const audioValid =
+      audioSource.type === 'microphone' ||
       (audioSource.type === 'file' && audioSource.file !== null);
 
     // Check scenario validity (only free is enabled)
@@ -87,7 +88,8 @@
   }
 
   function selectFile() {
-    audioSource = { type: 'file', file: null };
+    audioSource = { type: 'file', file: null, playbackSpeed: 2.0 };
+
     // Trigger file input
     setTimeout(() => fileInput?.click(), 100);
   }
@@ -128,7 +130,6 @@
   backdropClass="bg-black/80"
 >
   <div class="space-y-6">
-
     <!-- Audio Source Selection -->
     <div class="space-y-4">
       <h3 class="text-lg font-['Outfit'] font-medium text-white">
@@ -142,7 +143,7 @@
           class="p-4 border rounded-lg transition-all duration-200 text-left
 					{audioSource.type === 'microphone'
             ? 'border-white bg-[#191919]'
-            : 'border-[#3d3d3d] hover:border-[#555] bg-transparent'}"
+            : 'border-app-border hover:border-[#555] bg-transparent'}"
         >
           <div class="flex flex-col items-center space-y-3">
             <!-- Microphone Icon -->
@@ -184,7 +185,7 @@
           class="p-4 border rounded-lg transition-all duration-200 text-left
 					{audioSource.type === 'file'
             ? 'border-white bg-[#191919]'
-            : 'border-[#3d3d3d] hover:border-[#555] bg-transparent'}"
+            : 'border-app-border hover:border-[#555] bg-transparent'}"
         >
           <div class="flex flex-col items-center space-y-3">
             <!-- File Icon -->
@@ -232,7 +233,7 @@
 
       <!-- File name display -->
       {#if audioSource.type === 'file' && audioSource.file}
-        <div class="p-3 bg-[#191919] border border-[#3d3d3d] rounded-lg">
+        <div class="p-3 bg-[#191919] border border-app-border rounded-lg">
           <div class="flex items-center space-x-3">
             <svg
               width="16"
@@ -272,8 +273,8 @@
 						{selectedScenario === scenario.id
               ? 'border-white bg-[#191919]'
               : scenario.enabled
-                ? 'border-[#3d3d3d] hover:border-[#555] bg-transparent'
-                : 'border-[#3d3d3d] bg-[#0a0a0a] opacity-50 cursor-not-allowed'}"
+                ? 'border-app-border hover:border-[#555] bg-transparent'
+                : 'border-app-border bg-[#0a0a0a] opacity-50 cursor-not-allowed'}"
           >
             <div class="space-y-2">
               <div class="flex items-center justify-between">
@@ -286,7 +287,7 @@
                 </p>
                 {#if !scenario.enabled}
                   <span
-                    class="text-xs bg-[#3d3d3d] text-gray-400 px-2 py-1 rounded font-['Outfit']"
+                    class="text-xs bg-app-border text-gray-400 px-2 py-1 rounded font-['Outfit']"
                   >
                     Soon
                   </span>

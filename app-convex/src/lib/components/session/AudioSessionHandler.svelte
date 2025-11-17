@@ -1,13 +1,13 @@
 <script lang="ts">
   import { untrack } from 'svelte';
 
+  import type { AudioSourceSelection } from '$lib/audio/sources';
   import {
     type AudioFrameSource,
     FileSource,
     MicrophoneSource,
   } from '$lib/audio/sources';
   import { sendWithBackpressure } from '$lib/audio/ws';
-  import type { AudioSourceSelection } from '$lib/components/home/AudioSourceChooser.svelte';
   import type AudioWaveform from '$lib/components/session/AudioWaveform.svelte';
 
   interface Props {

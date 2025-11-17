@@ -74,6 +74,7 @@ export const test = baseTest.extend<ConvexTestContext>({
   session: async ({ client, user }, use) => {
     const sessionId = await client.mutation(internal.session.insert, {
       user: user.id,
+      sourceType: 'live',
     });
     await use(sessionId);
   },

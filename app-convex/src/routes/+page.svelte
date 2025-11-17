@@ -6,7 +6,7 @@
   import { api } from '$convex/_generated/api.js';
   import type { Id } from '$convex/_generated/dataModel.js';
 
-  import type { AudioSourceSelection } from '$lib/components/home/AudioSourceChooser.svelte';
+  import type { AudioSourceSelection } from '$lib/audio/sources';
   import FullScreenLoader from '$lib/components/FullScreenLoader.svelte';
   import AuthModal from '$lib/components/modals/AuthModal.svelte';
   import InsufficientCreditsModal from '$lib/components/modals/InsufficientCreditsModal.svelte';
@@ -187,7 +187,11 @@
 
     try {
       // Create session
-      const sessionId = await client.mutation(api.session.create, {});
+      const sourceType =
+        audioSource.type === 'microphone' ? 'live' : 'recording';
+      const sessionId = await client.mutation(api.session.create, {
+        sourceType,
+      });
 
       // Add session ID to URL
       await goto(`/?session=${sessionId}`, { replaceState: false });
@@ -195,8 +199,7 @@
       // Start transcription
       await client.mutation(api.transcribe.live.create, {
         sessionId,
-        playbackSpeed:
-          audioSource.type === 'file' ? audioSource.playbackSpeed : undefined,
+        playbackSpeed: audioSource.playbackSpeed,
       });
     } catch (error: any) {
       console.error('Failed to create session:', error);
