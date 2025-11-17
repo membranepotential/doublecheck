@@ -42,10 +42,6 @@
     const durationText =
       durationMinutes > 0 ? `${durationMinutes} min` : 'Less than 1 min';
 
-    // Get source type display
-    const sourceTypeDisplay =
-      session.sourceType === 'recording' ? 'Audio File' : 'Microphone';
-
     // Calculate statements count from topics
     const statementCount = session.topics?.length || 0;
 
@@ -55,7 +51,6 @@
       date: formattedDate,
       time: formattedTime,
       duration: durationText,
-      sourceType: sourceTypeDisplay,
       statements: statementCount,
       topics: session.topics,
     };
@@ -437,12 +432,6 @@
                           >
                             {session.name}
                           </p>
-                          <!-- Source Type Badge -->
-                          <span
-                            class="bg-[#2a2a2a] text-[#b8b8b8] text-[12px] px-[8px] py-[2px] rounded-[4px] font-['Outfit'] font-normal"
-                          >
-                            {session.sourceType}
-                          </span>
                         </div>
                         <!-- Session Details -->
                         <div class="flex gap-[12px] items-center">
