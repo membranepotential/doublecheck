@@ -126,14 +126,19 @@ export class MicrophoneSource extends AudioFrameSource {
   }
 
   async suspend(): Promise<void> {
+    console.debug('Suspending MicrophoneSource audio context');
     await this.audioContext?.suspend();
   }
 
   async resume(): Promise<void> {
+    console.debug('Resuming MicrophoneSource audio context');
     await this.audioContext?.resume();
   }
 
   get isActive(): boolean {
-    return this.audioContext?.state === 'running';
+    return (
+      this.audioContext?.state === 'running' ||
+      this.audioContext?.state === 'suspended'
+    );
   }
 }
