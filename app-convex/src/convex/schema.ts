@@ -46,32 +46,33 @@ export const captionSchema = {
   text: v.string(),
 };
 
+export const factCheckSchema = {
+  factual: v.union(
+    v.literal('confirmed'),
+    v.literal('refuted'),
+    v.literal('uncertain'),
+  ),
+  conclusion: v.string(),
+  sources: v.array(
+    v.object({
+      url: v.string(),
+      title: v.optional(v.string()),
+      summary: v.string(),
+      corroboration: v.union(
+        v.literal('confirms'),
+        v.literal('refutes'),
+        v.literal('uncertain'),
+      ),
+    }),
+  ),
+};
+
 export const statementSchema = {
   session: v.id('sessions'),
   topic: v.string(),
   claim: v.string(),
   before: v.optional(v.number()),
-  check: v.optional(
-    v.object({
-      factual: v.union(
-        v.literal('confirmed'),
-        v.literal('refuted'),
-        v.literal('uncertain'),
-      ),
-      conclusion: v.string(),
-      sources: v.array(
-        v.object({
-          url: v.string(),
-          summary: v.string(),
-          corroboration: v.union(
-            v.literal('confirms'),
-            v.literal('refutes'),
-            v.literal('uncertain'),
-          ),
-        }),
-      ),
-    }),
-  ),
+  check: v.optional(v.object(factCheckSchema)),
 };
 
 export const transcriptionSchema = {

@@ -8,6 +8,7 @@ import {
   query,
   type MutationCtx,
 } from './_generated/server';
+import { factCheckSchema } from './schema';
 
 export type Statement = Doc<'statements'>;
 
@@ -74,25 +75,9 @@ export const list = internalQuery({
 export const updateCheck = internalMutation({
   args: {
     statementId: v.id('statements'),
-    factual: v.union(
-      v.literal('confirmed'),
-      v.literal('refuted'),
-      v.literal('uncertain'),
-    ),
-    conclusion: v.string(),
-    sources: v.array(
-      v.object({
-        url: v.string(),
-        summary: v.string(),
-        corroboration: v.union(
-          v.literal('confirms'),
-          v.literal('refutes'),
-          v.literal('uncertain'),
-        ),
-      }),
-    ),
+    check: v.object(factCheckSchema),
   },
-  handler: async (ctx, { statementId, ...check }) => {
+  handler: async (ctx, { statementId, check }) => {
     await ctx.db.patch(statementId, { check });
   },
 });

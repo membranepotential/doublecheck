@@ -39,6 +39,7 @@ const schema = z.object({
     .array(
       z.object({
         url: z.string().describe('url of the source'),
+        title: z.string().describe('title of the source'),
         summary: z
           .string()
           .describe(
@@ -98,10 +99,10 @@ export const run = internalAction({
     claim: v.string(),
   },
   handler: async (ctx: ActionCtx, { sessionId, statementId, claim }) => {
-    const response = await generate(ctx, sessionId, claim);
+    const check = await generate(ctx, sessionId, claim);
     await ctx.runMutation(internal.statement.updateCheck, {
       statementId,
-      ...response,
+      check,
     });
   },
 });
