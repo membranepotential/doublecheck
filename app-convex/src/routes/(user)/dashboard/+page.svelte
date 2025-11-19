@@ -1,11 +1,13 @@
 <script lang="ts">
   import { useQuery } from 'convex-svelte';
 
-  import { goto, invalidate } from '$app/navigation';
+  import { goto } from '$app/navigation';
   import { api } from '$convex/_generated/api';
   import type { SessionConfiguration } from '$lib/audio/sources';
-  import { authClient } from '$lib/auth-client';
+  import { useDoubleCheckClient } from '$lib/client.svelte';
   import { modals } from '$lib/modals.svelte';
+
+  const client = useDoubleCheckClient();
 
   // Fetch user sessions
   const userSessionsResponse = useQuery(api.session.getWithTopics, {
@@ -61,6 +63,7 @@
   }
 
   async function handleWizardComplete(config: SessionConfiguration) {
+    // TODO: just start new session directly from wizard
     // Navigate to main app with session configuration
     const params = new URLSearchParams({
       'new-session': 'true',
@@ -101,12 +104,7 @@
   }
 
   async function handleLogout() {
-    const result = await authClient.signOut();
-    if (result.error) {
-      console.error('Sign out error:', result.error);
-      return;
-    }
-    await invalidate('app:token');
+    await client.logout();
     await goto('/');
   }
 </script>

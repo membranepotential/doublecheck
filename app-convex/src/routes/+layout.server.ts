@@ -8,9 +8,12 @@ export const load: LayoutServerLoad = async ({
   locals,
   depends,
 }): Promise<{ currentUser: User | null }> => {
-  depends('app:token');
-  const client = createConvexHttpClient({ token: locals.token });
-
-  const currentUser = await client.query(api.auth.getCurrentUser, {});
-  return { currentUser };
+  depends('auth:token');
+  if (locals.token) {
+    const client = createConvexHttpClient({ token: locals.token });
+    const currentUser = await client.query(api.auth.getCurrentUser, {});
+    return { currentUser };
+  } else {
+    return { currentUser: null };
+  }
 };

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Doc } from '../../convex/_generated/dataModel.js';
+  import type { Doc } from '$convex/_generated/dataModel.js';
 
   interface Props {
     statements: Doc<'statements'>[];

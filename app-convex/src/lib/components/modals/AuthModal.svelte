@@ -1,15 +1,11 @@
 <script lang="ts">
+  import { useDoubleCheckClient } from '$lib/client.svelte';
   import { modals } from '$lib/modals.svelte';
   import { authClient } from '$lib/auth-client';
   import logo from '$lib/assets/logo.svg';
-  import type { User } from '$convex/auth';
   import Modal from './Modal.svelte';
 
-  interface Props {
-    currentUser: User | null;
-  }
-
-  let { currentUser }: Props = $props();
+  const client = useDoubleCheckClient();
 
   // Sign in/up form state
   let showSignIn = $state(true);
@@ -83,7 +79,7 @@
 </script>
 
 <Modal title={showSignIn ? 'Sign In' : 'Sign Up'} onClose={handleCancel}>
-  {#if currentUser}
+  {#if client.currentUser}
     <!-- User Profile View -->
     <div class="text-center">
       <!-- Logo -->
@@ -94,7 +90,7 @@
       <!-- User Info -->
       <div class="mb-6">
         <h2 class="text-2xl font-geist font-semibold text-app-primary mb-2">
-          {currentUser.name || currentUser.email}
+          {client.currentUser.name || client.currentUser.email}
         </h2>
       </div>
 

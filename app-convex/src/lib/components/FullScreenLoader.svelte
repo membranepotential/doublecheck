@@ -1,10 +1,8 @@
 <script lang="ts">
-  interface Props {
-    visible?: boolean;
-    message?: string;
-  }
+  import { loader } from '$lib/loader.svelte';
 
-  let { visible = false, message = 'Loading...' }: Props = $props();
+  let visible = $derived(loader.visible);
+  let message = $derived(loader.message);
 </script>
 
 {#if visible}
