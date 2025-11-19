@@ -17,7 +17,6 @@
     if (!statement.check) {
       return {
         label: 'Processing',
-        icon: 'https://www.figma.com/api/mcp/asset/93aaa7f6-fc85-4a2b-b9ec-eb7abc50dfe6',
         color: '#989898',
         textColor: '#989898',
       };
@@ -27,28 +26,24 @@
       case 'confirmed':
         return {
           label: 'Confirmed',
-          icon: 'https://www.figma.com/api/mcp/asset/93aaa7f6-fc85-4a2b-b9ec-eb7abc50dfe6',
           color: '#2bbf7f',
           textColor: '#2bbf7f',
         };
       case 'refuted':
         return {
           label: 'Refuted',
-          icon: 'https://www.figma.com/api/mcp/asset/93aaa7f6-fc85-4a2b-b9ec-eb7abc50dfe6',
           color: '#ff6e6e',
           textColor: '#ff6e6e',
         };
       case 'uncertain':
         return {
           label: 'Uncertain',
-          icon: 'https://www.figma.com/api/mcp/asset/93aaa7f6-fc85-4a2b-b9ec-eb7abc50dfe6',
           color: '#ffa500',
           textColor: '#ffa500',
         };
       default:
         return {
           label: 'Processing',
-          icon: 'https://www.figma.com/api/mcp/asset/93aaa7f6-fc85-4a2b-b9ec-eb7abc50dfe6',
           color: '#989898',
           textColor: '#989898',
         };

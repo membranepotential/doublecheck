@@ -38,14 +38,14 @@
         return {
           bgColor: 'bg-[#2bbf7f]',
           textColor: 'text-[#2bbf7f]',
-          icon: 'https://www.figma.com/api/mcp/asset/f61b0870-901d-47af-b355-f46b0cbf278d',
+          icon: '/assets/check-green.svg',
           label: 'Confirmed',
         };
       case 'refuted':
         return {
           bgColor: 'bg-[#ff6e6e]',
           textColor: 'text-[#ff6e6e]',
-          icon: 'https://www.figma.com/api/mcp/asset/4e3be72c-47a1-458c-98c9-9ff79a143055',
+          icon: '/assets/cross-red.svg',
           label: 'Refuted',
         };
       case 'uncertain':
@@ -71,12 +71,12 @@
       case 'confirms':
         return {
           bgColor: 'bg-[#2bbf7f]',
-          icon: 'https://www.figma.com/api/mcp/asset/f61b0870-901d-47af-b355-f46b0cbf278d',
+          icon: '/assets/check-green.svg',
         };
       case 'refutes':
         return {
           bgColor: 'bg-[#ff6e6e]',
-          icon: 'https://www.figma.com/api/mcp/asset/4e3be72c-47a1-458c-98c9-9ff79a143055',
+          icon: '/assets/cross-red.svg',
         };
       case 'uncertain':
         return {
@@ -288,7 +288,7 @@
             >
               <div class="size-[16px]">
                 <img
-                  src="https://www.figma.com/api/mcp/asset/e1f9bcd4-889d-4936-aa4f-14f5638d0634"
+                  src="/assets/summary-icon-large.svg"
                   alt="Summary icon"
                   class="block max-w-none size-full mr-6"
                 />
@@ -338,7 +338,7 @@
                 <div class="flex gap-[8px] items-center">
                   <div class="h-[12.5px] w-[9px]">
                     <img
-                      src="https://www.figma.com/api/mcp/asset/03c007a6-7be7-45ec-8cce-f60fc5f13ca1"
+                      src="/assets/sources-icon.svg"
                       alt="Sources vector"
                       class="block max-w-none size-full"
                     />

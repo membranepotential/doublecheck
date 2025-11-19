@@ -16,14 +16,14 @@
         return {
           bgColor: 'bg-[#2bbf7f]',
           textColor: 'text-[#2bbf7f]',
-          icon: 'https://www.figma.com/api/mcp/asset/50fd88da-7637-4a62-b1d6-741458acf468',
+          icon: '/assets/check-circle.svg',
           label: 'Confirmed',
         };
       case 'refuted':
         return {
           bgColor: 'bg-[#ff6e6e]',
           textColor: 'text-[#ff6e6e]',
-          icon: 'https://www.figma.com/api/mcp/asset/4e3be72c-47a1-458c-98c9-9ff79a143055',
+          icon: '/assets/cross-red.svg',
           label: 'Refuted',
         };
       case 'uncertain':

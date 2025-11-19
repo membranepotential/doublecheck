@@ -61,7 +61,7 @@
             <img
               alt="Arrow right"
               class="block max-w-none size-full"
-              src="https://www.figma.com/api/mcp/asset/516e7d5b-0015-44a0-8331-8146ed8ec9cb"
+              src="/assets/arrow-right.svg"
             />
           </div>
         </div>
@@ -120,7 +120,7 @@
             <img
               alt="Arrow right"
               class="block max-w-none size-full"
-              src="https://www.figma.com/api/mcp/asset/516e7d5b-0015-44a0-8331-8146ed8ec9cb"
+              src="/assets/arrow-right.svg"
             />
           </div>
         </div>

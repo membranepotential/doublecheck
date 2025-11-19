@@ -12,11 +12,14 @@
       >
         How it works
       </h2>
-      <p class="font-extralight text-[20px] text-[#d2d2d2]" style="font-family: 'Outfit', sans-serif;">
+      <p
+        class="font-extralight text-[20px] text-[#d2d2d2]"
+        style="font-family: 'Outfit', sans-serif;"
+      >
         in 3 Minutes or less / No credit card required
       </p>
     </div>
-   
+
     <!-- Steps Container -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       <!-- Step 1: Capture audio -->
@@ -29,7 +32,7 @@
               <img
                 alt="Microphone"
                 class="block max-w-none size-full"
-                src="https://www.figma.com/api/mcp/asset/5c5a3c0c-a389-4d31-a0f5-f27bf683b15b"
+                src="/assets/microphone-icon.svg"
               />
             </div>
           </div>
@@ -45,7 +48,10 @@
           class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
           style="font-family: 'Outfit', sans-serif;"
         >
-          <p>Use your microphone to record live conversations or upload pre-recorded audio files.</p>
+          <p>
+            Use your microphone to record live conversations or upload
+            pre-recorded audio files.
+          </p>
         </div>
       </div>
 
@@ -59,7 +65,7 @@
               <img
                 alt="Chat"
                 class="block max-w-none size-full"
-                src="https://www.figma.com/api/mcp/asset/5b29b76b-e2d7-4335-9fda-4a51e0f7f1c4"
+                src="/assets/chat-icon.svg"
               />
             </div>
           </div>
@@ -75,7 +81,10 @@
           class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
           style="font-family: 'Outfit', sans-serif;"
         >
-          <p>AI automatically identifies and extracts factual claims from your audio content.</p>
+          <p>
+            AI automatically identifies and extracts factual claims from your
+            audio content.
+          </p>
         </div>
       </div>
 
@@ -89,7 +98,7 @@
               <img
                 alt="Microscope"
                 class="block max-w-none size-full"
-                src="https://www.figma.com/api/mcp/asset/1ab197b6-4157-4b6a-9552-702fa81ed538"
+                src="/assets/microscope-icon.svg"
               />
             </div>
           </div>
@@ -105,7 +114,10 @@
           class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
           style="font-family: 'Outfit', sans-serif;"
         >
-          <p>Research and cross-reference claims against reliable sources and databases.</p>
+          <p>
+            Research and cross-reference claims against reliable sources and
+            databases.
+          </p>
         </div>
       </div>
 
@@ -119,7 +131,7 @@
               <img
                 alt="Check"
                 class="block max-w-none size-full"
-                src="https://www.figma.com/api/mcp/asset/723a5fe7-362a-4781-806a-34bf14cda782"
+                src="/assets/double-check.svg"
               />
             </div>
           </div>
@@ -135,7 +147,10 @@
           class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
           style="font-family: 'Outfit', sans-serif;"
         >
-          <p>Get instant verification results with supporting evidence and source citations.</p>
+          <p>
+            Get instant verification results with supporting evidence and source
+            citations.
+          </p>
         </div>
       </div>
     </div>

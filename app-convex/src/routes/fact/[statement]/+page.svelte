@@ -13,6 +13,10 @@
     shareDialog.open();
   }
 
+  // TODO: Create example statements
+
+  // TODO: Fix icons and layout
+
   // Helper function to get status badge styling
   function getStatusBadge(status: string) {
     switch (status) {
@@ -20,14 +24,14 @@
         return {
           bgColor: 'bg-[#2bbf7f]',
           textColor: 'text-[#2bbf7f]',
-          icon: 'https://www.figma.com/api/mcp/asset/f61b0870-901d-47af-b355-f46b0cbf278d',
+          icon: '/assets/check-green.svg',
           label: 'Confirmed',
         };
       case 'refuted':
         return {
           bgColor: 'bg-[#ff6e6e]',
           textColor: 'text-[#ff6e6e]',
-          icon: 'https://www.figma.com/api/mcp/asset/4e3be72c-47a1-458c-98c9-9ff79a143055',
+          icon: '/assets/cross-red.svg',
           label: 'Refuted',
         };
       case 'uncertain':
@@ -53,12 +57,12 @@
       case 'confirms':
         return {
           bgColor: 'bg-[#2bbf7f]',
-          icon: 'https://www.figma.com/api/mcp/asset/f61b0870-901d-47af-b355-f46b0cbf278d',
+          icon: '/assets/check-green.svg',
         };
       case 'refutes':
         return {
           bgColor: 'bg-[#ff6e6e]',
-          icon: 'https://www.figma.com/api/mcp/asset/4e3be72c-47a1-458c-98c9-9ff79a143055',
+          icon: '/assets/cross-red.svg',
         };
       case 'uncertain':
         return {
@@ -91,32 +95,32 @@
     {
       status: 'confirmed',
       text: '"The FTC was given the authority to police mergers and monopolies."',
-      icon: 'https://www.figma.com/api/mcp/asset/21bf4eec-a66f-4de9-b98a-12f5b5afbe91',
+      icon: '/assets/check-circle-green.svg',
     },
     {
       status: 'refuted',
       text: '"The Federal Trade Commission was created against the backdrop of the robber barons and the industrial trusts."',
-      icon: 'https://www.figma.com/api/mcp/asset/f7212224-8a3c-400f-b29e-bbce9b23a01d',
+      icon: '/assets/cross-circle-red.svg',
     },
     {
       status: 'confirmed',
       text: '"The Federal Trade Commission was created in 1914."',
-      icon: 'https://www.figma.com/api/mcp/asset/21bf4eec-a66f-4de9-b98a-12f5b5afbe91',
+      icon: '/assets/check-circle-green.svg',
     },
     {
       status: 'confirmed',
       text: '"The Federal Trade Commission was created against the backdrop of the robber barons and the industrial trusts."',
-      icon: 'https://www.figma.com/api/mcp/asset/21bf4eec-a66f-4de9-b98a-12f5b5afbe91',
+      icon: '/assets/check-circle-green.svg',
     },
     {
       status: 'refuted',
       text: '"The FTC was given the authority to police mergers and monopolies."',
-      icon: 'https://www.figma.com/api/mcp/asset/f7212224-8a3c-400f-b29e-bbce9b23a01d',
+      icon: '/assets/cross-circle-red.svg',
     },
     {
       status: 'confirmed',
       text: '"The FTC was given the authority to police mergers and monopolies."',
-      icon: 'https://www.figma.com/api/mcp/asset/21bf4eec-a66f-4de9-b98a-12f5b5afbe91',
+      icon: '/assets/check-circle-green.svg',
     },
   ];
 </script>
@@ -138,7 +142,7 @@
           <div class="h-[13.194px] w-[128.679px]">
             <a href="/" aria-label="Return to home page">
               <img
-                src="https://www.figma.com/api/mcp/asset/9f42da7c-524c-421f-86e0-14cce85cc991"
+                src="/assets/logo-mobile.svg"
                 alt="DoubleCheck logo"
                 class="block max-w-none size-full"
               />
@@ -189,7 +193,7 @@
                   >
                     <div class="mr-[-3px] size-[13px]">
                       <img
-                        src="https://www.figma.com/api/mcp/asset/f61b0870-901d-47af-b355-f46b0cbf278d"
+                        src="/assets/check-green.svg"
                         alt="Status icon"
                         class="block max-w-none size-full"
                       />
@@ -221,7 +225,7 @@
                   <div class="flex gap-[2px] h-[14px] items-center">
                     <div class="size-[16px]">
                       <img
-                        src="https://www.figma.com/api/mcp/asset/e6e42e58-0350-4e00-b74e-dd48b466aab6"
+                        src="/assets/summary-icon.svg"
                         alt="Summary icon"
                         class="block max-w-none size-full"
                       />
@@ -255,7 +259,7 @@
               <div class="flex gap-[8px] items-center">
                 <div class="h-[12.5px] w-[9px]">
                   <img
-                    src="https://www.figma.com/api/mcp/asset/5a708079-7688-4c55-8f17-e49d5adc7bd7"
+                    src="/assets/sources-icon.svg"
                     alt="Sources vector"
                     class="block max-w-none size-full"
                   />
@@ -314,7 +318,7 @@
                                   aria-label="Open source link"
                                 >
                                   <!-- <img
-                                    src="https://www.figma.com/api/mcp/asset/4ceb57ef-6b92-448c-986e-2e0a83c9c7b5"
+                                    src="/assets/external-link.svg"
                                     alt="External link"
                                     class="block max-w-none size-full"
                                   /> -->
@@ -375,7 +379,7 @@
                             >
                               <div class="mr-[-3px] size-[13px]">
                                 <img
-                                  src="https://www.figma.com/api/mcp/asset/e226e68f-b329-44d5-8379-8f8629ad4687"
+                                  src="/assets/check-circle-green.svg"
                                   alt="Status icon"
                                   class="block max-w-none size-full"
                                 />
@@ -430,7 +434,7 @@
         <div class="h-[17.777px] w-[173.379px]">
           <a href="/" aria-label="Return to home page">
             <img
-              src="https://www.figma.com/api/mcp/asset/9a36226e-e2a8-4f61-a47d-611ff92012ca"
+              src="/assets/logo-desktop.svg"
               alt="DoubleCheck logo"
               class="block max-w-none size-full"
             />
@@ -493,7 +497,7 @@
                   >
                     <div class="mr-[-3px] size-[19px]">
                       <img
-                        src="https://www.figma.com/api/mcp/asset/f99ec67a-22e5-4b8c-897e-749511621071"
+                        src="/assets/status-icon-large.svg"
                         alt="Status icon"
                         class="block max-w-none size-full"
                       />
@@ -520,7 +524,7 @@
             >
               <div class="size-[16px]">
                 <img
-                  src="https://www.figma.com/api/mcp/asset/e1f9bcd4-889d-4936-aa4f-14f5638d0634"
+                  src="/assets/summary-icon-large.svg"
                   alt="Summary icon"
                   class="block max-w-none size-full mr-6"
                 />
@@ -566,7 +570,7 @@
               <div class="flex gap-[8px] items-center">
                 <div class="h-[12.5px] w-[9px]">
                   <img
-                    src="https://www.figma.com/api/mcp/asset/03c007a6-7be7-45ec-8cce-f60fc5f13ca1"
+                    src="/assets/sources-icon.svg"
                     alt="Sources vector"
                     class="block max-w-none size-full"
                   />
@@ -625,7 +629,7 @@
                                   aria-label="Open source link"
                                 >
                                   <!-- <img
-                                    src="https://www.figma.com/api/mcp/asset/81b4c96a-be03-4ad8-89c4-f5f46b0470bd"
+                                    src="/assets/check-circle.svg"
                                     alt="External link"
                                     class="block max-w-none size-full"
                                   /> -->
@@ -683,7 +687,7 @@
                               >
                                 <div class="mr-[-3px] size-[13px]">
                                   <img
-                                    src="https://www.figma.com/api/mcp/asset/b5ebfb21-dbc5-440f-b099-a1c7302fdffd"
+                                    src="/assets/check-small.svg"
                                     alt="Status icon"
                                     class="block max-w-none size-full"
                                   />
@@ -744,8 +748,8 @@
                                   <div class="mr-[-3px] size-[13px]">
                                     <img
                                       src={check.status === 'confirmed'
-                                        ? 'https://www.figma.com/api/mcp/asset/b5ebfb21-dbc5-440f-b099-a1c7302fdffd'
-                                        : 'https://www.figma.com/api/mcp/asset/d50f1eb7-eb2c-4a64-82d4-f1f5af66d529'}
+                                        ? '/assets/check-small.svg'
+                                        : '/assets/cross-circle-red.svg'}
                                       alt="Status icon"
                                       class="block max-w-none size-full"
                                     />
