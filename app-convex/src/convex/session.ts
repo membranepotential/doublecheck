@@ -1,4 +1,9 @@
-import { v } from 'convex/values';
+import {
+  paginationOptsValidator,
+  PaginationResult,
+  paginationResultValidator,
+} from 'convex/server';
+import { Infer, v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
@@ -7,15 +12,16 @@ import {
   internalQuery,
   mutation,
   query,
+  type QueryCtx,
 } from './_generated/server';
 
+import { generateSessionName } from '../lib/utils/sessionNameGenerator';
 import { authComponent } from './auth';
+import { sessionSchema, vSourceType } from './schema';
 import {
   calculateBillingTime,
   list as listTranscriptions,
 } from './transcribe/utils';
-import { generateSessionName } from '../lib/utils/sessionNameGenerator';
-import { vSourceType } from './schema';
 
 export const create = mutation({
   args: { sourceType: vSourceType },
@@ -184,58 +190,71 @@ export const getByUser = query({
   },
 });
 
-export const getWithTopics = query({
-  args: { limit: v.optional(v.number()), offset: v.optional(v.number()) },
-  handler: async (ctx, { limit = 10, offset = 0 }) => {
+const enhancedSessionValidator = v.object({
+  ...sessionSchema,
+  _id: v.id('sessions'),
+  _creationTime: v.number(),
+  sourceType: vSourceType,
+  topics: v.array(v.string()),
+  displayName: v.string(),
+  startTime: v.number(),
+  duration: v.number(),
+});
+
+export type EnhancedSession = Infer<typeof enhancedSessionValidator>;
+
+async function enhanceSession(
+  ctx: QueryCtx,
+  session: Doc<'sessions'>,
+): Promise<EnhancedSession> {
+  const statements = await ctx.db
+    .query('statements')
+    .withIndex('by_session', (q) => q.eq('session', session._id))
+    .collect();
+
+  const topics = [...new Set(statements.map((s) => s.topic).filter(Boolean))]; // Unique topics only
+
+  // Calculate actual duration from transcription billing time
+  const duration = await calculateBillingTime(ctx, session._id);
+
+  // Get session name or generate legacy fallback
+  const displayName = session.name || generateSessionName(session._id);
+
+  // Handle legacy sessions without sourceType
+  const sourceType: 'live' | 'recording' = session.sourceType ?? 'live';
+
+  return {
+    ...session,
+    sourceType,
+    topics,
+    displayName,
+    startTime: session._creationTime,
+    duration: duration.elapsed,
+  };
+}
+
+export const list = query({
+  args: { paginationOpts: paginationOptsValidator },
+  returns: paginationResultValidator(enhancedSessionValidator),
+  handler: async (
+    ctx,
+    { paginationOpts },
+  ): Promise<PaginationResult<EnhancedSession>> => {
     const user = await authComponent.safeGetAuthUser(ctx);
     if (!user) {
-      return { sessions: [], total: 0, hasMore: false };
+      return { page: [], continueCursor: '', isDone: true };
     }
 
-    const sessions = await ctx.db
+    const results = await ctx.db
       .query('sessions')
       .withIndex('by_user', (q) => q.eq('user', user._id))
       .order('desc')
-      .collect();
+      .paginate(paginationOpts);
 
-    const paginatedSessions = sessions.slice(offset, offset + limit);
-
-    // Get enhanced data for each session
-    const sessionsWithEnhancedData = await Promise.all(
-      paginatedSessions.map(async (session) => {
-        const statements = await ctx.db
-          .query('statements')
-          .withIndex('by_session', (q) => q.eq('session', session._id))
-          .collect();
-
-        const topics = [
-          ...new Set(statements.map((s) => s.topic).filter(Boolean)),
-        ]; // Unique topics only
-
-        // Calculate actual duration from transcription billing time
-        const duration = await calculateBillingTime(ctx, session._id);
-
-        // Get session name or generate legacy fallback
-        const displayName = session.name || generateSessionName(session._id);
-
-        // Handle legacy sessions without sourceType
-        const sourceType: 'live' | 'recording' = session.sourceType ?? 'live';
-
-        return {
-          ...session,
-          topics,
-          displayName,
-          startTime: session._creationTime,
-          duration: duration.elapsed,
-          sourceType,
-        };
-      }),
+    const enhancedSessions = await Promise.all(
+      results.page.map((session) => enhanceSession(ctx, session)),
     );
 
-    return {
-      sessions: sessionsWithEnhancedData,
-      total: sessions.length,
-      hasMore: offset + limit < sessions.length,
-    };
+    return { ...results, page: enhancedSessions };
   },
 });

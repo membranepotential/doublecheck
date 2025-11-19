@@ -1,21 +1,44 @@
 import { goto, invalidate } from '$app/navigation';
-import { useConvexClient } from 'convex-svelte';
+import { useConvexClient, useQuery } from 'convex-svelte';
 import { createContext } from 'svelte';
 
 import { api } from '$convex/_generated/api';
 import type { User } from '$convex/auth';
+import type { EnhancedSession } from '$convex/session';
 
 import { authClient } from './auth-client';
 import { loader } from './loader.svelte';
 import { modals } from './modals.svelte';
+import { PaginatedCollection } from './pagination.svelte';
 
 class DoubleCheckClient {
-  private client: ReturnType<typeof useConvexClient> = useConvexClient();
+  private client = useConvexClient();
 
-  currentUser: User | null;
+  private _currentUser: User | null;
+  private _balanceQuery = useQuery(api.credit.balance, {});
 
-  constructor(_currentUser: () => User | null) {
-    this.currentUser = $derived.by(_currentUser);
+  private _sessionCollection: PaginatedCollection<EnhancedSession> | null =
+    null;
+
+  constructor(currentUser: () => User | null) {
+    this._currentUser = $derived.by(currentUser);
+
+    $effect(() => {
+      if (!this._currentUser) {
+        if (this._sessionCollection) {
+          this._sessionCollection.unsubscribe();
+          this._sessionCollection = null;
+        }
+      }
+    });
+  }
+
+  get currentUser() {
+    return this._currentUser;
+  }
+
+  get balance() {
+    return this._balanceQuery.data ?? 0;
   }
 
   async login() {
@@ -93,6 +116,21 @@ class DoubleCheckClient {
       loader.hide();
     }
   }
+
+  listSessions(itemsPerPage = 10): PaginatedCollection<EnhancedSession> {
+    if (!this._sessionCollection) {
+      this._sessionCollection = new PaginatedCollection(
+        this.client,
+        api.session.list,
+        {},
+        itemsPerPage,
+      );
+
+      // load first page
+      this._sessionCollection.loadMore();
+    }
+    return this._sessionCollection;
+  }
 }
 
 const [getDoubleCheckClientContext, setDoubleCheckClientContext] =
@@ -101,6 +139,7 @@ const [getDoubleCheckClientContext, setDoubleCheckClientContext] =
 export function createDoubleCheckClient(currentUser: () => User | null) {
   const client = new DoubleCheckClient(currentUser);
   setDoubleCheckClientContext(client);
+  return client;
 }
 
 export function useDoubleCheckClient() {
