@@ -142,6 +142,10 @@ class DoubleCheckClient {
   latestCaption(sessionId: Id<'sessions'>) {
     return useQuery(api.caption.recent, { session: sessionId, n: 1 });
   }
+
+  recentStatements(limit: number) {
+    return useQuery(api.statement.getRecent, { limit });
+  }
 }
 
 const [getDoubleCheckClientContext, setDoubleCheckClientContext] =

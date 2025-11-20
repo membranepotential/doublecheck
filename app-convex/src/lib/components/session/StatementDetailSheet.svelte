@@ -3,7 +3,7 @@
   import { modals } from '$lib/modals.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import TextFadeIn from './TextFadeIn.svelte';
-  import StatusBadge from './StatusBadge.svelte';
+  import StatusBadge from '../StatusBadge.svelte';
 
   interface Props {
     statement: Statement | null;

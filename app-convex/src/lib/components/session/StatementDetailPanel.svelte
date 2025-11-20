@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Statement } from '$convex/statement';
   import { modals } from '$lib/modals.svelte';
-  import StatusBadge from './StatusBadge.svelte';
+  import StatusBadge from '../StatusBadge.svelte';
 
   interface Props {
     statement: Statement;

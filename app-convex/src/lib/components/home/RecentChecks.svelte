@@ -1,125 +1,72 @@
 <script lang="ts">
-  import { useQuery } from 'convex-svelte';
-  import { api } from '$convex/_generated/api';
   import type { Statement } from '$convex/statement';
-  import { goto } from '$app/navigation';
-  import { resolve } from '$app/paths';
+  import { useDoubleCheckClient } from '$lib/client.svelte';
+  import StatementCard from './StatementCard.svelte';
 
-  let innerWidth = $state<number>(768);
-  let isMobile = $derived(innerWidth < 768);
-  let limit = $derived(isMobile ? 4 : 6);
+  const client = useDoubleCheckClient();
 
-  const recentStatementsResponse = useQuery(api.statement.getRecent, () => ({
-    limit,
-  }));
-  let statements = $derived(recentStatementsResponse?.data ?? []);
-
-  function getStatusBadge(statement: Statement) {
-    if (!statement.check) {
-      return {
-        label: 'Processing',
-        color: '#989898',
-        textColor: '#989898',
-      };
-    }
-
-    switch (statement.check.factual) {
-      case 'confirmed':
-        return {
-          label: 'Confirmed',
-          color: '#2bbf7f',
-          textColor: '#2bbf7f',
-        };
-      case 'refuted':
-        return {
-          label: 'Refuted',
-          color: '#ff6e6e',
-          textColor: '#ff6e6e',
-        };
-      case 'uncertain':
-        return {
-          label: 'Uncertain',
-          color: '#ffa500',
-          textColor: '#ffa500',
-        };
-      default:
-        return {
-          label: 'Processing',
-          color: '#989898',
-          textColor: '#989898',
-        };
-    }
+  interface CardData {
+    statement: Statement;
+    id: string;
   }
 
-  // Create masonry layout with different column heights
-  function createMasonryColumns(
-    statements: Statement[],
-    columnCount: number = 4,
-  ) {
-    const columns = Array(columnCount)
-      .fill(null)
-      .map(() => [] as Statement[]);
+  let cardQueue = $state<CardData[]>([]);
 
-    statements.forEach((statement, index) => {
-      const columnIndex = index % columnCount;
-      columns[columnIndex].push(statement);
-    });
+  const recentStatementsResponse = client.recentStatements(20);
+  let allStatements = $derived(recentStatementsResponse?.data ?? []);
 
-    return columns;
+  function groupCardsIntoPairs(cards: CardData[]) {
+    const pairs: { pair: CardData[]; offset: number }[] = [];
+    for (let i = 0; i < cards.length; i += 3) {
+      pairs.push({
+        pair: [cards[i], cards[i + 1], cards[i + 2]].filter(Boolean),
+        offset: Math.floor((Math.random() * 2 - 1) * 32),
+      });
+    }
+    return pairs;
   }
 
-  // Get fixed line clamp based on card position for consistent heights
-  function getFixedLineClamp(globalIndex: number, isMobile: boolean): number {
-    if (isMobile) {
-      // Mobile: 2 columns, alternate between medium and small
-      const columnIndex = globalIndex % 2;
-      const positionInColumn = Math.floor(globalIndex / 2);
+  let cardPairs = $derived(groupCardsIntoPairs(cardQueue));
 
-      if (columnIndex === 0) {
-        return positionInColumn === 0 ? 5 : 3; // medium, then small
-      } else {
-        return positionInColumn === 0 ? 7 : 4; // large, then medium
-      }
-    } else {
-      // Desktop: 3 columns with specific pattern
-      // Column 0: medium (4-6), small (2-3)
-      // Column 1: large (7-9), medium (4-6)
-      // Column 2: medium (4-6), small (2-3)
-      const columnIndex = globalIndex % 3;
-      const positionInColumn = Math.floor(globalIndex / 3);
+  function addCardsToQueue() {
+    const currentCardIds = new Set(cardQueue.map((c) => c.statement._id));
+    const targetQueueSize = 20;
 
-      if (columnIndex === 0) {
-        return positionInColumn === 0 ? 5 : 3; // medium, then small
-      } else if (columnIndex === 1) {
-        return positionInColumn === 0 ? 8 : 5; // large, then medium
-      } else {
-        // columnIndex === 2
-        return positionInColumn === 0 ? 5 : 3; // medium, then small
+    for (const statement of allStatements) {
+      if (cardQueue.length >= targetQueueSize) break;
+      if (!currentCardIds.has(statement._id)) {
+        cardQueue.push({
+          statement,
+          id: statement._id,
+        });
       }
     }
   }
 
-  // Responsive column count
-  let columnCount = $derived(isMobile ? 2 : 3);
-  let masonryColumns = $derived(createMasonryColumns(statements, columnCount));
-
-  // Navigate to single statement view
-  async function handleStatementClick(statementId: string) {
-    const path = resolve('/fact/[statement]', { statement: statementId });
-    await goto(path);
+  function initializeCards() {
+    if (cardQueue.length === 0) {
+      addCardsToQueue();
+    }
   }
+
+  $effect(() => {
+    if (allStatements.length > 0 && cardQueue.length < 5) {
+      addCardsToQueue();
+    }
+  });
+
+  $effect(() => {
+    initializeCards();
+  });
 </script>
 
-<svelte:window bind:innerWidth />
-
-<!-- Recent Checks Section -->
-<div class="flex gap-[10px] items-start justify-center w-full px-[20px] py-0">
+<div class="flex gap-2.5 items-start justify-center w-full px-5 py-0">
   <div
-    class="flex flex-col gap-[10px] items-start justify-center max-w-[1200px] w-full"
+    class="flex flex-col gap-2.5 items-start justify-center max-w-[1200px] w-full h-full"
   >
     <!-- Title Section -->
     <div
-      class="flex flex-col gap-[10px] md:h-[236px] h-[180px] items-start justify-center w-full text-center"
+      class="flex flex-col gap-2.5 md:h-[236px] h-[180px] items-start justify-center w-full text-center"
     >
       <div
         class="flex flex-col font-medium md:h-[72px] h-[60px] justify-center text-[36px] md:text-[60px] text-neutral-50 w-full font-family-outfit"
@@ -129,99 +76,79 @@
       <div
         class="flex flex-col font-light justify-center text-[#d2d2d2] text-[18px] md:text-[24px] tracking-[-0.12px] w-full font-family-outfit"
       >
-        <p class="leading-[1.5] mb-0">
+        <p class="leading-normal mb-0">
           Explore recent fact-checks from the community
         </p>
       </div>
     </div>
 
-    <!-- Masonry Grid -->
-    <div class="flex gap-[10px] items-end w-full">
-      {#each masonryColumns as column, columnIndex (columnIndex)}
-        <div class="flex flex-1 flex-col gap-[10px] items-start w-full">
-          {#each column as statement, positionIndex (positionIndex)}
-            {@const statusBadge = getStatusBadge(statement)}
-            {@const globalIndex = columnIndex + positionIndex * columnCount}
-            {@const lineClamp = getFixedLineClamp(globalIndex, isMobile)}
-            <button
-              class="bg-[#191919] flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full hover:bg-[#1f1f1f] transition-colors cursor-pointer text-left"
-              onclick={() => handleStatementClick(statement._id)}
+    <!-- Horizontal Scrolling Carousel -->
+    <div
+      class="w-full h-[300px] grow overflow-hidden rounded-sm carousel-viewport"
+    >
+      <div class="flex h-full gap-6 carousel-track">
+        {#each cardPairs as { pair, offset }, pairIndex (pairIndex)}
+          <div
+            class="flex flex-col justify-center items-stretch shrink-0 overflow-hidden h-full w-[300px] container"
+          >
+            <div
+              class="flex flex-col gap-6"
+              style="transform: translateY({offset}px)"
             >
-              <div class="flex gap-[10px] items-start w-full">
-                <div class="flex flex-1 flex-col items-start justify-center">
-                  <div class="flex flex-col gap-[8px] items-start w-full">
-                    <!-- Status Badge -->
-                    <div class="flex gap-[4px] h-[23px] items-center w-full">
-                      <div class="flex gap-[2px] items-center">
-                        <div
-                          class="flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
-                        >
-                          <div class="mr-[-3px] relative size-[13px]">
-                            <div
-                              class="absolute inset-[15.63%_3.12%_12.51%_6.27%]"
-                            >
-                              <svg
-                                width="13"
-                                height="13"
-                                viewBox="0 0 13 13"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                              >
-                                <path
-                                  d="M11.375 3.25L4.875 9.75L1.625 6.5"
-                                  stroke={statusBadge.color}
-                                  stroke-width="1.5"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                />
-                              </svg>
-                            </div>
-                          </div>
-                        </div>
-                        <div
-                          class="flex flex-col font-normal justify-center text-[14px] w-[71px] font-family-outfit"
-                          style="color: {statusBadge.textColor};"
-                        >
-                          <p class="leading-[20px] mb-0">{statusBadge.label}</p>
-                        </div>
-                      </div>
-                    </div>
+              {#each pair as card (card.id)}
+                <StatementCard statement={card.statement} />
+              {/each}
+            </div>
+          </div>
+        {/each}
 
-                    <!-- Statement Text -->
-                    <div class="flex items-start w-full">
-                      <div class="flex flex-1 flex-col items-start">
-                        <div
-                          class="flex flex-col font-light justify-center text-[#aeaeae] text-[16px] md:text-[20px] tracking-[-0.6px] w-full font-family-platypi"
-                        >
-                          <p class="leading-[1.1] mb-0">"{statement.claim}"</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Conclusion Text (if available) -->
-                    {#if statement.check?.conclusion}
-                      <div class="flex items-start w-full mt-2">
-                        <div class="flex flex-1 flex-col items-start">
-                          <div
-                            class="flex flex-col font-light justify-center text-[#888888] text-[12px] md:text-[14px] leading-[1.3] w-full overflow-hidden font-family-outfit"
-                          >
-                            <p
-                              class="mb-0 conclusion-text"
-                              style="display: -webkit-box; -webkit-line-clamp: {lineClamp}; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;"
-                            >
-                              {statement.check.conclusion}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    {/if}
-                  </div>
-                </div>
-              </div>
-            </button>
-          {/each}
-        </div>
-      {/each}
+        <!-- Duplicate pairs for seamless loop -->
+        {#each cardPairs as { pair, offset }, pairIndex (pairIndex)}
+          <div
+            class="flex flex-col justify-center items-stretch shrink-0 overflow-hidden h-full w-[300px] container"
+          >
+            <div
+              class="flex flex-col gap-6"
+              style="transform: translateY({offset}px)"
+            >
+              {#each pair as card (card.id)}
+                <StatementCard statement={card.statement} />
+              {/each}
+            </div>
+          </div>
+        {/each}
+      </div>
     </div>
   </div>
 </div>
+
+<style>
+  .carousel-track {
+    animation: scroll-marquee 60s linear infinite;
+    will-change: transform;
+  }
+
+  @keyframes scroll-marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(calc(-50% - 12.5px));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .carousel-viewport {
+      height: 330px;
+    }
+
+    .container {
+      width: 250px;
+    }
+
+    .carousel-track {
+      gap: 20px;
+      animation: scroll-marquee 80s linear infinite;
+    }
+  }
+</style>
