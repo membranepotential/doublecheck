@@ -1,6 +1,5 @@
 import { ConvexError, v } from 'convex/values';
 
-import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import {
   internalMutation,
@@ -9,6 +8,7 @@ import {
   type MutationCtx,
 } from './_generated/server';
 import { factCheckSchema } from './schema';
+import { scheduleFactCheck } from './agents/check';
 
 export type Statement = Doc<'statements'>;
 
@@ -23,11 +23,7 @@ async function create(
     claim,
     before,
   });
-  await ctx.scheduler.runAfter(0, internal.agents.check.run, {
-    sessionId: session,
-    statementId,
-    claim,
-  });
+  await scheduleFactCheck(ctx, session, statementId, claim);
   return statementId;
 }
 
@@ -62,8 +58,8 @@ export const get = query({
 });
 
 export const list = internalQuery({
-  args: { user: v.optional(v.string()), session: v.id('sessions') },
-  handler: async (ctx, { user, session }): Promise<Doc<'statements'>[]> => {
+  args: { session: v.id('sessions') },
+  handler: async (ctx, { session }): Promise<Doc<'statements'>[]> => {
     return await ctx.db
       .query('statements')
       .withIndex('by_session', (q) => q.eq('session', session))

@@ -141,12 +141,7 @@ export const extract = internalAction({
       messages,
       temperature: 0,
     });
-
-    await ctx.runMutation(internal.statement.createMany, {
-      session: sessionId,
-      before: captions[captions.length - 1].end,
-      statements: response.object?.statements ?? [],
-    });
+    const extracted = response.object?.statements ?? [];
 
     await usage(
       ctx,
@@ -155,6 +150,14 @@ export const extract = internalAction({
       'claude-haiku-4-5',
       response,
     );
+
+    if (extracted.length > 0) {
+      await ctx.runMutation(internal.statement.createMany, {
+        session: sessionId,
+        before: captions[captions.length - 1].end,
+        statements: response.object?.statements ?? [],
+      });
+    }
   },
 });
 

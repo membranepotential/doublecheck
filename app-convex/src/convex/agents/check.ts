@@ -73,7 +73,7 @@ export async function generate(
     system,
     tools: {
       output: outputTool,
-      web_search: anthropic.tools.webSearch_20250305({ maxUses: 5 }),
+      web_search: anthropic.tools.webSearch_20250305({ maxUses: 1 }),
     },
     prompt,
     stopWhen: hasToolCall('output'),
@@ -118,13 +118,11 @@ export async function scheduleFactCheck(
     reserve: true,
   });
 
-  if (!ok || retryAfter === undefined) {
-    throw new Error('Rate limit exceeded for fact checking');
+  if (ok) {
+    await ctx.scheduler.runAfter(retryAfter ?? 0, internal.agents.check.run, {
+      sessionId,
+      statementId,
+      claim,
+    });
   }
-
-  return await ctx.scheduler.runAfter(retryAfter, internal.agents.check.run, {
-    sessionId,
-    statementId,
-    claim,
-  });
 }

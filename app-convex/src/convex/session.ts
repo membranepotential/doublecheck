@@ -132,7 +132,7 @@ interface SessionView {
   _creationTime: number;
   user: string;
   websocket?: string;
-  state: 'running' | 'paused' | 'waiting' | 'transcribing' | 'completed';
+  state: 'running' | 'paused' | 'completed';
   sourceType: 'live' | 'recording';
   duration: {
     elapsed: number;
@@ -145,22 +145,15 @@ function getSessionState(
   sourceType: 'live' | 'recording',
   currentTranscription?: Doc<'transcriptions'>,
 ) {
-  if (sourceType === 'live') {
-    if (!currentTranscription || currentTranscription.completedAt) {
-      return 'paused';
-    } else {
-      return 'running';
-    }
-  } else if (sourceType === 'recording') {
-    if (!currentTranscription) {
-      return 'waiting';
-    } else if (currentTranscription && !currentTranscription.completedAt) {
-      return 'transcribing';
-    } else {
+  if (!currentTranscription || currentTranscription.completedAt) {
+    if (sourceType === 'recording') {
       return 'completed';
+    } else {
+      return 'paused';
     }
+  } else {
+    return 'running';
   }
-  throw new Error(`Invalid sourceType ${sourceType}`);
 }
 
 export const view = query({
@@ -203,8 +196,7 @@ export const view = query({
 });
 
 export const getByUser = query({
-  args: {},
-  handler: async (ctx, {}) => {
+  handler: async (ctx) => {
     const user = await authComponent.getAuthUser(ctx);
     return await ctx.db
       .query('sessions')
