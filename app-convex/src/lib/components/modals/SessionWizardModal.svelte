@@ -91,7 +91,7 @@
   function startSession() {
     if (isFormValid()) {
       const config: SessionConfiguration = {
-        audioSource,
+        audioSource: { ...audioSource },
         scenario: selectedScenario,
       };
       modals.close(config);
@@ -248,7 +248,7 @@
       </h3>
 
       <div class="grid grid-cols-2 gap-4">
-        {#each scenarios as scenario}
+        {#each scenarios as scenario, index (index)}
           <button
             onclick={() => selectScenario(scenario.id)}
             disabled={!scenario.enabled}

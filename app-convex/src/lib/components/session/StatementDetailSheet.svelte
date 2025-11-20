@@ -6,7 +6,7 @@
   import StatusBadge from './StatusBadge.svelte';
 
   interface Props {
-    statement: Statement;
+    statement: Statement | null;
     onClose: () => void;
   }
 
@@ -19,6 +19,7 @@
   let sourcesOpacity = $state(0);
 
   function openShareDialog() {
+    if (!statement) return;
     modals.open('shareDialog', { statement });
   }
 

@@ -8,11 +8,11 @@ import type { Id } from '$convex/_generated/dataModel';
 import type { User } from '$convex/auth';
 import type { EnhancedSession } from '$convex/session';
 
+import { ConvexError } from 'convex/values';
 import { authClient } from './auth-client';
 import { loader } from './loader.svelte';
 import { modals } from './modals.svelte';
 import { PaginatedCollection } from './pagination.svelte';
-import { ConvexError } from 'convex/values';
 
 class DoubleCheckClient {
   private client = useConvexClient();
@@ -79,6 +79,8 @@ class DoubleCheckClient {
       return;
     }
 
+    console.log('config', config);
+
     try {
       loader.show(
         config.audioSource.type === 'microphone'
@@ -95,13 +97,7 @@ class DoubleCheckClient {
 
       // Open session page
       const path = resolve('/(user)/session/[session]', { session: sessionId });
-      await goto(path, { replaceState: false });
-
-      // Start transcription
-      await this.startTranscription(
-        sessionId,
-        config.audioSource.playbackSpeed,
-      );
+      await goto(path, { state: { config } });
     } catch (error: unknown) {
       console.error('Error starting session:', error);
 
@@ -147,6 +143,10 @@ class DoubleCheckClient {
       this._sessionCollection.loadMore();
     }
     return this._sessionCollection;
+  }
+
+  latestCaption(sessionId: Id<'sessions'>) {
+    return useQuery(api.caption.recent, { session: sessionId, n: 1 });
   }
 }
 

@@ -1,4 +1,7 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
+
+import type { SessionConfiguration } from '$lib/audio/sources';
+
 // for information about these interfaces
 declare global {
   namespace App {
@@ -8,7 +11,9 @@ declare global {
       token?: string;
     }
     // interface PageData {}
-    // interface PageState {}
+    interface PageState {
+      config?: SessionConfiguration;
+    }
     // interface Platform {}
   }
 }

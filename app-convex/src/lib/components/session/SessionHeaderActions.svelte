@@ -19,15 +19,17 @@
       runningSince?: number;
     };
     waveform?: AudioWaveform;
-    onPause: () => void;
-    onResume: () => void;
-    onEndSession: () => void;
+    enablePause?: boolean;
+    onPause?: () => void;
+    onResume?: () => void;
+    onEndSession?: () => void;
   }
 
   let {
     sessionState,
     duration,
     waveform = $bindable(),
+    enablePause = true,
     onPause,
     onResume,
     onEndSession,
@@ -45,10 +47,12 @@
   );
 
   function handlePlayPause() {
-    if (sessionState === 'running') {
-      onPause();
-    } else if (sessionState === 'paused') {
-      onResume();
+    if (enablePause) {
+      if (sessionState === 'running') {
+        onPause?.();
+      } else if (sessionState === 'paused') {
+        onResume?.();
+      }
     }
   }
 </script>
@@ -62,42 +66,47 @@
       <span>Stand by</span>
     {/if}
   </div>
-  <!-- Play/Pause Button -->
-  <button
-    onclick={handlePlayPause}
-    {disabled}
-    class="flex items-center justify-center w-10 h-10 hover:bg-stone-300 rounded-full bg-app-primary hover:bg-app-primary/90 disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors"
-    aria-label={sessionState === 'running' ? 'Pause session' : 'Resume session'}
-  >
-    {#if sessionState === 'running'}
-      <!-- Pause Icon -->
-      <svg class="w-5 h-5 text-black" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
-      </svg>
-    {:else if sessionState === 'paused'}
-      <!-- Play Icon -->
-      <svg class="w-7 h-7 text-black" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M8 5v14l11-7z" />
-      </svg>
-    {:else if sessionState === 'loading' || sessionState === 'resuming' || sessionState === 'suspending'}
-      <!-- Loading Spinner -->
-      <div
-        class="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin"
-      ></div>
-    {:else}
-      <!-- Default Play Icon for other states -->
-      <svg class="w-7 h-7 text-black" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M8 5v14l11-7z" />
-      </svg>
-    {/if}
-  </button>
-  <div class="w-28 text-left">
-    {#if sessionState === 'running'}
-      <span class="text-red-400">Capturing...</span>
-    {:else}
-      <span class="opacity-15">Capturing</span>
-    {/if}
-  </div>
+
+  {#if enablePause}
+    <!-- Play/Pause Button -->
+    <button
+      onclick={handlePlayPause}
+      {disabled}
+      class="flex items-center justify-center w-10 h-10 hover:bg-stone-300 rounded-full bg-app-primary hover:bg-app-primary/90 disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors"
+      aria-label={sessionState === 'running'
+        ? 'Pause session'
+        : 'Resume session'}
+    >
+      {#if sessionState === 'running'}
+        <!-- Pause Icon -->
+        <svg class="w-5 h-5 text-black" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+        </svg>
+      {:else if sessionState === 'paused'}
+        <!-- Play Icon -->
+        <svg class="w-7 h-7 text-black" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      {:else if sessionState === 'loading' || sessionState === 'resuming' || sessionState === 'suspending'}
+        <!-- Loading Spinner -->
+        <div
+          class="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin"
+        ></div>
+      {:else}
+        <!-- Default Play Icon for other states -->
+        <svg class="w-7 h-7 text-black" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      {/if}
+    </button>
+    <div class="w-28 text-left">
+      {#if sessionState === 'running'}
+        <span class="text-red-400">Capturing...</span>
+      {:else}
+        <span class="opacity-15">Capturing</span>
+      {/if}
+    </div>
+  {/if}
 
   <!-- Audio Waveform (only when running) -->
   {#if sessionState === 'running'}

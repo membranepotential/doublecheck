@@ -5,9 +5,9 @@
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
+  import { page } from '$app/state';
   import type { Id } from '$convex/_generated/dataModel';
   import type { Statement } from '$convex/statement';
-  import type { AudioSourceSelection } from '$lib/audio/sources';
   import { useDoubleCheckClient } from '$lib/client.svelte';
   import Header from '$lib/components/Header.svelte';
   import AudioSessionHandler from '$lib/components/session/AudioSessionHandler.svelte';
@@ -21,6 +21,7 @@
   import WakeLock from '$lib/components/session/WakeLock.svelte';
   import { modals } from '$lib/modals.svelte';
 
+  import { ConvexError } from 'convex/values';
   import { type PageProps } from './$types';
 
   const client = useDoubleCheckClient();
@@ -31,10 +32,22 @@
   const sessionQuery = client.viewSession(() => sessionId);
   const session = $derived(sessionQuery?.data);
 
-  // Default audio source (microphone for existing sessions)
-  let audioSource: AudioSourceSelection = { type: 'microphone' };
+  const config = $derived(page.state?.config);
+  const audioSource = $derived(config?.audioSource);
+
+  // If config is set, start transcription
+  $effect(() => {
+    if (config) {
+      client
+        .startTranscription(sessionId, config.audioSource.playbackSpeed)
+        .catch((error) => {
+          console.error('Failed to start transcription on load:', error);
+        });
+    }
+  });
 
   const websocket = $derived(session?.websocket);
+
   const statements = $derived(session?.statements ?? []);
   let sessionState = $derived<
     | 'loading'
@@ -52,7 +65,7 @@
   let audioSessionHandler = $state<AudioSessionHandler>();
 
   // Statement detail view
-  let selectedStatement = $state<any>(null);
+  let selectedStatement = $state<Statement | null>(null);
   let statementSheet = $state<StatementDetailSheet>();
 
   function openStatementDetail(statement: Statement) {
@@ -71,24 +84,29 @@
     }
   }
 
-  // TODO: Ensure that pause/resume doesnt have a race condition
-
   async function pause() {
     sessionState = 'suspending';
     audioSessionHandler?.suspend();
   }
 
   export async function resume() {
+    if (!audioSource) {
+      console.error('No audio source available to resume session');
+      return;
+    }
+
     try {
       sessionState = 'resuming';
       await client.startTranscription(sessionId, audioSource.playbackSpeed);
-    } catch (error: any) {
+    } catch (error) {
       console.error('Failed to resume session:', error);
       sessionState = 'paused';
 
       // Check if error is a ConvexError about insufficient credits
-      if (error.data?.message === 'Insufficient credits') {
-        onInsufficientCredits?.();
+      if (error instanceof ConvexError) {
+        if (error.data?.message === 'Insufficient credits') {
+          onInsufficientCredits?.();
+        }
       }
     }
   }
@@ -107,13 +125,15 @@
 
 <WakeLock enabled={sessionState == 'running'} />
 
-<AudioSessionHandler
-  {audioSource}
-  {websocket}
-  {waveform}
-  bind:suspendable
-  bind:this={audioSessionHandler}
-/>
+{#if audioSource}
+  <AudioSessionHandler
+    {audioSource}
+    {websocket}
+    {waveform}
+    bind:suspendable
+    bind:this={audioSessionHandler}
+  />
+{/if}
 
 <!-- Session Top Navbar (Fixed) -->
 <Header fixed={true}>
@@ -121,6 +141,7 @@
     {sessionState}
     duration={session?.duration}
     bind:waveform
+    enablePause={suspendable}
     onPause={pause}
     onResume={resume}
     onEndSession={handleEndSession}
@@ -134,7 +155,7 @@
 <!-- Main content with padding for fixed navbar (+ caption ticker when running) -->
 <main
   class="flex-1 flex h-screen"
-  class:pt-[76px]={sessionState !== 'running'}
+  class:pt-[67px]={sessionState !== 'running'}
   class:pt-[108px]={sessionState === 'running'}
 >
   {#if !statements.length}
@@ -145,11 +166,11 @@
     </div>
   {:else}
     <!-- Split Layout: Statements (Left) + Details (Right) -->
-    <div class="flex w-full h-full">
+    <div class="flex w-full h-full md:border-t border-app-border">
       <!-- Left Panel: Statements List (40% width) -->
-      <div class="w-full md:w-2/5 md:border-r border-gray-600 flex flex-col">
+      <div class="w-full md:w-2/5 md:border-r border-app-border flex flex-col">
         <!-- Header: scrolls on mobile, fixed on desktop -->
-        <div class="hidden md:block p-4 border-b border-gray-600">
+        <div class="hidden md:block p-4 border-b border-app-border">
           <h2 class="text-lg font-medium text-white font-afacad">
             Found Statements ({statements.length})
           </h2>
@@ -158,7 +179,7 @@
         <!-- Scrollable content -->
         <div class="flex-1 overflow-y-auto">
           <!-- Header visible only on mobile (scrolls with content) -->
-          <div class="md:hidden p-4 border-b border-gray-600">
+          <div class="md:hidden p-4 border-b border-app-border">
             <h2 class="text-lg font-medium text-white font-afacad">
               Found Statements ({statements.length})
             </h2>

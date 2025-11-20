@@ -1,8 +1,10 @@
 <script lang="ts">
-  import { useQuery } from 'convex-svelte';
   import { untrack } from 'svelte';
-  import { api } from '$convex/_generated/api.js';
   import type { Id } from '$convex/_generated/dataModel.js';
+
+  import { useDoubleCheckClient } from '$lib/client.svelte';
+
+  const client = useDoubleCheckClient();
 
   interface Props {
     sessionId: Id<'sessions'>;
@@ -17,10 +19,7 @@
 
   let { sessionId }: Props = $props();
 
-  const captionsQuery = useQuery(api.caption.recent, {
-    session: sessionId,
-    n: 1,
-  });
+  const captionsQuery = client.latestCaption(sessionId);
   const incomingCaptions = $derived(
     !captionsQuery.isLoading ? captionsQuery.data : [],
   );
