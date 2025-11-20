@@ -125,8 +125,8 @@ class DoubleCheckClient {
     });
   }
 
-  viewSession(sessionId: Id<'sessions'>) {
-    return useQuery(api.session.view, { sessionId });
+  viewSession(sessionId: () => Id<'sessions'>) {
+    return useQuery(api.session.view, () => ({ sessionId: sessionId() }));
   }
 
   listSessions(itemsPerPage = 10): PaginatedCollection<EnhancedSession> {
