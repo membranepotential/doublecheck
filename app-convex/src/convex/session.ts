@@ -87,6 +87,30 @@ export const delete_ = internalMutation({
       }),
     );
 
+    // Delete related transcriptions
+    const transcriptions = await ctx.db
+      .query('transcriptions')
+      .withIndex('by_session', (q) => q.eq('session', id))
+      .collect();
+
+    await Promise.all(
+      transcriptions.map(async (transcription) => {
+        await ctx.db.delete(transcription._id);
+      }),
+    );
+
+    // Delete usage records
+    const usages = await ctx.db
+      .query('usage')
+      .withIndex('by_session', (q) => q.eq('session', id))
+      .collect();
+
+    await Promise.all(
+      usages.map(async (usage) => {
+        await ctx.db.delete(usage._id);
+      }),
+    );
+
     // Delete the session itself
     await ctx.db.delete(id);
   },
