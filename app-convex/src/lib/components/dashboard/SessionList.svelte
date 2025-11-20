@@ -15,12 +15,12 @@
     date: string;
     time: string;
     duration: string;
-    statements: number;
+    statementCount: number;
     topics: any[];
   }
 
   function formatSessionForDisplay(session: EnhancedSession): FormattedSession {
-    const startTime = new Date(session.startTime || session._creationTime);
+    const startTime = new Date(session._creationTime);
     const formattedDate = startTime.toLocaleDateString('en-GB', {
       day: '2-digit',
       month: '2-digit',
@@ -37,16 +37,13 @@
     const durationText =
       durationMinutes > 0 ? `${durationMinutes} min` : 'Less than 1 min';
 
-    // Calculate statements count from topics
-    const statementCount = session.topics?.length || 0;
-
     return {
       _id: session._id,
       name: session.displayName || 'Session',
       date: formattedDate,
       time: formattedTime,
       duration: durationText,
-      statements: statementCount,
+      statementCount: session.statementCount,
       topics: session.topics,
     };
   }
@@ -134,12 +131,13 @@
                   >
                     {session.duration}
                   </p>
-                  {#if session.statements > 0}
+                  {#if session.statementCount > 0}
                     <span class="text-[#666666]">•</span>
                     <p
                       class="font-['Outfit'] font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
                     >
-                      {session.statements} statement{session.statements === 1
+                      {session.statementCount} statement{session.statementCount ===
+                      1
                         ? ''
                         : 's'}
                     </p>

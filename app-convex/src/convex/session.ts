@@ -219,9 +219,9 @@ const enhancedSessionValidator = v.object({
   _id: v.id('sessions'),
   _creationTime: v.number(),
   sourceType: vSourceType,
+  statementCount: v.number(),
   topics: v.array(v.string()),
   displayName: v.string(),
-  startTime: v.number(),
   duration: v.number(),
 });
 
@@ -250,9 +250,9 @@ async function enhanceSession(
   return {
     ...session,
     sourceType,
+    statementCount: statements.length,
     topics,
     displayName,
-    startTime: session._creationTime,
     duration: duration.elapsed,
   };
 }
