@@ -2,7 +2,7 @@
   import { fade, fly, scale } from 'svelte/transition';
 
   import type { Statement } from '$convex/statement';
-  import ShareDialog from '$lib/components/modals/ShareDialog.svelte';
+  import { modals } from '$lib/modals.svelte';
 
   interface Props {
     statement: Statement;
@@ -11,9 +11,6 @@
   }
 
   let { statement, onClose, inline = false }: Props = $props();
-
-  // Share dialog reference
-  let shareDialog: ShareDialog;
 
   // Animation state variables
   let isAnimating = $state(false);
@@ -28,7 +25,7 @@
   let measuringElement = $state<HTMLDivElement>();
 
   function openShareDialog() {
-    shareDialog.open();
+    modals.open('shareDialog', { statement });
   }
 
   // Helper function to get status badge styling
@@ -548,6 +545,3 @@
     </div>
   </div>
 {/if}
-
-<!-- Share Dialog -->
-<ShareDialog bind:this={shareDialog} {statement} />

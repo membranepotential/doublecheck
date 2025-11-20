@@ -5,6 +5,7 @@
   import InsufficientCreditsModal from './InsufficientCreditsModal.svelte';
   import RedeemCreditsModal from './RedeemCreditsModal.svelte';
   import SessionWizardModal from './SessionWizardModal.svelte';
+  import ShareDialog from './ShareDialog.svelte';
 </script>
 
 {#if modals.current === 'auth'}
@@ -15,4 +16,6 @@
   <InsufficientCreditsModal />
 {:else if modals.current === 'redeemCredits'}
   <RedeemCreditsModal />
+{:else if modals.current === 'shareDialog'}
+  <ShareDialog />
 {/if}

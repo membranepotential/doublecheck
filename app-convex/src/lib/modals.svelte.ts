@@ -21,6 +21,7 @@
  * ```
  */
 
+import type { Statement } from '$convex/statement';
 import type { SessionConfiguration } from './audio/sources';
 
 // Define return types for each modal
@@ -49,6 +50,7 @@ export interface ModalReturnTypeMap {
   sessionWizard: SessionConfiguration;
   insufficientCredits: InsufficientCreditsResult;
   redeemCredits: RedeemCreditsResult;
+  shareDialog: void;
 }
 
 // Map modal types to their input data types
@@ -57,6 +59,7 @@ export interface ModalDataTypeMap {
   sessionWizard: never;
   insufficientCredits: InsufficientCreditsData;
   redeemCredits: never;
+  shareDialog: { statement: Statement };
 }
 
 export type ModalType = keyof ModalReturnTypeMap | null;

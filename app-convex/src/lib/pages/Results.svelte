@@ -13,7 +13,6 @@
   import CaptionTicker from '$lib/components/session/CaptionTicker.svelte';
   import LoadingAnimation from '$lib/components/session/LoadingAnimation.svelte';
   import EndSessionDialog from '$lib/components/modals/EndSessionDialog.svelte';
-  import ShareDialog from '$lib/components/modals/ShareDialog.svelte';
   import ResultRow from '$lib/components/session/ResultRow.svelte';
   import SessionTopNavbar from '$lib/components/session/SessionTopNavbar.svelte';
   import StatementDetailView from '$lib/components/session/StatementDetailView.svelte';
@@ -52,20 +51,11 @@
   let suspendable = $state(false);
   let audioSessionHandler = $state<AudioSessionHandler>();
 
-  // Share dialog for statements
-  let shareDialog: ShareDialog;
-  let currentShareStatement = $state<any>(null);
-
   // End session dialog
   let endSessionDialog: EndSessionDialog;
 
   // Statement detail view
   let selectedStatement = $state<any>(null);
-
-  function openShareDialog(statement: any) {
-    currentShareStatement = statement;
-    shareDialog.open();
-  }
 
   function openStatementDetail(statement: any) {
     selectedStatement = statement;
@@ -234,9 +224,6 @@
     </div>
   {/if}
 </main>
-
-<!-- Share Dialog -->
-<ShareDialog bind:this={shareDialog} statement={currentShareStatement} />
 
 <!-- End Session Dialog -->
 <EndSessionDialog bind:this={endSessionDialog} onConfirm={confirmEndSession} />

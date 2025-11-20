@@ -1,23 +1,10 @@
 <script lang="ts">
   import Modal from './Modal.svelte';
+  import { modals } from '$lib/modals.svelte';
 
   import type { Statement } from '$convex/statement';
 
-  interface Props {
-    statement: Statement | null;
-  }
-
-  let { statement }: Props = $props();
-
-  let isOpen = $state(false);
-
-  export function open() {
-    isOpen = true;
-  }
-
-  export function close() {
-    isOpen = false;
-  }
+  const { statement } = modals.data as { statement: Statement };
 
   // State for copy confirmation overlays
   let messageCopied = $state(false);
@@ -68,14 +55,13 @@
   }
 </script>
 
-{#if isOpen}
 <Modal
   title="Share this check"
   contentClass="bg-[#191919] border border-[#313131] rounded-lg relative max-w-sm"
   padding="pt-[24px] pb-[32px] px-[8px]"
   titleClass="font-semibold text-[#d2d2d2] px-4 text-[28px] tracking-[-0.84px] leading-[1.1]"
   titleStyle="font-family: var(--font-family-platypi);"
-  onClose={close}
+  onClose={() => modals.close()}
 >
   <div class="flex flex-col gap-[10px] items-start w-full px-4">
     <!-- Content -->
@@ -115,7 +101,7 @@
                 aria-label="Copy message"
               >
                 <img
-                  src="https://www.figma.com/api/mcp/asset/8e001cfc-fd38-40d6-9e04-cf9f0a58cd50"
+                  src="/assets/copy-icon.svg"
                   alt="Copy"
                   class="block max-w-none size-full"
                 />
@@ -164,7 +150,7 @@
                 aria-label="Copy link"
               >
                 <img
-                  src="https://www.figma.com/api/mcp/asset/8e001cfc-fd38-40d6-9e04-cf9f0a58cd50"
+                  src="/assets/copy-icon.svg"
                   alt="Copy"
                   class="block max-w-none size-full"
                 />
@@ -190,7 +176,6 @@
     </div>
   </div>
 </Modal>
-{/if}
 
 <style>
   @keyframes fade-in {

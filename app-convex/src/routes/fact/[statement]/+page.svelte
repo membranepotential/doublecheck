@@ -1,17 +1,9 @@
 <script lang="ts">
-  import ShareDialog from '$lib/components/modals/ShareDialog.svelte';
-
   import type { PageProps } from './$types';
   import OpenGraphHead from './OpenGraphHead.svelte';
 
   const { data }: PageProps = $props();
   const statement = $derived(data.statement);
-
-  let shareDialog: ShareDialog;
-
-  function openShareDialog() {
-    shareDialog.open();
-  }
 
   // TODO: Create example statements
 
@@ -791,6 +783,3 @@
     </div>
   </div>
 </div>
-
-<!-- Share Dialog -->
-<ShareDialog bind:this={shareDialog} {statement} />
