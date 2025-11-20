@@ -14,7 +14,7 @@
     audioSource: AudioSourceSelection;
     websocket: string | undefined;
     waveform: AudioWaveform | undefined;
-    readonly suspendable?: boolean;
+    suspendable?: boolean;
     onReady?: () => void;
   }
 

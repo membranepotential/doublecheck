@@ -1,6 +1,5 @@
 <script lang="ts">
   import AudioWaveform from './AudioWaveform.svelte';
-  import ElapsedTimeClock from './ElapsedTimeClock.svelte';
 
   type SessionState =
     | 'loading'
@@ -8,26 +7,19 @@
     | 'running'
     | 'suspending'
     | 'paused'
-    | 'waiting'
-    | 'transcribing'
     | 'completed';
 
   interface Props {
     sessionState: SessionState;
-    duration?: {
-      elapsed: number;
-      runningSince?: number;
-    };
     waveform?: AudioWaveform;
     enablePause?: boolean;
     onPause?: () => void;
     onResume?: () => void;
-    onEndSession?: () => void;
+    onEndSession: () => void;
   }
 
   let {
     sessionState,
-    duration,
     waveform = $bindable(),
     enablePause = true,
     onPause,
@@ -36,14 +28,7 @@
   }: Props = $props();
 
   let disabled = $derived(
-    [
-      'loading',
-      'suspending',
-      'resuming',
-      'waiting',
-      'transcribing',
-      'completed',
-    ].includes(sessionState),
+    ['loading', 'suspending', 'resuming', 'completed'].includes(sessionState),
   );
 
   function handlePlayPause() {
@@ -59,14 +44,6 @@
 
 <!-- Center: Session Controls -->
 <div class="flex-1 flex items-center justify-center gap-3">
-  <div class="w-28 text-right">
-    {#if sessionState === 'running'}
-      <span class="opacity-25">Stand by</span>
-    {:else}
-      <span>Stand by</span>
-    {/if}
-  </div>
-
   {#if enablePause}
     <!-- Play/Pause Button -->
     <button

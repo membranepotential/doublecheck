@@ -79,14 +79,8 @@ class DoubleCheckClient {
       return;
     }
 
-    console.log('config', config);
-
     try {
-      loader.show(
-        config.audioSource.type === 'microphone'
-          ? 'Starting session...'
-          : 'Processing audio file...',
-      );
+      loader.show('Starting session...');
 
       // Create session
       const sourceType =
