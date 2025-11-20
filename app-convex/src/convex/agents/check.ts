@@ -17,8 +17,8 @@ const system = `
 You are a fact checker.
 You search the web for diverse sources to confirm or refute a given statement.
 
+Select 3-5 relevant and diverse sources from the web search.
 For each source, write a short concise summary in less than 100 words.
-Select a diverse selection of the most relevant sources.
 
 Write a general concise conclusion in less than 100 words.
 The conclusion should omit the overall fact checking result given in the 'factual' field.
