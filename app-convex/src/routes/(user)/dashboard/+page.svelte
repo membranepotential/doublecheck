@@ -3,6 +3,7 @@
 
   import { useDoubleCheckClient } from '$lib/client.svelte';
   import Action from '$lib/components/dashboard/Action.svelte';
+  import Balance from '$lib/components/dashboard/Balance.svelte';
   import Header from '$lib/components/dashboard/Header.svelte';
   import SessionList from '$lib/components/dashboard/SessionList.svelte';
   import { modals } from '$lib/modals.svelte';
@@ -49,21 +50,23 @@
         <div class="gap-[16px] h-[198px] grid grid-cols-4 items-start w-full">
           <Action
             title="Start new session"
-            icon="plus"
+            icon="/assets/icon-plus.svg"
+            alt="Start new session"
             onclick={() => client.startSession()}
           />
-          <Action
-            title="Credits"
-            icon="coins"
-            disabled
-            balance={client.balance}
-          />
+          <Balance balance={client.balance} />
           <Action
             title="Redeem credits"
-            icon="coins"
+            icon="/assets/icon-coins.svg"
+            alt="Redeem Credits"
             onclick={handleRedeemCredits}
           />
-          <Action title="Settings" icon="gear" onclick={handleSettings} />
+          <Action
+            title="Settings"
+            icon="/assets/icon-settings.svg"
+            alt="Settings"
+            onclick={handleSettings}
+          />
         </div>
 
         <SessionList
