@@ -1,0 +1,21 @@
+{
+  "name": "textrank-importance",
+  "version": "1.0.0",
+  "description": "Rank statements by importance using text rank",
+  "license": "ISC",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "openai": "^4.76.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0"
+  }
+}

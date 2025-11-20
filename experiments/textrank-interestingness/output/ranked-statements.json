@@ -1,0 +1,42 @@
+{
+  "model": "text-embedding-3-small",
+  "algorithm": "textrank",
+  "timestamp": "2025-11-20T11:10:11.239Z",
+  "results": [
+    {
+      "rank": 1,
+      "score": 0.1721849196878562,
+      "statement": "The Federal Trade Commission is a government agency."
+    },
+    {
+      "rank": 2,
+      "score": 0.17090636642872994,
+      "statement": "The Federal Trade Commission was created in 1914."
+    },
+    {
+      "rank": 3,
+      "score": 0.1288534410796628,
+      "statement": "The Federal Trade Commission was created in 1914 against the backdrop of the robber barons and the industrial trusts."
+    },
+    {
+      "rank": 4,
+      "score": 0.09297344649735911,
+      "statement": "Enormous companies had come to wield a tremendous amount of power during the time the Federal Trade Commission was created."
+    },
+    {
+      "rank": 5,
+      "score": 0.07999705664025888,
+      "statement": "The Federal Trade Commission has the authority to police mergers and monopolies."
+    },
+    {
+      "rank": 6,
+      "score": 0.048125396604845695,
+      "statement": "The Federal Trade Commission has consumer protection authorities."
+    },
+    {
+      "rank": 7,
+      "score": 0.021428571428571432,
+      "statement": "The Federal Trade Commission has authority over scams, frauds, surveillance by data brokers, and subscription traps."
+    }
+  ]
+}
