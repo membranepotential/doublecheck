@@ -41,7 +41,7 @@
   const statusBadge = $derived(getStatusBadge(status));
 </script>
 
-<div class="flex gap-[2px] items-center">
+<div class="flex gap-1.5 items-center">
   <div
     class="{statusBadge.bgColor} flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
   >

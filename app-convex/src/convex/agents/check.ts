@@ -69,7 +69,8 @@ export async function generate(
   prompt: string,
 ): Promise<z.infer<typeof schema>> {
   const response = await generateText({
-    model: anthropic.chat('claude-sonnet-4-5'),
+    model: anthropic.chat('claude-haiku-4-5'),
+    // model: anthropic.chat('claude-sonnet-4-5'),
     system,
     tools: {
       output: outputTool,
@@ -81,7 +82,7 @@ export async function generate(
     temperature: 1,
   });
 
-  await usage(ctx, sessionId, 'factCheck', 'claude-sonnet-4-5', response);
+  await usage(ctx, sessionId, 'factCheck', 'claude-haiku-4-5', response);
 
   const msg = response.toolCalls.find((msg) => msg.toolName === 'output');
 

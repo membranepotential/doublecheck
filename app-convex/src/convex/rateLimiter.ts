@@ -12,7 +12,6 @@ export default new RateLimiter(components.rateLimiter, {
   },
   factCheck: {
     kind: 'token bucket',
-    maxReserved: 100,
     rate: 4,
     period: MINUTE,
   },

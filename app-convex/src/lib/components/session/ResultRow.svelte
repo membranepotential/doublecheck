@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Doc } from '$convex/_generated/dataModel.js';
 
-  import StatusBadge from './StatusBadge.svelte';
+  import StatusBadge from '../StatusBadge.svelte';
 
   interface Props {
     statement: Doc<'statements'>;
