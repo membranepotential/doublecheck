@@ -21,23 +21,18 @@
   <div class="flex flex-col gap-[10px] items- ml-4 shrink-0">
     <!-- Heading -->
     <div
-      class="flex flex-col font-semibold justify-center leading-[1.05] text-[#d2d2d2] text-[70px] tracking-[-1.5px] min-w-[400px] whitespace-pre-wrap"
-      style="font-family: var(--font-family-platypi);"
+      class="font-family-platypi flex flex-col font-semibold justify-center leading-[1.05] text-[#d2d2d2] text-[70px] tracking-[-1.5px] min-w-[400px] whitespace-pre-wrap"
     >
       <p class="mb-0">Don't trust</p>
       <p class="mb-0">
-        <span
-          class="font-normal italic"
-          style="font-family: var(--font-family-platypi);">everything</span
-        >
+        <span class="font-family-platypi font-normal italic">everything</span>
       </p>
       <p>you hear.</p>
     </div>
 
     <!-- Description -->
     <div
-      class="flex flex-col font-normal justify-center leading-[0] min-w-full text-[#d2d2d2] text-[20px] font-light w-[min-content]"
-      style="font-family: 'Outfit', sans-serif; font-weight: 300"
+      class="font-family-outfit flex flex-col font-normal justify-center leading-[0] min-w-full text-[#d2d2d2] text-[20px] font-light w-[min-content]"
     >
       <p class="leading-[2] whitespace-pre-wrap">
         Vast and fast fact-checking for your pocket.
@@ -50,8 +45,7 @@
       class="bg-white flex gap-[2px] h-[40px] items-center justify-center px-[10px] py-[24px] rounded-[20px] shrink-0 w-[136px] hover:opacity-80 transition-opacity"
     >
       <div
-        class="flex flex-col font-normal justify-center leading-[0] text-[#1c1c1c] text-[16px] whitespace-nowrap"
-        style="font-family: 'Afacad', sans-serif;"
+        class="font-family-afacad flex flex-col font-normal justify-center leading-[0] text-[#1c1c1c] text-[16px] whitespace-nowrap"
       >
         <p class="leading-[18px]">Get started</p>
       </div>
@@ -78,28 +72,23 @@
   <div class="flex flex-col gap-[16px] items-center text-center max-w-[400px]">
     <!-- Heading -->
     <div
-      class="flex flex-col font-semibold justify-center leading-[0.95] text-[#d2d2d2] text-[36px] tracking-[-1.08px] whitespace-pre-wrap"
-      style="font-family: var(--font-family-platypi);"
+      class="font-family-platypi flex flex-col font-semibold justify-center leading-[0.95] text-[#d2d2d2] text-[36px] tracking-[-1.08px] whitespace-pre-wrap"
     >
       <p class="mb-0">Don't trust</p>
       <p class="mb-0">
-        <span
-          class="font-normal italic"
-          style="font-family: var(--font-family-platypi);">everything</span
-        >
-        <span> you </span>
+        <span class="font-family-platypi font-normal italic">
+          <span> you </span>
+        </span>
       </p>
       <p>hear.</p>
     </div>
 
     <!-- Description -->
     <div
-      class="flex flex-col font-normal justify-center text-[#d2d2d2] text-[14px]"
-      style="font-family: 'Outfit', sans-serif;"
+      class="font-family-outfit flex flex-col font-normal justify-center text-[#d2d2d2] text-[14px]"
     >
       <p class="leading-[1.6] text-center">
-        Welcome to QuickVerify, your go-to fact-checking service! We make
-        verifying
+        Vast and fast fact-checking for your pocket.
       </p>
     </div>
 
@@ -109,8 +98,7 @@
       class="bg-white flex gap-[2px] h-[35px] items-center justify-center px-[10px] py-[14px] rounded-[20px] w-[136px] hover:opacity-80 transition-opacity"
     >
       <div
-        class="flex flex-col font-normal justify-center leading-[0] text-[#1c1c1c] text-[16px] whitespace-nowrap"
-        style="font-family: 'Afacad', sans-serif;"
+        class="font-family-afacad aflex flex-col font-normal justify-center leading-[0] text-[#1c1c1c] text-[16px] whitespace-nowrap"
       >
         <p class="leading-[14px]">Get started</p>
       </div>
