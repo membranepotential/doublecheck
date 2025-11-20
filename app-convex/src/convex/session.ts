@@ -1,9 +1,9 @@
 import {
   paginationOptsValidator,
-  PaginationResult,
+  type PaginationResult,
   paginationResultValidator,
 } from 'convex/server';
-import { Infer, v } from 'convex/values';
+import { type Infer, v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';

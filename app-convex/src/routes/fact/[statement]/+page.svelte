@@ -1,6 +1,6 @@
 <script lang="ts">
   import OpenGraphHead from '$lib/components/fact/OpenGraphHead.svelte';
-  import StatusBadge from '$lib/components/session/StatusBadge.svelte';
+  import StatusBadge from '$lib/components/StatusBadge.svelte';
   import type { PageProps } from './$types';
 
   const { data }: PageProps = $props();
