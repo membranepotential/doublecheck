@@ -23,7 +23,7 @@ const ADJECTIVES = [
   'Smart',
   'Fierce',
   'Daring',
-  'Savvy'
+  'Savvy',
 ];
 
 const NOUNS = [
@@ -46,7 +46,7 @@ const NOUNS = [
   'Watson',
   'Hawk',
   'Eagle',
-  'Hound'
+  'Hound',
 ];
 
 const SUFFIXES = [
@@ -69,7 +69,7 @@ const SUFFIXES = [
   'Examination',
   'Review',
   'Check',
-  'Audit'
+  'Audit',
 ];
 
 /**
@@ -79,7 +79,7 @@ function simpleHash(str: string): number {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
+    hash = (hash << 5) - hash + char;
     hash = hash & hash; // Convert to 32-bit integer
   }
   return Math.abs(hash);
@@ -95,7 +95,8 @@ export function generateSessionName(sessionId: string): string {
   // Use different parts of the hash for each word component
   const adjIndex = hash % ADJECTIVES.length;
   const nounIndex = Math.floor(hash / ADJECTIVES.length) % NOUNS.length;
-  const suffixIndex = Math.floor(hash / (ADJECTIVES.length * NOUNS.length)) % SUFFIXES.length;
+  const suffixIndex =
+    Math.floor(hash / (ADJECTIVES.length * NOUNS.length)) % SUFFIXES.length;
 
   const adjective = ADJECTIVES[adjIndex];
   const noun = NOUNS[nounIndex];
@@ -109,7 +110,8 @@ export function generateSessionName(sessionId: string): string {
  * Useful for preview purposes or when session ID is not available
  */
 export function generateRandomSessionName(): string {
-  const randomAdjective = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
+  const randomAdjective =
+    ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
   const randomNoun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
   const randomSuffix = SUFFIXES[Math.floor(Math.random() * SUFFIXES.length)];
 
@@ -124,12 +126,12 @@ export function getLegacySessionName(creationTime: number): string {
   const formattedDate = date.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
-    year: 'numeric'
+    year: 'numeric',
   });
   const formattedTime = date.toLocaleTimeString('en-US', {
     hour: 'numeric',
     minute: '2-digit',
-    hour12: true
+    hour12: true,
   });
 
   return `Session from ${formattedDate} at ${formattedTime}`;

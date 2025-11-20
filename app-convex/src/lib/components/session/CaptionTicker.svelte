@@ -67,7 +67,7 @@
 >
   {#if currentCaption}
     <div class="w-4/5 text-center">
-      <div class={`text-xs text-app-primary truncate`}>
+      <div class="text-xs text-app-primary truncate">
         {currentCaption.text}
       </div>
     </div>
