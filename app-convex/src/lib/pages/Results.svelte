@@ -12,11 +12,11 @@
   import AudioWaveform from '$lib/components/session/AudioWaveform.svelte';
   import CaptionTicker from '$lib/components/session/CaptionTicker.svelte';
   import LoadingAnimation from '$lib/components/session/LoadingAnimation.svelte';
-  import EndSessionDialog from '$lib/components/modals/EndSessionDialog.svelte';
   import ResultRow from '$lib/components/session/ResultRow.svelte';
   import SessionTopNavbar from '$lib/components/session/SessionTopNavbar.svelte';
   import StatementDetailView from '$lib/components/session/StatementDetailView.svelte';
   import WakeLock from '$lib/components/session/WakeLock.svelte';
+  import { modals } from '$lib/modals.svelte';
 
   const client = useConvexClient();
 
@@ -51,9 +51,6 @@
   let suspendable = $state(false);
   let audioSessionHandler = $state<AudioSessionHandler>();
 
-  // End session dialog
-  let endSessionDialog: EndSessionDialog;
-
   // Statement detail view
   let selectedStatement = $state<any>(null);
 
@@ -65,12 +62,11 @@
     selectedStatement = null;
   }
 
-  function handleEndSession() {
-    endSessionDialog.open();
-  }
-
-  function confirmEndSession() {
-    exit();
+  async function handleEndSession() {
+    const result = await modals.open('endSession');
+    if (result?.confirmed) {
+      exit();
+    }
   }
 
   // TODO: Ensure that pause/resume doesnt have a race condition
@@ -224,6 +220,3 @@
     </div>
   {/if}
 </main>
-
-<!-- End Session Dialog -->
-<EndSessionDialog bind:this={endSessionDialog} onConfirm={confirmEndSession} />
