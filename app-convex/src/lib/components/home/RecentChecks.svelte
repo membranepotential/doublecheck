@@ -120,14 +120,12 @@
       class="flex flex-col gap-[10px] md:h-[236px] h-[180px] items-start justify-center w-full text-center"
     >
       <div
-        class="flex flex-col font-medium md:h-[72px] h-[60px] justify-center text-[36px] md:text-[60px] text-neutral-50 w-full"
-        style="font-family: 'Outfit', sans-serif;"
+        class="flex flex-col font-medium md:h-[72px] h-[60px] justify-center text-[36px] md:text-[60px] text-neutral-50 w-full font-family-outfit"
       >
         <p class="leading-[0.95] mb-0">Recent checks</p>
       </div>
       <div
-        class="flex flex-col font-light justify-center text-[#d2d2d2] text-[18px] md:text-[24px] tracking-[-0.12px] w-full"
-        style="font-family: 'Outfit', sans-serif;"
+        class="flex flex-col font-light justify-center text-[#d2d2d2] text-[18px] md:text-[24px] tracking-[-0.12px] w-full font-family-outfit"
       >
         <p class="leading-[1.5] mb-0">
           Explore recent fact-checks from the community
@@ -179,8 +177,8 @@
                           </div>
                         </div>
                         <div
-                          class="flex flex-col font-normal justify-center text-[14px] w-[71px]"
-                          style="font-family: 'Outfit', sans-serif; color: {statusBadge.textColor};"
+                          class="flex flex-col font-normal justify-center text-[14px] w-[71px] font-family-outfit"
+                          style="color: {statusBadge.textColor};"
                         >
                           <p class="leading-[20px] mb-0">{statusBadge.label}</p>
                         </div>
@@ -191,8 +189,7 @@
                     <div class="flex items-start w-full">
                       <div class="flex flex-1 flex-col items-start">
                         <div
-                          class="flex flex-col font-light justify-center text-[#aeaeae] text-[16px] md:text-[20px] tracking-[-0.6px] w-full"
-                          style="font-family: var(--font-family-platypi);"
+                          class="flex flex-col font-light justify-center text-[#aeaeae] text-[16px] md:text-[20px] tracking-[-0.6px] w-full font-family-platypi"
                         >
                           <p class="leading-[1.1] mb-0">"{statement.claim}"</p>
                         </div>
@@ -204,8 +201,7 @@
                       <div class="flex items-start w-full mt-2">
                         <div class="flex flex-1 flex-col items-start">
                           <div
-                            class="flex flex-col font-light justify-center text-[#888888] text-[12px] md:text-[14px] leading-[1.3] w-full overflow-hidden"
-                            style="font-family: 'Outfit', sans-serif;"
+                            class="flex flex-col font-light justify-center text-[#888888] text-[12px] md:text-[14px] leading-[1.3] w-full overflow-hidden font-family-outfit"
                           >
                             <p
                               class="mb-0 conclusion-text"

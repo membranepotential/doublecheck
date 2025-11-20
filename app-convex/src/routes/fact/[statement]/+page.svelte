@@ -110,8 +110,7 @@
               <div class="flex-none rotate-[0.473deg]">
                 <a
                   href="/"
-                  class="font-medium text-[#1c1c1c] text-[16px] whitespace-nowrap leading-[14px] hover:opacity-80 transition-opacity"
-                  style="font-family: 'Outfit', sans-serif;"
+                  class="font-medium text-[#1c1c1c] text-[16px] whitespace-nowrap leading-[14px] hover:opacity-80 transition-opacity font-family-outfit"
                   aria-label="Return to home page"
                 >
                   What is this?
@@ -127,16 +126,14 @@
             <div class="flex gap-[4px] h-[32px] items-center w-full">
               <div class="flex gap-[2px] items-center">
                 <div
-                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
-                  style="font-family: 'Outfit', sans-serif;"
+                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
                 >
                   STATEMENT CHECK
                 </div>
               </div>
             </div>
             <div
-              class="font-semibold text-[#d2d2d2] text-[28px] tracking-[-0.72px] w-full leading-[120%] whitespace-pre-wrap"
-              style="font-family: var(--font-family-platypi);"
+              class="font-semibold text-[#d2d2d2] text-[28px] tracking-[-0.72px] w-full leading-[120%] whitespace-pre-wrap font-family-platypi"
             >
               "{statement?.claim || 'Loading statement...'}"
             </div>
@@ -166,16 +163,14 @@
                       />
                     </div>
                     <div
-                      class="font-normal text-[#8b8b8b] text-[16px] whitespace-nowrap leading-[14px]"
-                      style="font-family: 'Afacad', sans-serif;"
+                      class="font-normal text-[#8b8b8b] text-[16px] whitespace-nowrap leading-[14px] font-family-afacad"
                     >
                       Summary
                     </div>
                   </div>
                 </div>
                 <div
-                  class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] whitespace-pre-wrap"
-                  style="font-family: 'Outfit', sans-serif;"
+                  class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
                 >
                   {statement.check.conclusion}
                 </div>
@@ -200,8 +195,7 @@
                   />
                 </div>
                 <div
-                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
-                  style="font-family: 'Outfit', sans-serif;"
+                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
                 >
                   SOURCES ({statement.check.sources.length})
                 </div>
@@ -239,8 +233,7 @@
                                 </div>
                               </div>
                               <div
-                                class="font-semibold text-white text-[18px] whitespace-nowrap leading-[1.5]"
-                                style="font-family: 'Outfit', sans-serif;"
+                                class="font-semibold text-white text-[18px] whitespace-nowrap leading-[1.5] font-family-outfit"
                               >
                                 {getDomain(source.url)}
                               </div>
@@ -261,8 +254,7 @@
                               </div>
                             </div>
                             <div
-                              class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] whitespace-pre-wrap"
-                              style="font-family: 'Outfit', sans-serif;"
+                              class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
                             >
                               {source.summary}
                             </div>
@@ -287,8 +279,7 @@
           >
             <div class="flex flex-col gap-[10px] items-start w-full">
               <div
-                class="font-semibold text-[#d2d2d2] text-[24px] text-center tracking-[-0.72px] w-full leading-[1.1] whitespace-pre-wrap"
-                style="font-family: var(--font-family-platypi);"
+                class="font-semibold text-[#d2d2d2] text-[24px] text-center tracking-[-0.72px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
               >
                 Other popular checks
               </div>
@@ -321,8 +312,7 @@
                               </div>
                             </div>
                             <div
-                              class="font-normal text-[#989898] text-[14px] w-[71px] leading-[20px] whitespace-pre-wrap"
-                              style="font-family: 'Outfit', sans-serif;"
+                              class="font-normal text-[#989898] text-[14px] w-[71px] leading-[20px] whitespace-pre-wrap font-family-outfit"
                             >
                               {check.status === 'confirmed'
                                 ? 'Confirmed'
@@ -335,8 +325,7 @@
                             class="flex flex-[1_0_0] flex-col items-start min-h-0"
                           >
                             <div
-                              class="font-semibold text-[#d2d2d2] text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap"
-                              style="font-family: var(--font-family-platypi);"
+                              class="font-semibold text-[#d2d2d2] text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
                             >
                               {check.text}
                             </div>
@@ -386,8 +375,7 @@
                 <div class="flex-none rotate-[0.473deg]">
                   <a
                     href="/"
-                    class="font-medium text-[#1c1c1c] text-[16px] whitespace-nowrap leading-[14px] hover:opacity-80 transition-opacity"
-                    style="font-family: 'Outfit', sans-serif;"
+                    class="font-medium text-[#1c1c1c] text-[16px] whitespace-nowrap leading-[14px] hover:opacity-80 transition-opacity font-family-outfit"
                     aria-label="Return to home page"
                   >
                     What is this?
@@ -411,16 +399,14 @@
             <div class="flex gap-[4px] h-[23px] items-center w-full">
               <div class="flex gap-[2px] items-center">
                 <div
-                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
-                  style="font-family: 'Outfit', sans-serif;"
+                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
                 >
                   STATEMENT CHECK
                 </div>
               </div>
             </div>
             <div
-              class="font-semibold text-[#d2d2d2] text-[60px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap"
-              style="font-family: var(--font-family-platypi);"
+              class="font-semibold text-[#d2d2d2] text-[60px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
             >
               "{statement?.claim || 'Loading statement...'}"
             </div>
@@ -434,8 +420,7 @@
             class=" flex flex-col gap-[10px] items-start px-[16px] py-[10px] rounded-[4px] min-w-[420px] max-w-[25vw]"
           >
             <div
-              class="font-normal flex text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
-              style="font-family: 'Outfit', sans-serif;"
+              class="font-normal flex text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
             >
               <div class="size-[16px]">
                 <img
@@ -457,16 +442,14 @@
                   <!-- <div class="flex gap-[2px] items-center ">
                     
                     <div
-                      class="font-normal text-[#f8f8f8] text-[20px] ml-2 whitespace-nowrap leading-[150%]"
-                      style="font-family: 'Afacad', sans-serif;"
+                      class="font-normal text-[#f8f8f8] text-[20px] ml-2 whitespace-nowrap leading-[150%] font-family-afacad"
                     >
                       Summary
                     </div>
                   </div> -->
                 </div>
                 <div
-                  class="font-light text-[#b8b8b8] text-[18px] w-full leading-[1.8] whitespace-pre-wrap"
-                  style="font-family: 'Outfit', sans-serif;"
+                  class="font-light text-[#b8b8b8] text-[18px] w-full leading-[1.8] whitespace-pre-wrap font-family-outfit"
                 >
                   {statement.check.conclusion}
                 </div>
@@ -491,8 +474,7 @@
                   />
                 </div>
                 <div
-                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
-                  style="font-family: 'Outfit', sans-serif;"
+                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
                 >
                   SOURCES ({statement.check.sources.length})
                 </div>
@@ -530,8 +512,7 @@
                                 </div>
                               </div>
                               <div
-                                class="font-medium text-white text-[24px] mb-1 ml-1 whitespace-nowrap leading-[1.5]"
-                                style="font-family: 'Outfit', sans-serif;"
+                                class="font-medium text-white text-[24px] mb-1 ml-1 whitespace-nowrap leading-[1.5] font-family-outfit"
                               >
                                 {getDomain(source.url)}
                               </div>
@@ -552,8 +533,7 @@
                               </div>
                             </div>
                             <div
-                              class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] whitespace-pre-wrap"
-                              style="font-family: 'Outfit', sans-serif;"
+                              class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
                             >
                               {source.summary}
                             </div>
@@ -574,8 +554,7 @@
           <div class="flex gap-[16px] items-center w-full">
             <div class="flex flex-col gap-[10px] items-start w-[482px]">
               <div
-                class="font-semibold text-[#d2d2d2] text-[50px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap"
-                style="font-family: var(--font-family-platypi);"
+                class="font-semibold text-[#d2d2d2] text-[50px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
               >
                 Other popular checks
               </div>
@@ -609,8 +588,7 @@
                                 </div>
                               </div>
                               <div
-                                class="font-normal text-[#989898] text-[14px] w-[71px] leading-[20px] whitespace-pre-wrap"
-                                style="font-family: 'Outfit', sans-serif;"
+                                class="font-normal text-[#989898] text-[14px] w-[71px] leading-[20px] whitespace-pre-wrap font-family-outfit"
                               >
                                 {check.status === 'confirmed'
                                   ? 'Confirmed'
@@ -623,8 +601,7 @@
                               class="flex flex-[1_0_0] flex-col items-start min-h-0"
                             >
                               <div
-                                class="font-semibold text-[#d2d2d2] text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap"
-                                style="font-family: var(--font-family-platypi);"
+                                class="font-semibold text-[#d2d2d2] text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
                               >
                                 {check.text}
                               </div>
@@ -671,8 +648,7 @@
                                   </div>
                                 </div>
                                 <div
-                                  class="font-normal text-[#989898] text-[14px] w-[71px] leading-[20px] whitespace-pre-wrap"
-                                  style="font-family: 'Outfit', sans-serif;"
+                                  class="font-normal text-[#989898] text-[14px] w-[71px] leading-[20px] whitespace-pre-wrap font-family-outfit"
                                 >
                                   {check.status === 'confirmed'
                                     ? 'Confirmed'
@@ -685,8 +661,7 @@
                                 class="flex flex-[1_0_0] flex-col items-start min-h-0"
                               >
                                 <div
-                                  class="font-semibold text-[#d2d2d2] text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap"
-                                  style="font-family: var(--font-family-platypi);"
+                                  class="font-semibold text-[#d2d2d2] text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
                                 >
                                   {check.text}
                                 </div>

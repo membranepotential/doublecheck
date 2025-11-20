@@ -20,22 +20,19 @@
       <!-- Error Status -->
       <div class="flex flex-col items-center gap-4">
         <div
-          class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
-          style="font-family: 'Outfit', sans-serif;"
+          class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
         >
           ERROR {page.status || 404}
         </div>
 
         <div
-          class="font-semibold text-[#d2d2d2] text-[24px] tracking-[-0.72px] w-full leading-[30px] text-center"
-          style="font-family: var(--font-family-platypi);"
+          class="font-semibold text-[#d2d2d2] text-[24px] tracking-[-0.72px] w-full leading-[30px] text-center font-family-platypi"
         >
           Statement Not Found
         </div>
 
         <div
-          class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] text-center max-w-[300px]"
-          style="font-family: 'Outfit', sans-serif;"
+          class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] text-center max-w-[300px] font-family-outfit"
         >
           {page.error?.message ||
             'The requested statement could not be found or may have been removed.'}
@@ -49,8 +46,7 @@
         aria-label="Return to home page"
       >
         <div
-          class="font-medium text-black text-[16px] whitespace-nowrap leading-[20px]"
-          style="font-family: 'Outfit', sans-serif;"
+          class="font-medium text-black text-[16px] whitespace-nowrap leading-[20px] font-family-outfit"
         >
           Back to Home
         </div>

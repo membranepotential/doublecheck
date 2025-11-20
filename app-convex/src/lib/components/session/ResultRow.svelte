@@ -21,8 +21,7 @@
 
       <!-- Statement Text -->
       <div
-        class="font-semibold text-[#d2d2d2] text-[24px] tracking-[-0.72px] leading-[30px]"
-        style="font-family: var(--font-family-platypi);"
+        class="font-semibold text-[#d2d2d2] text-[24px] tracking-[-0.72px] leading-[30px] font-family-platypi"
       >
         "{statement?.claim ?? 'Loading...'}"
       </div>

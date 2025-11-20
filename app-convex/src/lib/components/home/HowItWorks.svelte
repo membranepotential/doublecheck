@@ -7,15 +7,11 @@
     <!-- Title -->
     <div class="text-center mb-12">
       <h2
-        class="text-[44px] font-semibold text-[#d2d2d2] mb-4"
-        style="font-family: var(--font-family-platypi);"
+        class="text-[44px] font-semibold text-[#d2d2d2] mb-4 font-family-platypi"
       >
         How it works
       </h2>
-      <p
-        class="font-extralight text-[20px] text-[#d2d2d2]"
-        style="font-family: 'Outfit', sans-serif;"
-      >
+      <p class="font-extralight text-[20px] text-[#d2d2d2] font-family-outfit">
         in 3 Minutes or less / No credit card required
       </p>
     </div>
@@ -38,15 +34,13 @@
           </div>
         </div>
         <div
-          class="flex flex-col font-semibold justify-center text-[#d2d2d2] text-[18px] leading-none"
-          style="font-family: 'Outfit', sans-serif;"
+          class="flex flex-col font-semibold justify-center text-[#d2d2d2] text-[18px] leading-none font-family-outfit"
         >
           <p class="mb-0">Capture audio</p>
           <p>or text.</p>
         </div>
         <div
-          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
-          style="font-family: 'Outfit', sans-serif;"
+          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
         >
           <p>
             Use your microphone to record live conversations or upload
@@ -71,15 +65,13 @@
           </div>
         </div>
         <div
-          class="flex flex-col font-semibold justify-center text-[#d2d2d2] text-[18px] leading-none"
-          style="font-family: 'Outfit', sans-serif;"
+          class="flex flex-col font-semibold justify-center text-[#d2d2d2] text-[18px] leading-none font-family-outfit"
         >
           <p class="mb-0">Extract</p>
           <p>statements.</p>
         </div>
         <div
-          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
-          style="font-family: 'Outfit', sans-serif;"
+          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
         >
           <p>
             AI automatically identifies and extracts factual claims from your
@@ -104,15 +96,13 @@
           </div>
         </div>
         <div
-          class="flex flex-col font-semibold justify-center text-[#d2d2d2] text-[18px] leading-none"
-          style="font-family: 'Outfit', sans-serif;"
+          class="flex flex-col font-semibold justify-center text-[#d2d2d2] text-[18px] leading-none font-family-outfit"
         >
           <p class="mb-0">Gather</p>
           <p>research.</p>
         </div>
         <div
-          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
-          style="font-family: 'Outfit', sans-serif;"
+          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
         >
           <p>
             Research and cross-reference claims against reliable sources and
@@ -137,15 +127,13 @@
           </div>
         </div>
         <div
-          class="flex flex-col font-bold justify-center text-[#d2d2d2] text-[20px] leading-none"
-          style="font-family: 'Outfit', sans-serif;"
+          class="flex flex-col font-bold justify-center text-[#d2d2d2] text-[20px] leading-none font-family-outfit"
         >
           <p class="mb-0 text-[#2bbf7f]">Doublecheck</p>
           <p>the facts.</p>
         </div>
         <div
-          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full"
-          style="font-family: 'Outfit', sans-serif;"
+          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
         >
           <p>
             Get instant verification results with supporting evidence and source

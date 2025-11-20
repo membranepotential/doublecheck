@@ -251,8 +251,7 @@
   class:opacity-30={fadeOut}
 >
   <div
-    class="text-gray-600 text-[18px] leading-[1] font-light -translate-10 translate-x-5 margin-top-[-80px] rotate-[-0.8deg] leading-[30px] font-mono origin-top margin-top-[-10px] scale-120"
-    style="font-family: 'Outfit', monospace;"
+    class="text-gray-600 text-[18px] leading-[1] font-light -translate-10 translate-x-5 margin-top-[-80px] rotate-[-0.8deg] leading-[30px] font-mono origin-top margin-top-[-10px] scale-120 font-family-outfit"
   >
     {@html renderTextWithLiveEffects()}
     {#if showCursor && isTyping}

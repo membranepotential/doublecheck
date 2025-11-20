@@ -54,8 +54,7 @@
     <div class="max-w-7xl flex px- mx-auto">
       <div class="col-span-2">
         <h2
-          class="text-3xl md:text-4xl lg:text-6xl pr-8 font-medium text-white text-left mb-12 font-geist"
-          style="font-family: var(--font-family-platypi);"
+          class="text-3xl md:text-4xl lg:text-6xl pr-8 font-medium text-white text-left mb-12 font-geist font-family-platypi"
         >
           Why Fact-Checking Matters More Than Ever
         </h2>
@@ -129,10 +128,7 @@
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
         <!-- Brand Column -->
         <div class="col-span-1 md:col-span-4">
-          <h3
-            class="text-2xl font-medium text-white mb-4"
-            style="font-family: var(--font-family-platypi);"
-          >
+          <h3 class="text-2xl font-medium text-white mb-4 font-family-platypi">
             Doublecheck
           </h3>
           <p

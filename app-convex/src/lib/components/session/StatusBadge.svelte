@@ -60,8 +60,7 @@
     </div>
   </div>
   <div
-    class="font-medium {statusBadge.textColor} text-[14px] leading-[20px]"
-    style="font-family: 'Outfit', sans-serif;"
+    class="font-medium {statusBadge.textColor} text-[14px] leading-[20px] font-family-outfit"
   >
     {statusBadge.label}
   </div>

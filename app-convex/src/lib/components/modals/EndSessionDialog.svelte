@@ -7,8 +7,7 @@
   title="End Session"
   contentClass="bg-[#191919] border border-[#313131] rounded-lg relative max-w-sm"
   padding="pt-[24px] pb-[24px] px-[24px]"
-  titleClass="font-semibold text-[#d2d2d2] px-4 text-[28px] tracking-[-0.84px] leading-[1.1]"
-  titleStyle="font-family: var(--font-family-platypi);"
+  titleClass="font-semibold text-[#d2d2d2] px-4 text-[28px] tracking-[-0.84px] leading-[1.1] font-family-platypi"
   onClose={() => modals.close({ confirmed: false })}
 >
   <!-- Message -->

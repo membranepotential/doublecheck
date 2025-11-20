@@ -59,8 +59,7 @@
   title="Share this check"
   contentClass="bg-[#191919] border border-[#313131] rounded-lg relative max-w-sm"
   padding="pt-[24px] pb-[32px] px-[8px]"
-  titleClass="font-semibold text-[#d2d2d2] px-4 text-[28px] tracking-[-0.84px] leading-[1.1]"
-  titleStyle="font-family: var(--font-family-platypi);"
+  titleClass="font-semibold text-[#d2d2d2] px-4 text-[28px] tracking-[-0.84px] leading-[1.1] font-family-platypi"
   onClose={() => modals.close()}
 >
   <div class="flex flex-col gap-[10px] items-start w-full px-4">
@@ -77,8 +76,7 @@
             class="flex flex-col gap-[8px] items-start w-full overflow-hidden"
           >
             <div
-              class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-pre-wrap overflow-hidden text-ellipsis leading-[14px]"
-              style="font-family: 'Outfit', sans-serif;"
+              class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-pre-wrap overflow-hidden text-ellipsis leading-[14px] font-family-outfit"
             >
               MESSAGE
             </div>
@@ -89,8 +87,7 @@
                 class="flex flex-[1_0_0] gap-[2px] items-center min-h-0 overflow-hidden"
               >
                 <div
-                  class="font-normal text-[#b2b2b2] text-[14px] leading-[20px] w-full whitespace-pre-wrap flex-[1_0_0] min-h-0 overlow-hidden text-ellipsis"
-                  style="font-family: 'Outfit', sans-serif;"
+                  class="font-normal text-[#b2b2b2] text-[14px] leading-[20px] w-full whitespace-pre-wrap flex-[1_0_0] min-h-0 overlow-hidden text-ellipsis font-family-outfit"
                 >
                   {shareMessage()}
                 </div>
@@ -113,8 +110,7 @@
                   class="absolute inset-0 bg-[#353535] rounded-[8px] flex items-center justify-center animate-fade-in"
                 >
                   <div
-                    class="font-medium text-[#2bbf7f] text-[14px]"
-                    style="font-family: 'Outfit', sans-serif;"
+                    class="font-medium text-[#2bbf7f] text-[14px] font-family-outfit"
                   >
                     Copied to clipboard
                   </div>
@@ -126,8 +122,7 @@
           <!-- Link Section -->
           <div class="flex flex-col gap-[8px] items-start w-full">
             <div
-              class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
-              style="font-family: 'Outfit', sans-serif;"
+              class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
             >
               LINK
             </div>
@@ -138,8 +133,7 @@
                 class="flex flex-[1_0_0] gap-[2px] items-center min-h-0 w-full overflow-hidden"
               >
                 <div
-                  class="font-normal text-[#b2b2b2] text-[16px] leading-[20px] whitespace-pre-wrap flex-[1_0_0] min-h-0 overflow-hidden text-ellipsis"
-                  style="font-family: 'Outfit', sans-serif;"
+                  class="font-normal text-[#b2b2b2] text-[16px] leading-[20px] whitespace-pre-wrap flex-[1_0_0] min-h-0 overflow-hidden text-ellipsis font-family-outfit"
                 >
                   {shareLink()}
                 </div>
@@ -162,8 +156,7 @@
                   class="absolute inset-0 bg-[#353535] rounded-[8px] flex items-center justify-center animate-fade-in"
                 >
                   <div
-                    class="font-medium text-[#2bbf7f] text-[14px]"
-                    style="font-family: 'Outfit', sans-serif;"
+                    class="font-medium text-[#2bbf7f] text-[14px] font-family-outfit"
                   >
                     Copied to clipboard
                   </div>

@@ -33,16 +33,14 @@
   {#if currentUser}
     <button
       onclick={handleDashboard}
-      class="font-medium text-[#d2d2d2] text-[16px] lg:text-[18px] hover:text-white transition-colors duration-200 cursor-pointer"
-      style="font-family: 'Outfit', sans-serif;"
+      class="font-medium text-[#d2d2d2] text-[16px] lg:text-[18px] hover:text-white transition-colors duration-200 cursor-pointer font-family-outfit"
       aria-label="Go to dashboard"
     >
       Dashboard
     </button>
     <button
       onclick={handleStartSession}
-      class="font-medium text-white bg-[#2bbf7f] px-4 py-2 rounded-lg text-[16px] lg:text-[18px] hover:bg-[#26a86f] transition-colors duration-200 cursor-pointer"
-      style="font-family: 'Outfit', sans-serif;"
+      class="font-medium text-white bg-[#2bbf7f] px-4 py-2 rounded-lg text-[16px] lg:text-[18px] hover:bg-[#26a86f] transition-colors duration-200 cursor-pointer font-family-outfit"
       aria-label="Start new session"
     >
       Start Session
@@ -50,8 +48,7 @@
   {:else}
     <button
       onclick={handleLogin}
-      class="font-medium text-[#d2d2d2] text-[16px] lg:text-[18px] hover:text-white transition-colors duration-200 cursor-pointer"
-      style="font-family: 'Outfit', sans-serif;"
+      class="font-medium text-[#d2d2d2] text-[16px] lg:text-[18px] hover:text-white transition-colors duration-200 cursor-pointer font-family-outfit"
       aria-label="Log in to your account"
     >
       Log in
