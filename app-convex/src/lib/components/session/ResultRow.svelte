@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Doc } from '$convex/_generated/dataModel.js';
 
-  type ResultStatus = 'processing' | 'confirmed' | 'refuted' | 'conflicting';
-
   interface Props {
     statement: Doc<'statements'>;
   }
@@ -16,7 +14,7 @@
         return {
           bgColor: 'bg-[#2bbf7f]',
           textColor: 'text-[#2bbf7f]',
-          icon: '/assets/check-circle.svg',
+          icon: '/assets/check-white.svg',
           label: 'Confirmed',
         };
       case 'refuted':
@@ -30,7 +28,7 @@
         return {
           bgColor: 'bg-[#ffa500]',
           textColor: 'text-[#ffa500]',
-          icon: '?',
+          icon: '/assets/question-mark.svg',
           label: 'Uncertain',
         };
       default:
@@ -44,25 +42,12 @@
   }
 
   // Map database values to UI status with defensive checks
-  const status = $derived<ResultStatus>(
-    !statement?.check
-      ? 'processing'
-      : statement.check.factual === 'confirmed'
-        ? 'confirmed'
-        : statement.check.factual === 'refuted'
-          ? 'refuted'
-          : statement.check.factual === 'uncertain'
-            ? 'conflicting'
-            : 'processing',
-  );
-
+  const status = $derived(statement.check?.factual ?? 'processing');
   const statusBadge = $derived(getStatusBadge(status));
 </script>
 
 <!-- Statement Card -->
-<div
-  class="bg-[#21222a] flex flex-col gap-[10px] px-[16px] py-[12px] rounded-[4px]"
->
+<div class="flex flex-col gap-[10px] px-[16px] py-[12px] rounded-[4px]">
   <div class="flex gap-[10px] items-start w-full">
     <div class="flex flex-col flex-1 min-w-0">
       <!-- Status Badge -->
@@ -72,18 +57,16 @@
             class="{statusBadge.bgColor} flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
           >
             <div class="size-[13px] mr-[-3px]">
-              {#if statusBadge.icon && statusBadge.icon.startsWith('http')}
+              {#if status === 'processing'}
+                <div class="animate-spin text-white text-xs">
+                  {statusBadge.icon}
+                </div>
+              {:else}
                 <img
                   src={statusBadge.icon}
                   alt="Status icon"
                   class="block max-w-none size-full"
                 />
-              {:else if status === 'processing'}
-                <div class="animate-spin text-white text-xs">
-                  {statusBadge.icon}
-                </div>
-              {:else}
-                <span class="text-white text-xs">{statusBadge.icon}</span>
               {/if}
             </div>
           </div>
