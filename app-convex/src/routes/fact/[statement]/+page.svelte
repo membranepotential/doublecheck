@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PageProps } from './$types';
   import OpenGraphHead from './OpenGraphHead.svelte';
+  import StatusBadge from '$lib/components/session/StatusBadge.svelte';
 
   const { data }: PageProps = $props();
   const statement = $derived(data.statement);
@@ -8,40 +9,6 @@
   // TODO: Create example statements
 
   // TODO: Fix icons and layout
-
-  // Helper function to get status badge styling
-  function getStatusBadge(status: string) {
-    switch (status) {
-      case 'confirmed':
-        return {
-          bgColor: 'bg-[#2bbf7f]',
-          textColor: 'text-[#2bbf7f]',
-          icon: '/assets/check-green.svg',
-          label: 'Confirmed',
-        };
-      case 'refuted':
-        return {
-          bgColor: 'bg-[#ff6e6e]',
-          textColor: 'text-[#ff6e6e]',
-          icon: '/assets/cross-red.svg',
-          label: 'Refuted',
-        };
-      case 'uncertain':
-        return {
-          bgColor: 'bg-[#ffa500]',
-          textColor: 'text-[#ffa500]',
-          icon: '?',
-          label: 'Uncertain',
-        };
-      default:
-        return {
-          bgColor: 'bg-gray-500',
-          textColor: 'text-gray-500',
-          icon: '?',
-          label: 'Unknown',
-        };
-    }
-  }
 
   // Helper function to get source corroboration styling
   function getSourceStyling(corroboration: string) {
@@ -77,10 +44,6 @@
       return url;
     }
   }
-
-  let statusBadge = $derived(
-    statement?.check ? getStatusBadge(statement.check.factual) : null,
-  );
 
   // Sample data for popular checks
   const popularChecks = [
@@ -178,27 +141,7 @@
               "{statement?.claim || 'Loading statement...'}"
             </div>
             <div class="flex gap-[4px] items-center justify-between w-full">
-              {#if statusBadge}
-                <div class="flex gap-[2px] items-center">
-                  <div
-                    class="{statusBadge.bgColor} flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
-                  >
-                    <div class="mr-[-3px] size-[13px]">
-                      <img
-                        src="/assets/check-green.svg"
-                        alt="Status icon"
-                        class="block max-w-none size-full"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="font-medium {statusBadge.textColor} text-[14px] text-center w-[71px] leading-[20px] whitespace-pre-wrap"
-                    style="font-family: 'Outfit', sans-serif;"
-                  >
-                    {statusBadge.label}
-                  </div>
-                </div>
-              {/if}
+              <StatusBadge status={statement?.check?.factual || 'processing'} />
             </div>
           </div>
         </div>
@@ -482,27 +425,7 @@
               "{statement?.claim || 'Loading statement...'}"
             </div>
             <div class="flex gap-[4px] items-center justify-between w-full">
-              {#if statusBadge}
-                <div class="flex gap-[8px] items-center">
-                  <div
-                    class="{statusBadge.bgColor} flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[25px]"
-                  >
-                    <div class="mr-[-3px] size-[19px]">
-                      <img
-                        src="/assets/status-icon-large.svg"
-                        alt="Status icon"
-                        class="block max-w-none size-full"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="font-medium {statusBadge.textColor} text-[18px] leading-[20px] whitespace-pre-wrap"
-                    style="font-family: 'Outfit', sans-serif;"
-                  >
-                    {statusBadge.label}
-                  </div>
-                </div>
-              {/if}
+              <StatusBadge status={statement?.check?.factual || 'processing'} />
             </div>
           </div>
         </div>

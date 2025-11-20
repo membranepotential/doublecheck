@@ -53,7 +53,7 @@
   }
 </script>
 
-<header class="bg-[#070e0e] border-b border-gray-600 px-6 py-4">
+<header class="fixed top-0 left-0 right-0 bg-[#070e0e] border-b border-gray-600 px-6 py-4 z-40">
   <div class="flex items-center justify-between">
     <!-- Left: Logo -->
     <div class="flex items-center w-1/3">

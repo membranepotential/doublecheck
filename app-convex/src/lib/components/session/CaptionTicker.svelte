@@ -63,7 +63,7 @@
 </script>
 
 <div
-  class="w-full h-8 bg-card-bg/30 backdrop-blur border-b border-gray-600 overflow-hidden relative flex items-center justify-center"
+  class="fixed top-[76px] left-0 right-0 w-full h-8 bg-card-bg/30 backdrop-blur border-b border-gray-600 overflow-hidden flex items-center justify-center z-30"
 >
   {#if currentCaption}
     <div class="w-4/5 text-center">

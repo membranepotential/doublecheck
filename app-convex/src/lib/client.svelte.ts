@@ -3,6 +3,7 @@ import { useConvexClient, useQuery } from 'convex-svelte';
 import { createContext } from 'svelte';
 
 import { api } from '$convex/_generated/api';
+import type { Id } from '$convex/_generated/dataModel';
 import type { User } from '$convex/auth';
 import type { EnhancedSession } from '$convex/session';
 
@@ -94,10 +95,10 @@ class DoubleCheckClient {
       await goto(`/session/${sessionId}`, { replaceState: false });
 
       // Start transcription
-      await this.client.mutation(api.transcribe.live.create, {
+      await this.startTranscription(
         sessionId,
-        playbackSpeed: config.audioSource.playbackSpeed,
-      });
+        config.audioSource.playbackSpeed,
+      );
     } catch (error: any) {
       console.error('Error starting session:', error);
 
@@ -115,6 +116,17 @@ class DoubleCheckClient {
     } finally {
       loader.hide();
     }
+  }
+
+  async startTranscription(sessionId: Id<'sessions'>, playbackSpeed?: number) {
+    await this.client.mutation(api.transcribe.live.create, {
+      sessionId,
+      playbackSpeed,
+    });
+  }
+
+  viewSession(sessionId: Id<'sessions'>) {
+    return useQuery(api.session.view, { sessionId });
   }
 
   listSessions(itemsPerPage = 10): PaginatedCollection<EnhancedSession> {

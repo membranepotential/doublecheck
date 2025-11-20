@@ -1,24 +1,25 @@
 <script lang="ts">
-  import { useConvexClient, useQuery } from 'convex-svelte';
   import { flip } from 'svelte/animate';
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
-  import { api } from '$convex/_generated/api.js';
   import type { Id } from '$convex/_generated/dataModel.js';
 
-  import AudioSessionHandler from '$lib/components/session/AudioSessionHandler.svelte';
+  import type { Statement } from '$convex/statement';
   import type { AudioSourceSelection } from '$lib/audio/sources';
+  import { useDoubleCheckClient } from '$lib/client.svelte';
+  import AudioSessionHandler from '$lib/components/session/AudioSessionHandler.svelte';
   import AudioWaveform from '$lib/components/session/AudioWaveform.svelte';
   import CaptionTicker from '$lib/components/session/CaptionTicker.svelte';
   import LoadingAnimation from '$lib/components/session/LoadingAnimation.svelte';
   import ResultRow from '$lib/components/session/ResultRow.svelte';
   import SessionTopNavbar from '$lib/components/session/SessionTopNavbar.svelte';
-  import StatementDetailView from '$lib/components/session/StatementDetailView.svelte';
+  import StatementDetailPanel from '$lib/components/session/StatementDetailPanel.svelte';
+  import StatementDetailSheet from '$lib/components/session/StatementDetailSheet.svelte';
   import WakeLock from '$lib/components/session/WakeLock.svelte';
   import { modals } from '$lib/modals.svelte';
 
-  const client = useConvexClient();
+  const client = useDoubleCheckClient();
 
   interface Props {
     sessionId: Id<'sessions'>;
@@ -31,7 +32,7 @@
   let { sessionId, audioSource, onReady, exit, onInsufficientCredits }: Props =
     $props();
 
-  const sessionQuery = useQuery(api.session.view, () => ({ sessionId }));
+  const sessionQuery = client.viewSession(sessionId);
   const session = $derived(sessionQuery?.data);
 
   const websocket = $derived(session?.websocket);
@@ -53,9 +54,11 @@
 
   // Statement detail view
   let selectedStatement = $state<any>(null);
+  let statementSheet = $state<StatementDetailSheet>();
 
-  function openStatementDetail(statement: any) {
+  function openStatementDetail(statement: Statement) {
     selectedStatement = statement;
+    statementSheet?.open();
   }
 
   function closeStatementDetail() {
@@ -79,10 +82,7 @@
   export async function resume() {
     try {
       sessionState = 'resuming';
-      await client.mutation(api.transcribe.live.create, {
-        sessionId,
-        playbackSpeed: audioSource.playbackSpeed ?? 1.0,
-      });
+      await client.startTranscription(sessionId, audioSource.playbackSpeed);
     } catch (error: any) {
       console.error('Failed to resume session:', error);
       sessionState = 'paused';
@@ -118,7 +118,7 @@
   bind:this={audioSessionHandler}
 />
 
-<!-- Session Top Navbar -->
+<!-- Session Top Navbar (Fixed) -->
 <SessionTopNavbar
   {sessionState}
   duration={session?.duration}
@@ -132,7 +132,12 @@
   <CaptionTicker {sessionId} />
 {/if}
 
-<main class="flex-1 flex h-screen">
+<!-- Main content with padding for fixed navbar (+ caption ticker when running) -->
+<main
+  class="flex-1 flex h-screen"
+  class:pt-[76px]={sessionState !== 'running'}
+  class:pt-[108px]={sessionState === 'running'}
+>
   {#if !statements.length}
     <!-- Empty State with Loading Animation -->
     <div class="flex-1 flex flex-col items-center justify-center p-6 bg-app-bg">
@@ -143,14 +148,24 @@
     <!-- Split Layout: Statements (Left) + Details (Right) -->
     <div class="flex w-full h-full">
       <!-- Left Panel: Statements List (40% width) -->
-      <div class="w-2/5 border-r border-gray-600 flex flex-col">
-        <div class="p-4 border-b border-gray-600">
+      <div class="w-full md:w-2/5 md:border-r border-gray-600 flex flex-col">
+        <!-- Header: scrolls on mobile, fixed on desktop -->
+        <div class="hidden md:block p-4 border-b border-gray-600">
           <h2 class="text-lg font-medium text-white font-afacad">
             Found Statements ({statements.length})
           </h2>
         </div>
-        <div class="flex-1 overflow-y-auto p-4 space-y-3">
-          {#each statements as statement (statement._id)}
+
+        <!-- Scrollable content -->
+        <div class="flex-1 overflow-y-auto">
+          <!-- Header visible only on mobile (scrolls with content) -->
+          <div class="md:hidden p-4 border-b border-gray-600">
+            <h2 class="text-lg font-medium text-white font-afacad">
+              Found Statements ({statements.length})
+            </h2>
+          </div>
+          <div class="p-4 space-y-3">
+            {#each statements as statement (statement._id)}
             <div
               class="transition-all duration-300 ease-out"
               animate:flip={{ duration: 500, easing: quintOut }}
@@ -167,11 +182,12 @@
               </button>
             </div>
           {/each}
+          </div>
         </div>
       </div>
 
       <!-- Right Panel: Statement Details (60% width) -->
-      <div class="w-3/5 flex flex-col">
+      <div class="hidden md:flex md:w-3/5 flex-col">
         {#if selectedStatement}
           <div class="p-4 border-b border-gray-600">
             <h2 class="text-lg font-medium text-white font-afacad">
@@ -179,11 +195,7 @@
             </h2>
           </div>
           <div class="flex-1 overflow-y-auto">
-            <StatementDetailView
-              statement={selectedStatement}
-              onClose={closeStatementDetail}
-              inline={true}
-            />
+            <StatementDetailPanel statement={selectedStatement} />
           </div>
         {:else}
           <!-- Empty State for Details Panel -->
@@ -217,6 +229,15 @@
           </div>
         {/if}
       </div>
+    </div>
+
+    <!-- Mobile View: Statement Detail Overlay -->
+    <div class="md:hidden">
+      <StatementDetailSheet
+        bind:this={statementSheet}
+        statement={selectedStatement}
+        onClose={closeStatementDetail}
+      />
     </div>
   {/if}
 </main>
