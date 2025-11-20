@@ -20,3 +20,12 @@ export const deleteEmptySessions = migrations.define({
     }
   },
 });
+
+export const removeThreadIdFromSessions = migrations.define({
+  table: 'sessions',
+  migrateOne: async (ctx, session) => {
+    if (session.threadId !== undefined) {
+      await ctx.db.patch(session._id, { threadId: undefined });
+    }
+  },
+});
