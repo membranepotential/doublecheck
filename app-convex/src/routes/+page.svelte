@@ -1,9 +1,10 @@
 <script lang="ts">
   import { useDoubleCheckClient } from '$lib/client.svelte';
 
+  import Header from '$lib/components/Header.svelte';
+  import HomeHeaderActions from '$lib/components/home/HomeHeaderActions.svelte';
   import HeroSection from '$lib/components/home/HeroSection.svelte';
   import HowItWorks from '$lib/components/home/HowItWorks.svelte';
-  import Navigation from '$lib/components/home/Navigation.svelte';
   import RecentChecks from '$lib/components/home/RecentChecks.svelte';
   import TopicsSlider from '$lib/components/home/TopicsSlider.svelte';
 
@@ -22,11 +23,13 @@
 
 <div class="bg-app-bg min-h-dvh flex flex-col transition-opacity duration-500">
   <!-- Navigation -->
-  <Navigation
-    currentUser={client.currentUser}
-    onLoginClick={() => client.login()}
-    onStartSession={() => client.startSession()}
-  />
+  <Header>
+    <HomeHeaderActions
+      currentUser={client.currentUser}
+      onLoginClick={() => client.login()}
+      onStartSession={() => client.startSession()}
+    />
+  </Header>
 
   <!-- Hero Section -->
   <div class="flex-1 flex items-center justify-center min-h-[50vh]">

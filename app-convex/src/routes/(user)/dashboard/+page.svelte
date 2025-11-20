@@ -4,8 +4,9 @@
   import { useDoubleCheckClient } from '$lib/client.svelte';
   import Action from '$lib/components/dashboard/Action.svelte';
   import Balance from '$lib/components/dashboard/Balance.svelte';
-  import Header from '$lib/components/dashboard/Header.svelte';
+  import DashboardHeaderActions from '$lib/components/dashboard/DashboardHeaderActions.svelte';
   import SessionList from '$lib/components/dashboard/SessionList.svelte';
+  import Header from '$lib/components/Header.svelte';
   import { modals } from '$lib/modals.svelte';
 
   const client = useDoubleCheckClient();
@@ -37,7 +38,9 @@
   <div
     class="bg-[#030304] flex flex-col gap-[10px] items-start p-[10px] w-full min-h-screen"
   >
-    <Header onLogout={() => client.logout()} />
+    <Header>
+      <DashboardHeaderActions onLogout={() => client.logout()} />
+    </Header>
 
     <!-- Main Content -->
     <div

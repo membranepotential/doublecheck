@@ -8,12 +8,13 @@
   import type { Statement } from '$convex/statement';
   import type { AudioSourceSelection } from '$lib/audio/sources';
   import { useDoubleCheckClient } from '$lib/client.svelte';
+  import Header from '$lib/components/Header.svelte';
   import AudioSessionHandler from '$lib/components/session/AudioSessionHandler.svelte';
   import AudioWaveform from '$lib/components/session/AudioWaveform.svelte';
   import CaptionTicker from '$lib/components/session/CaptionTicker.svelte';
   import LoadingAnimation from '$lib/components/session/LoadingAnimation.svelte';
   import ResultRow from '$lib/components/session/ResultRow.svelte';
-  import SessionTopNavbar from '$lib/components/session/SessionTopNavbar.svelte';
+  import SessionHeaderActions from '$lib/components/session/SessionHeaderActions.svelte';
   import StatementDetailPanel from '$lib/components/session/StatementDetailPanel.svelte';
   import StatementDetailSheet from '$lib/components/session/StatementDetailSheet.svelte';
   import WakeLock from '$lib/components/session/WakeLock.svelte';
@@ -114,14 +115,16 @@
 />
 
 <!-- Session Top Navbar (Fixed) -->
-<SessionTopNavbar
-  {sessionState}
-  duration={session?.duration}
-  bind:waveform
-  onPause={pause}
-  onResume={resume}
-  onEndSession={handleEndSession}
-/>
+<Header fixed={true}>
+  <SessionHeaderActions
+    {sessionState}
+    duration={session?.duration}
+    bind:waveform
+    onPause={pause}
+    onResume={resume}
+    onEndSession={handleEndSession}
+  />
+</Header>
 
 {#if sessionState == 'running'}
   <CaptionTicker {sessionId} />
