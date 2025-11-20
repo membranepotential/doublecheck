@@ -2,6 +2,7 @@ import { goto, invalidate } from '$app/navigation';
 import { useConvexClient, useQuery } from 'convex-svelte';
 import { createContext } from 'svelte';
 
+import { resolve } from '$app/paths';
 import { api } from '$convex/_generated/api';
 import type { Id } from '$convex/_generated/dataModel';
 import type { User } from '$convex/auth';
@@ -11,6 +12,7 @@ import { authClient } from './auth-client';
 import { loader } from './loader.svelte';
 import { modals } from './modals.svelte';
 import { PaginatedCollection } from './pagination.svelte';
+import { ConvexError } from 'convex/values';
 
 class DoubleCheckClient {
   private client = useConvexClient();
@@ -55,7 +57,7 @@ class DoubleCheckClient {
   async logout() {
     await authClient.signOut();
     await invalidate('auth:token');
-    await goto('/');
+    await goto(resolve('/'));
   }
 
   async sessionWizard() {
@@ -92,25 +94,28 @@ class DoubleCheckClient {
       });
 
       // Open session page
-      await goto(`/session/${sessionId}`, { replaceState: false });
+      const path = resolve('/(user)/session/[session]', { session: sessionId });
+      await goto(path, { replaceState: false });
 
       // Start transcription
       await this.startTranscription(
         sessionId,
         config.audioSource.playbackSpeed,
       );
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error starting session:', error);
 
       // Check if error is a ConvexError about insufficient credits
-      if (error.data?.message === 'Insufficient credits') {
-        // TODO: Fetch balance in modal
-        const result = await modals.open('insufficientCredits', {
-          availableCredits: 0,
-        });
+      if (error instanceof ConvexError) {
+        if (error?.data?.message === 'Insufficient credits') {
+          // TODO: Fetch balance in modal
+          const result = await modals.open('insufficientCredits', {
+            availableCredits: 0,
+          });
 
-        if (result?.action === 'redeem') {
-          await modals.open('redeemCredits');
+          if (result?.action === 'redeem') {
+            await modals.open('redeemCredits');
+          }
         }
       }
     } finally {

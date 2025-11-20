@@ -3,6 +3,7 @@
   import { api } from '$convex/_generated/api';
   import type { Statement } from '$convex/statement';
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
 
   let innerWidth = $state<number>(768);
   let isMobile = $derived(innerWidth < 768);
@@ -103,8 +104,9 @@
   let masonryColumns = $derived(createMasonryColumns(statements, columnCount));
 
   // Navigate to single statement view
-  function handleStatementClick(statementId: string) {
-    goto(`/fact/${statementId}`);
+  async function handleStatementClick(statementId: string) {
+    const path = resolve('/fact/[statement]', { statement: statementId });
+    await goto(path);
   }
 </script>
 
@@ -135,9 +137,9 @@
 
     <!-- Masonry Grid -->
     <div class="flex gap-[10px] items-end w-full">
-      {#each masonryColumns as column, columnIndex}
+      {#each masonryColumns as column, columnIndex (columnIndex)}
         <div class="flex flex-1 flex-col gap-[10px] items-start w-full">
-          {#each column as statement, positionIndex}
+          {#each column as statement, positionIndex (positionIndex)}
             {@const statusBadge = getStatusBadge(statement)}
             {@const globalIndex = columnIndex + positionIndex * columnCount}
             {@const lineClamp = getFixedLineClamp(globalIndex, isMobile)}

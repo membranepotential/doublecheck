@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import { flip } from 'svelte/animate';
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
@@ -66,7 +67,7 @@
   async function handleEndSession() {
     const result = await modals.open('endSession');
     if (result?.confirmed) {
-      await goto('/dashboard');
+      await goto(resolve('/(user)/dashboard'));
     }
   }
 

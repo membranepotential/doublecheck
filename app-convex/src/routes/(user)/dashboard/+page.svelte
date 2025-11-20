@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
 
   import { useDoubleCheckClient } from '$lib/client.svelte';
   import Action from '$lib/components/dashboard/Action.svelte';
@@ -75,7 +76,7 @@
         <SessionList
           {sessionCollection}
           onSessionClick={(sessionId) =>
-            goto(`/session/${sessionId}`, { replaceState: false })}
+            goto(resolve('/(user)/session/[session]', { session: sessionId }), { replaceState: false })}
         />
       </div>
     </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import type { User } from '$convex/auth';
 
   interface Props {
@@ -19,7 +20,7 @@
   }
 
   function handleDashboard() {
-    goto('/dashboard');
+    goto(resolve('/(user)/dashboard'));
   }
 
   function handleStartSession() {
