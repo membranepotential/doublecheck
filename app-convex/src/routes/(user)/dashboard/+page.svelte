@@ -36,7 +36,7 @@
 
 <div class="bg-app-bg070e0e] min-h-screen w-full">
   <div
-    class="bg-[#030304] flex flex-col gap-[10px] items-start p-[10px] w-full min-h-screen"
+    class="bg-[#030304] flex flex-col gap-[10px] items-start w-full min-h-screen"
   >
     <Header>
       <DashboardHeaderActions onLogout={() => client.logout()} />
