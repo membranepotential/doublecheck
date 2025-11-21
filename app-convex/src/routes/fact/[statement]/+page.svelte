@@ -202,7 +202,7 @@
               </div>
             </div>
             <div class="flex flex-col gap-[10px] items-start w-full">
-              {#each statement.check.sources as source, index}
+              {#each statement.check.sources as source, index (index)}
                 {@const sourceStyling = getSourceStyling(source.corroboration)}
                 <div
                   class="flex flex-col gap-[16px] items-start justify-center w-full"
@@ -287,7 +287,7 @@
             <div
               class="flex flex-col gap-[10px] items-start justify-center w-full"
             >
-              {#each popularChecks.slice(0, 3) as check, index}
+              {#each popularChecks.slice(0, 3) as check, index (index)}
                 <div
                   class="bg-[#191919] flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
                 >
@@ -481,7 +481,7 @@
               </div>
             </div>
             <div class="flex gap-[10px] items-start w-full">
-              {#each statement.check.sources.slice(0, 5) as source, index}
+              {#each statement.check.sources.slice(0, 5) as source, index (index)}
                 {@const sourceStyling = getSourceStyling(source.corroboration)}
                 <div
                   class="flex flex-[1_0_0] flex-col gap-[16px] items-start justify-center min-h-0"
@@ -563,7 +563,7 @@
               <div
                 class="flex flex-[1_0_0] flex-col gap-[10px] h-full items-start justify-center min-h-0"
               >
-                {#each popularChecks.slice(0, 3) as check, index}
+                {#each popularChecks.slice(0, 3) as check, index (index)}
                   <div
                     class="bg-[#191919] flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
                   >
@@ -619,7 +619,7 @@
                 <div
                   class="flex flex-[1_0_0] flex-col gap-[10px] h-full items-start min-h-0"
                 >
-                  {#each popularChecks.slice(3, 6) as check, index}
+                  {#each popularChecks.slice(3, 6) as check, index (index)}
                     <div
                       class="bg-[#191919] flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
                     >

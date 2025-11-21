@@ -271,6 +271,11 @@ export const list = query({
       results.page.map((session) => enhanceSession(ctx, session)),
     );
 
-    return { ...results, page: enhancedSessions };
+    // Filter empty sessions
+    const nonEmptySessions = enhancedSessions.filter(
+      (session) => session.statementCount > 0,
+    );
+
+    return { ...results, page: nonEmptySessions };
   },
 });

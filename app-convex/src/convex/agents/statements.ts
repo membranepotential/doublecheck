@@ -171,7 +171,7 @@ export async function scheduleExtraction(
     { key: sessionId, reserve: true },
   );
 
-  if (ok) {
+  if (ok || retryAfter) {
     return await ctx.scheduler.runAfter(
       retryAfter ?? 0,
       internal.agents.statements.extract,

@@ -46,17 +46,7 @@ export const fetchAndUpdate = internalAction({
     }
 
     if (!transcription.billingTime || !transcription.completedAt) {
-      const session = await ctx.runQuery(internal.session.get, {
-        session: transcription.session,
-      });
-
-      let response;
-      if (session.sourceType === 'live') {
-        response = await gladia.live.get(transcription.gladiaId);
-      } else if (session.sourceType === 'recording') {
-        response = await gladia.recorded.get(transcription.gladiaId);
-      }
-
+      const response = await gladia.live.get(transcription.gladiaId);
       await ctx.runMutation(internal.transcribe.update.metadata, {
         transcriptionId,
         completedAt: response?.completed_at ?? undefined,
