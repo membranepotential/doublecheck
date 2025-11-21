@@ -4,6 +4,7 @@ import gladia, { type CallbackLiveMessage } from '../../gladia';
 import { internal } from '../_generated/api';
 import { httpAction, internalAction, mutation } from '../_generated/server';
 import { calculateUserBalance } from '../credit';
+import { insert } from './update';
 import {
   authorizeSession,
   getCurrentTranscription,
@@ -29,7 +30,8 @@ export const create = mutation({
       throw new ConvexError({ message: 'Insufficient credits' });
     }
 
-    const transcriptionId = await ctx.db.insert('transcriptions', {
+    const transcriptionId = await insert(ctx, {
+      user: session.user,
       session: sessionId,
     });
 

@@ -2,11 +2,31 @@ import { v } from 'convex/values';
 
 import gladia from '../../gladia';
 import { internal } from '../_generated/api';
+import type { Id } from '../_generated/dataModel';
 import {
   internalAction,
   internalMutation,
   internalQuery,
+  type MutationCtx,
 } from '../_generated/server';
+import { transcriptionRuntimeByUser } from '../credit';
+
+export async function insert(
+  ctx: MutationCtx,
+  transcription: {
+    user: string;
+    session: Id<'sessions'>;
+    audioDuration?: number;
+  },
+) {
+  const transcriptionId = await ctx.db.insert('transcriptions', transcription);
+
+  // Add to aggregate (using migration-safe method)
+  const doc = (await ctx.db.get(transcriptionId))!;
+  await transcriptionRuntimeByUser.insertIfDoesNotExist(ctx, doc);
+
+  return transcriptionId;
+}
 
 export const get = internalQuery({
   args: { transcriptionId: v.id('transcriptions') },

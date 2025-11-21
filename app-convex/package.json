@@ -56,13 +56,14 @@
   "dependencies": {
     "@ai-sdk/anthropic": "^2.0.29",
     "@alexanderolsen/libsamplerate-js": "^2.1.2",
+    "@convex-dev/aggregate": "^0.2.0",
     "@convex-dev/better-auth": "^0.9.7",
     "@convex-dev/migrations": "^0.3.0",
     "@convex-dev/rate-limiter": "^0.3.0",
     "@convex-dev/workflow": "^0.3.1",
     "@mmailaender/convex-better-auth-svelte": "^0.2.1",
     "ai": "^5.0.93",
-    "convex": "^1.29.0",
+    "convex": "^1.29.3",
     "convex-svelte": "^0.0.12",
     "openapi-fetch": "^0.15.0"
   }

@@ -2,6 +2,7 @@
 
 import { convexTest } from 'convex-test';
 import { test as baseTest } from 'vitest';
+import { register as registerAggregate } from '@convex-dev/aggregate/test';
 import { register as registerRateLimiter } from '@convex-dev/rate-limiter/test';
 
 import { internal } from '../_generated/api';
@@ -9,6 +10,7 @@ import type { Id } from '../_generated/dataModel';
 import { createAuth } from '../auth';
 import authSchema from '../betterAuth/schema';
 import schema from '../schema';
+import { transcriptionRuntimeByUser } from '../credit';
 
 process.env['SITE_URL'] = 'http://localhost:5173';
 process.env['ANTHROPIC_API_KEY'] = 'sk-1234';
@@ -26,6 +28,7 @@ interface ConvexTestContext {
 }
 
 export const test = baseTest.extend<ConvexTestContext>({
+  // eslint-disable-next-line no-empty-pattern
   client: async ({}, use) => {
     const client = convexTest(schema, import.meta.glob('../**/!(*.*.*)*.*s'));
 
@@ -35,6 +38,7 @@ export const test = baseTest.extend<ConvexTestContext>({
       import.meta.glob('../betterAuth/**/!(*.*.*)*.*s'),
     );
     registerRateLimiter(client, 'rateLimiter');
+    registerAggregate(client, 'aggregateTranscriptionRuntime');
 
     await use(client);
   },
@@ -78,13 +82,20 @@ export const test = baseTest.extend<ConvexTestContext>({
     });
     await use(sessionId);
   },
-  transcription: async ({ client, session }, use) => {
+  transcription: async ({ client, session, user }, use) => {
     const transcriptionId = await client.run(async (ctx) => {
-      return await ctx.db.insert('transcriptions', {
+      const id = await ctx.db.insert('transcriptions', {
         session,
+        user: user.id,
         gladiaId: 'abc-123',
         url: 'wss://example.com/transcription',
       });
+      // Add to aggregate
+      const doc = await ctx.db.get(id);
+      if (doc) {
+        await transcriptionRuntimeByUser.insertIfDoesNotExist(ctx, doc);
+      }
+      return id;
     });
     await use(transcriptionId);
   },

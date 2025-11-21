@@ -16,7 +16,7 @@
     time: string;
     duration: string;
     statementCount: number;
-    topics: any[];
+    topics: string[];
   }
 
   function formatSessionForDisplay(session: EnhancedSession): FormattedSession {
@@ -53,7 +53,7 @@
     sessions.map((session) => formatSessionForDisplay(session)),
   );
 
-  let bottomObserver: HTMLDivElement | null = $state(null);
+  let bottomObserver = $state<HTMLDivElement>();
 
   $effect(() => {
     if (!bottomObserver) return;
@@ -78,7 +78,7 @@
   });
 </script>
 
-<div class="flex gap-[16px] h-[320px] items-start w-full">
+<div class="flex gap-[16px] items-start w-full mb-4">
   <div class="flex flex-1 flex-col gap-[16px] items-start">
     <!-- Section Header -->
     <div class="flex gap-[4px] h-[32px] items-center w-full">
@@ -166,7 +166,7 @@
       {/each}
 
       <!-- Intersection Observer Target -->
-      <div bind:this={bottomObserver} class="h-[1px] w-full"></div>
+      <div bind:this={bottomObserver} class="h-px my-1 w-full"></div>
     </div>
   </div>
 </div>

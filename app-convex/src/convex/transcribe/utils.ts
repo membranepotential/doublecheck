@@ -13,7 +13,7 @@ import { authComponent } from '../auth';
 export async function authorizeSession(
   ctx: MutationCtx,
   sessionId: Id<'sessions'>,
-) {
+): Promise<Doc<'sessions'>> {
   const user = await authComponent.getAuthUser(ctx);
   if (!user) {
     throw new Error('Unauthorized');

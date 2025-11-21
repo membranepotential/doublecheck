@@ -76,7 +76,9 @@
         <SessionList
           {sessionCollection}
           onSessionClick={(sessionId) =>
-            goto(resolve('/(user)/session/[session]', { session: sessionId }), { replaceState: false })}
+            goto(resolve('/(user)/session/[session]', { session: sessionId }), {
+              replaceState: false,
+            })}
         />
       </div>
     </div>
