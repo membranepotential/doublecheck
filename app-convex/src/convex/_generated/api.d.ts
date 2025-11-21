@@ -24,7 +24,6 @@ import type * as transcribe_live from "../transcribe/live.js";
 import type * as transcribe_recording from "../transcribe/recording.js";
 import type * as transcribe_update from "../transcribe/update.js";
 import type * as transcribe_utils from "../transcribe/utils.js";
-import type * as upload from "../upload.js";
 
 import type {
   ApiFromModules,
@@ -49,7 +48,6 @@ declare const fullApi: ApiFromModules<{
   "transcribe/recording": typeof transcribe_recording;
   "transcribe/update": typeof transcribe_update;
   "transcribe/utils": typeof transcribe_utils;
-  upload: typeof upload;
 }>;
 
 /**

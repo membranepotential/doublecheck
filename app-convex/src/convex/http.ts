@@ -2,7 +2,6 @@ import { httpRouter } from 'convex/server';
 import { authComponent, createAuth } from './auth';
 import { callback as liveCallback } from './transcribe/live';
 import { callback as recordedCallback } from './transcribe/recording';
-import { upload } from './upload';
 
 const http = httpRouter();
 
@@ -18,12 +17,6 @@ http.route({
   path: '/transcription/recorded',
   method: 'POST',
   handler: recordedCallback,
-});
-
-http.route({
-  path: '/upload',
-  method: 'POST',
-  handler: upload,
 });
 
 export default http;
