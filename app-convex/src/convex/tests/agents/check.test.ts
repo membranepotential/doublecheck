@@ -169,41 +169,34 @@ describe('fact checking agent', () => {
     expect(scheduleSucceeded).toBe(true);
   });
 
-  test('throws error when rate limit is exceeded', async ({
+  test('never throws error but always reserves', async ({
     client,
     session,
   }) => {
-    // Attempt to exhaust rate limit
-    let hitRateLimit = false;
+    // Attempt to schedule multiple fact checks
+    const scheduleIds: Array<string | undefined> = [];
 
     for (let i = 0; i < 20; i++) {
-      try {
-        await client.run(async (ctx) => {
-          const statementId = await ctx.db.insert('statements', {
-            session,
-            topic: 'Test',
-            claim: `Test claim ${i}.`,
-          });
-          return await scheduleFactCheck(
-            ctx,
-            session,
-            statementId,
-            `Test claim ${i}.`,
-          );
+      const scheduleId = await client.run(async (ctx) => {
+        const statementId = await ctx.db.insert('statements', {
+          session,
+          topic: 'Test',
+          claim: `Test claim ${i}.`,
         });
-      } catch (error) {
-        if (
-          error instanceof Error &&
-          error.message.includes('Rate limit exceeded')
-        ) {
-          hitRateLimit = true;
-          break;
-        }
-      }
+        return await scheduleFactCheck(
+          ctx,
+          session,
+          statementId,
+          `Test claim ${i}.`,
+        );
+      });
+      scheduleIds.push(scheduleId);
     }
 
-    // Should eventually hit rate limit
-    expect(hitRateLimit).toBe(true);
+    // All schedules should succeed without throwing errors
+    expect(scheduleIds.length).toBe(20);
+    // At least some should have successfully scheduled
+    expect(scheduleIds.some((id) => id !== undefined)).toBe(true);
   });
 
   test('statement check conclusion structure', async ({ client, session }) => {

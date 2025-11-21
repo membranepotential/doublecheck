@@ -120,10 +120,14 @@ export async function scheduleFactCheck(
   });
 
   if (ok) {
-    await ctx.scheduler.runAfter(retryAfter ?? 0, internal.agents.check.run, {
-      sessionId,
-      statementId,
-      claim,
-    });
+    return await ctx.scheduler.runAfter(
+      retryAfter ?? 0,
+      internal.agents.check.run,
+      {
+        sessionId,
+        statementId,
+        claim,
+      },
+    );
   }
 }

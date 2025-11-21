@@ -2,13 +2,13 @@ import { describe, expect, beforeEach, afterEach, vi } from 'vitest';
 import { test, type ConvexTestClient } from './convex.setup';
 
 import { api, internal } from '../_generated/api';
-import type { Id } from '../_generated/dataModel';
+import type { Id, Doc } from '../_generated/dataModel';
 import gladia from '../../gladia';
 
 async function expectTranscriptionToMatch(
   client: ConvexTestClient,
   transcriptionId: Id<'transcriptions'>,
-  expected: any,
+  expected: Partial<Doc<'transcriptions'>>,
 ) {
   await client.run(async (ctx) => {
     const transcription = await ctx.db.get(transcriptionId);
