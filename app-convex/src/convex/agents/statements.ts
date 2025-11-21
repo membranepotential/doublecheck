@@ -96,6 +96,9 @@ function reconstructMessages(
   captions: Doc<'captions'>[],
   statements: Doc<'statements'>[],
 ) {
+  // Sort captions by start time
+  captions.sort((a, b) => a.start - b.start);
+
   const messages: ModelMessage[] = [];
   let time = 0;
   let nextCaptions: Doc<'captions'>[] = [];
@@ -126,6 +129,8 @@ export const extract = internalAction({
   handler: async (ctx, { sessionId }) => {
     const captions = await ctx.runQuery(internal.caption.list, {
       session: sessionId,
+      order: 'desc',
+      limit: 100,
     });
     const statements = await ctx.runQuery(internal.statement.list, {
       session: sessionId,
@@ -133,6 +138,10 @@ export const extract = internalAction({
 
     const messages = reconstructMessages(captions, statements);
     // console.debug('Statement extraction', messages);
+
+    if (messages.length === 0) {
+      return;
+    }
 
     const response = await generateObject({
       model: anthropic.chat('claude-haiku-4-5'),

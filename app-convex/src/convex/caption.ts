@@ -41,15 +41,25 @@ export const list = internalQuery({
   args: {
     session: v.id('sessions'),
     after: v.optional(v.number()),
+    order: v.optional(v.union(v.literal('asc'), v.literal('desc'))),
+    limit: v.optional(v.number()),
   },
-  handler: async (ctx, { session, after }): Promise<Doc<'captions'>[]> => {
-    return await ctx.db
+  handler: async (
+    ctx,
+    { session, after, order, limit },
+  ): Promise<Doc<'captions'>[]> => {
+    const query = ctx.db
       .query('captions')
       .withIndex('by_session', (q) =>
         q.eq('session', session).gte('start', after ?? 0),
       )
-      .order('asc')
-      .collect();
+      .order(order ?? 'asc');
+
+    if (limit !== undefined) {
+      return await query.take(limit);
+    }
+
+    return await query.collect();
   },
 });
 
