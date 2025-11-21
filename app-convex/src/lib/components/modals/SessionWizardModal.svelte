@@ -6,11 +6,17 @@
     SessionScenario,
     SessionConfiguration,
   } from '$lib/audio/sources';
+  import {
+    validateAudioFile,
+    formatFileSize,
+    type AudioValidationResult,
+  } from '$lib/utils/audioFileValidation';
 
   // Form state
   let audioSource = $state<AudioSourceSelection>({ type: 'microphone' });
   let selectedScenario = $state<SessionScenario>('free');
   let fileInput = $state<HTMLInputElement>();
+  let fileValidation = $state<AudioValidationResult | null>(null);
 
   // Scenario configuration
   const scenarios = [
@@ -45,6 +51,7 @@
     if (modals.current === 'sessionWizard') {
       audioSource = { type: 'microphone' };
       selectedScenario = 'free';
+      fileValidation = null;
     }
   });
 
@@ -53,7 +60,9 @@
     // Check audio source validity
     const audioValid =
       audioSource.type === 'microphone' ||
-      (audioSource.type === 'file' && audioSource.file !== null);
+      (audioSource.type === 'file' &&
+        audioSource.file !== null &&
+        fileValidation?.valid === true);
 
     // Check scenario validity (only free is enabled)
     const scenarioValid = selectedScenario === 'free';
@@ -68,6 +77,7 @@
 
   function selectFile() {
     audioSource = { type: 'file', file: null, playbackSpeed: 2.0 };
+    fileValidation = null;
 
     // Trigger file input
     setTimeout(() => fileInput?.click(), 100);
@@ -75,8 +85,17 @@
 
   function handleFileChange(event: Event) {
     const target = event.target as HTMLInputElement;
+    const file = target.files?.[0] || null;
+
     if (audioSource.type === 'file') {
-      audioSource.file = target.files?.[0] || null;
+      audioSource.file = file;
+
+      // Validate the file
+      if (file) {
+        fileValidation = validateAudioFile(file);
+      } else {
+        fileValidation = null;
+      }
     }
   }
 
@@ -214,30 +233,96 @@
         class="hidden"
       />
 
-      <!-- File name display -->
+      <!-- File validation feedback -->
       {#if audioSource.type === 'file' && audioSource.file}
-        <div class="p-3 bg-[#191919] border border-app-border rounded-lg">
-          <div class="flex items-center space-x-3">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              class="text-green-500"
-            >
-              <path
-                d="M20 6L9 17l-5-5"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <span class="text-sm font-['Outfit'] text-white"
-              >{audioSource.file.name}</span
-            >
+        {#if fileValidation?.valid}
+          <!-- Success message -->
+          <div
+            class="p-3 bg-[#191919] border rounded-lg"
+            class:border-green-500={!fileValidation.warning}
+            class:border-yellow-500={fileValidation.warning}
+          >
+            <div class="flex items-start space-x-3">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                class:text-green-500={!fileValidation.warning}
+                class:text-yellow-500={fileValidation.warning}
+                class="flex-shrink-0 mt-0.5"
+              >
+                <path
+                  d="M20 6L9 17l-5-5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <div class="flex-1 min-w-0">
+                <p
+                  class="text-sm font-['Outfit'] text-white font-medium truncate"
+                >
+                  {audioSource.file.name}
+                </p>
+                <p class="text-xs font-['Outfit'] text-gray-400 mt-1">
+                  {formatFileSize(audioSource.file.size)}
+                </p>
+                {#if fileValidation.warning}
+                  <p class="text-xs font-['Outfit'] text-yellow-500 mt-2">
+                    ⚠️ {fileValidation.warning}
+                  </p>
+                {/if}
+              </div>
+            </div>
           </div>
-        </div>
+        {:else if fileValidation?.error}
+          <!-- Error message -->
+          <div class="p-3 bg-red-950/30 border border-red-500 rounded-lg">
+            <div class="flex items-start space-x-3">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                class="text-red-500 flex-shrink-0 mt-0.5"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <line
+                  x1="12"
+                  y1="8"
+                  x2="12"
+                  y2="12"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <circle cx="12" cy="16" r="1" fill="currentColor" />
+              </svg>
+              <div class="flex-1">
+                <p class="text-sm font-['Outfit'] text-white font-medium">
+                  Invalid File
+                </p>
+                <p class="text-sm font-['Outfit'] text-red-400 mt-1">
+                  {fileValidation.error}
+                </p>
+                <button
+                  onclick={selectFile}
+                  class="text-xs font-['Outfit'] text-red-300 hover:text-red-200 mt-2 underline"
+                >
+                  Choose a different file
+                </button>
+              </div>
+            </div>
+          </div>
+        {/if}
       {/if}
     </div>
 
