@@ -32,9 +32,7 @@
   </Header>
 
   <!-- Hero Section -->
-  <div class="flex-1 flex items-center justify-center min-h-[50vh]">
-    <HeroSection onGetStarted={() => client.startSession()} />
-  </div>
+  <HeroSection onGetStarted={() => client.startSession()} />
 
   <!-- How It Works Section -->
   <HowItWorks />
