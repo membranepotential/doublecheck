@@ -30,5 +30,5 @@
     <circle cx="12" cy="12" r="10" />
     <polyline points="12,6 12,12 16,14" />
   </svg>
-  <span class="font-afacad text-sm font-medium">{minutes}:{paddedSeconds}</span>
+  <span class="font-family-afacad text-sm font-medium">{minutes}:{paddedSeconds}</span>
 </div>

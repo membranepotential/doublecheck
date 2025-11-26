@@ -84,10 +84,10 @@
 
 <!-- Mobile Layout -->
 <div
-  class="lg:hidden bg-[#070e0e] flex flex-col gap-[10px] items-start justify-end size-full"
+  class="lg:hidden bg-app-bg flex flex-col gap-[10px] items-start justify-end size-full"
 >
   <div
-    class="bg-[#070e0e] flex flex-[1_0_0] flex-col gap-[10px] items-start min-h-0 p-[10px] max-w-[600px] mx-auto"
+    class="bg-app-bg flex flex-[1_0_0] flex-col gap-[10px] items-start min-h-0 p-[10px] max-w-[600px] mx-auto"
   >
     <div class="flex flex-col gap-[16px] items-start w-full">
       <div
@@ -110,7 +110,7 @@
               <div class="flex-none rotate-[0.473deg]">
                 <a
                   href="/"
-                  class="font-medium text-[#1c1c1c] text-[16px] whitespace-nowrap leading-[14px] hover:opacity-80 transition-opacity font-family-outfit"
+                  class="font-medium text-charcoal text-[16px] whitespace-nowrap leading-[14px] hover:opacity-80 transition-opacity font-family-outfit"
                   aria-label="Return to home page"
                 >
                   What is this?
@@ -346,10 +346,10 @@
 
 <!-- Desktop Layout -->
 <div
-  class="hidden lg:flex bg-[#070e0e] flex flex-col gap-[10px] items-center justify-center pl-[73px] pr-[160px] py-0 size-full"
+  class="hidden lg:flex bg-app-bg flex flex-col gap-[10px] items-center justify-center pl-[73px] pr-[160px] py-0 size-full"
 >
   <div
-    class="bg-[#070e0e] flex flex-[1_0_0] flex-col gap-[10px] justify-center items-center min-h-0 p-[10px] w-full max-w-[1400px]"
+    class="bg-app-bg flex flex-[1_0_0] flex-col gap-[10px] justify-center items-center min-h-0 p-[10px] w-full max-w-[1400px]"
   >
     <div
       class="flex flex-[1_0_0] flex-col gap-[16px] items-start min-h-0 w-full"
@@ -375,7 +375,7 @@
                 <div class="flex-none rotate-[0.473deg]">
                   <a
                     href="/"
-                    class="font-medium text-[#1c1c1c] text-[16px] whitespace-nowrap leading-[14px] hover:opacity-80 transition-opacity font-family-outfit"
+                    class="font-medium text-charcoal text-[16px] whitespace-nowrap leading-[14px] hover:opacity-80 transition-opacity font-family-outfit"
                     aria-label="Return to home page"
                   >
                     What is this?

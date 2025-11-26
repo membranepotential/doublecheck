@@ -1,17 +1,14 @@
-<script lang="ts">
-</script>
-
 <!-- How it works Section -->
-<div class="bg-[#070e0e] py-16 px-8">
+<div class="py-16 px-8">
   <div class="max-w-7xl mx-auto">
     <!-- Title -->
     <div class="text-center mb-12">
       <h2
-        class="text-[44px] font-semibold text-[#d2d2d2] mb-4 font-family-platypi"
+        class="text-[44px] font-semibold text-offwhite mb-4 font-family-platypi"
       >
         How it works
       </h2>
-      <p class="font-extralight text-[20px] text-[#d2d2d2] font-family-outfit">
+      <p class="font-extralight text-[20px] text-offwhite font-family-outfit">
         in 3 Minutes or less / No credit card required
       </p>
     </div>
@@ -34,13 +31,13 @@
           </div>
         </div>
         <div
-          class="flex flex-col font-semibold justify-center text-[#d2d2d2] text-[18px] leading-none font-family-outfit"
+          class="flex flex-col font-semibold justify-center text-offwhite text-[18px] leading-none font-family-outfit"
         >
           <p class="mb-0">Capture audio</p>
           <p>or text.</p>
         </div>
         <div
-          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
+          class="flex flex-col font-light justify-center text-offwhite text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
         >
           <p>
             Use your microphone to record live conversations or upload
@@ -65,13 +62,13 @@
           </div>
         </div>
         <div
-          class="flex flex-col font-semibold justify-center text-[#d2d2d2] text-[18px] leading-none font-family-outfit"
+          class="flex flex-col font-semibold justify-center text-offwhite text-[18px] leading-none font-family-outfit"
         >
           <p class="mb-0">Extract</p>
           <p>statements.</p>
         </div>
         <div
-          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
+          class="flex flex-col font-light justify-center text-offwhite text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
         >
           <p>
             AI automatically identifies and extracts factual claims from your
@@ -96,13 +93,13 @@
           </div>
         </div>
         <div
-          class="flex flex-col font-semibold justify-center text-[#d2d2d2] text-[18px] leading-none font-family-outfit"
+          class="flex flex-col font-semibold justify-center text-offwhite text-[18px] leading-none font-family-outfit"
         >
           <p class="mb-0">Gather</p>
           <p>research.</p>
         </div>
         <div
-          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
+          class="flex flex-col font-light justify-center text-offwhite text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
         >
           <p>
             Research and cross-reference claims against reliable sources and
@@ -127,13 +124,13 @@
           </div>
         </div>
         <div
-          class="flex flex-col font-bold justify-center text-[#d2d2d2] text-[20px] leading-none font-family-outfit"
+          class="flex flex-col font-bold justify-center text-offwhite text-[20px] leading-none font-family-outfit"
         >
           <p class="mb-0 text-[#2bbf7f]">Doublecheck</p>
           <p>the facts.</p>
         </div>
         <div
-          class="flex flex-col font-light justify-center text-[#d2d2d2] text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
+          class="flex flex-col font-light justify-center text-offwhite text-[16px] tracking-[-0.08px] leading-[1.5] w-full font-family-outfit"
         >
           <p>
             Get instant verification results with supporting evidence and source

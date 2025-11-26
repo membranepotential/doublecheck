@@ -83,7 +83,7 @@
       <div>
         <label
           for="current-password"
-          class="block text-sm font-afacad text-stone-300 mb-1"
+          class="block text-sm font-family-afacad text-stone-300 mb-1"
         >
           Current Password
         </label>
@@ -91,7 +91,7 @@
           id="current-password"
           type="password"
           bind:value={currentPassword}
-          class="w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded text-white font-afacad focus:outline-none focus:ring-2 focus:ring-stone-600"
+          class="w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded text-white font-family-afacad focus:outline-none focus:ring-2 focus:ring-stone-600"
           disabled={isSubmitting}
         />
       </div>
@@ -99,7 +99,7 @@
       <div>
         <label
           for="new-password"
-          class="block text-sm font-afacad text-stone-300 mb-1"
+          class="block text-sm font-family-afacad text-stone-300 mb-1"
         >
           New Password
         </label>
@@ -107,7 +107,7 @@
           id="new-password"
           type="password"
           bind:value={newPassword}
-          class="w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded text-white font-afacad focus:outline-none focus:ring-2 focus:ring-stone-600"
+          class="w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded text-white font-family-afacad focus:outline-none focus:ring-2 focus:ring-stone-600"
           disabled={isSubmitting}
         />
       </div>
@@ -115,7 +115,7 @@
       <div>
         <label
           for="confirm-password"
-          class="block text-sm font-afacad text-stone-300 mb-1"
+          class="block text-sm font-family-afacad text-stone-300 mb-1"
         >
           Confirm New Password
         </label>
@@ -123,31 +123,31 @@
           id="confirm-password"
           type="password"
           bind:value={confirmPassword}
-          class="w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded text-white font-afacad focus:outline-none focus:ring-2 focus:ring-stone-600"
+          class="w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded text-white font-family-afacad focus:outline-none focus:ring-2 focus:ring-stone-600"
           disabled={isSubmitting}
         />
       </div>
 
       {#if error}
-        <div class="text-red-400 text-sm font-afacad">{error}</div>
+        <div class="text-red-400 text-sm font-family-afacad">{error}</div>
       {/if}
 
       {#if successMessage}
-        <div class="text-green-400 text-sm font-afacad">{successMessage}</div>
+        <div class="text-green-400 text-sm font-family-afacad">{successMessage}</div>
       {/if}
 
       <div class="flex gap-3 pt-2">
         <button
           type="button"
           onclick={close}
-          class="flex-1 px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-afacad rounded transition-colors"
+          class="flex-1 px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-family-afacad rounded transition-colors"
           disabled={isSubmitting}
         >
           Cancel
         </button>
         <button
           type="submit"
-          class="flex-1 px-4 py-2 bg-white hover:bg-gray-100 text-black font-afacad font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex-1 px-4 py-2 bg-white hover:bg-gray-100 text-black font-family-afacad font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           disabled={isSubmitting}
         >
           {isSubmitting ? 'Changing...' : 'Change Password'}

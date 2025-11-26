@@ -19,7 +19,7 @@
 
 <Modal title="Insufficient Credits" onClose={handleCancel}>
   <div class="space-y-4">
-    <div class="text-stone-300 font-afacad">
+    <div class="text-stone-300 font-family-afacad">
       {#if requiredCredits !== undefined}
         <p class="mb-3">
           You don't have enough credits to process this recording. The audio
@@ -76,14 +76,14 @@
       <button
         type="button"
         onclick={handleCancel}
-        class="flex-1 px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-afacad rounded transition-colors"
+        class="flex-1 px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-family-afacad rounded transition-colors"
       >
         Cancel
       </button>
       <button
         type="button"
         onclick={handleRedeemCredits}
-        class="flex-1 px-4 py-2 bg-white hover:bg-gray-100 text-black font-afacad font-medium rounded transition-colors"
+        class="flex-1 px-4 py-2 bg-white hover:bg-gray-100 text-black font-family-afacad font-medium rounded transition-colors"
       >
         Redeem Credits
       </button>

@@ -38,7 +38,7 @@
         onclick={openShareDialog}
         class="bg-white flex items-center gap-2 py-1 px-4 rounded-full hover:opacity-80 transition-opacity"
       >
-        <span class="font-family-outfit font-medium text-[#1c1c1c] text-sm">
+        <span class="font-family-outfit font-medium text-charcoal text-sm">
           Share
         </span>
       </button>
@@ -47,7 +47,7 @@
     <!-- Statement Text -->
     <div class="mb-6">
       <div
-        class="font-family-platypi font-semibold text-[#d2d2d2] text-2xl lg:text-3xl tracking-[-0.5px] leading-[1.1] mb-4"
+        class="font-family-platypi font-semibold text-offwhite text-2xl lg:text-3xl tracking-[-0.5px] leading-[1.1] mb-4"
       >
         "{statement.claim}"
       </div>
@@ -62,7 +62,7 @@
           Summary
         </h3>
         <div
-          class="font-family-outfit font-normal text-[#d2d2d2] text-base leading-relaxed"
+          class="font-family-outfit font-normal text-offwhite text-base leading-relaxed"
         >
           {statement.check.conclusion}
         </div>
@@ -80,7 +80,7 @@
             <div class="bg-[#191919] border border-gray-700 rounded-lg p-4">
               <div class="flex items-start justify-between mb-2">
                 <h4
-                  class="font-family-platypi font-semibold text-[#d2d2d2] text-base"
+                  class="font-family-platypi font-semibold text-offwhite text-base"
                 >
                   {source.title || getDomain(source.url)}
                 </h4>

@@ -34,7 +34,7 @@
   {#if currentUser}
     <button
       onclick={handleDashboard}
-      class="font-medium text-[#d2d2d2] text-[16px] lg:text-[18px] hover:text-white transition-colors duration-200 cursor-pointer font-family-outfit"
+      class="font-medium text-offwhite text-[16px] lg:text-[18px] hover:text-white transition-colors duration-200 cursor-pointer font-family-outfit"
       aria-label="Go to dashboard"
     >
       Dashboard
@@ -49,7 +49,7 @@
   {:else}
     <button
       onclick={handleLogin}
-      class="font-medium text-[#d2d2d2] text-[16px] lg:text-[18px] hover:text-white transition-colors duration-200 cursor-pointer font-family-outfit"
+      class="font-medium text-offwhite text-[16px] lg:text-[18px] hover:text-white transition-colors duration-200 cursor-pointer font-family-outfit"
       aria-label="Log in to your account"
     >
       Log in

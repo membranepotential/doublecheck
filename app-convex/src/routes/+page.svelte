@@ -62,10 +62,10 @@
       >
         <!-- Column 1: Speed and Scale -->
         <div class="flex flex-col col-span-2 space-y-4">
-          <div class="text-2xl font-medium text-app-primary font-afacad">
+          <div class="text-2xl font-medium text-app-primary font-family-afacad">
             1. Speed & Scale of Misinformation
           </div>
-          <p class="text-app-secondary text-base leading-relaxed font-afacad">
+          <p class="text-app-secondary text-base leading-relaxed font-family-afacad">
             Social media and digital platforms allow false information to reach
             millions of people within hours, far outpacing the spread of
             corrections. A misleading claim can go viral before accurate
@@ -79,7 +79,7 @@
           <div class="text-2xl font-medium text-app-primary">
             2. Sophisticated Manipulation
           </div>
-          <p class="text-app-secondary text-base leading-relaxed font-afacad">
+          <p class="text-app-secondary text-base leading-relaxed font-family-afacad">
             Deepfakes, AI-generated content, and doctored images have become
             increasingly convincing and accessible. What looks like a genuine
             video, quote, or photograph may be completely fabricated, making it
@@ -89,7 +89,7 @@
 
         <!-- Column 3: Echo Chambers -->
         <div class="flex flex-col space-y-4">
-          <div class="text-2xl font-bold text-app-primary font-afacad">
+          <div class="text-2xl font-bold text-app-primary font-family-afacad">
             3. Echo Chambers & Bias
           </div>
           <p class="text-app-secondary text-lg leading-relaxed">
@@ -103,10 +103,10 @@
 
         <!-- Column 4: Real-world Consequences -->
         <div class="flex flex-col space-y-4">
-          <div class="text-2xl font-bold text-app-primary font-afacad">
+          <div class="text-2xl font-bold text-app-primary font-family-afacad">
             4. Real-World Consequences
           </div>
-          <p class="text-app-secondary text-base leading-relaxed font-afacad">
+          <p class="text-app-secondary text-base leading-relaxed font-family-afacad">
             Misinformation isn't just an abstract problem—it influences
             elections, public health decisions, financial investments, and
             personal safety. False information about medical treatments,
@@ -130,7 +130,7 @@
             Doublecheck
           </h3>
           <p
-            class="text-[#d2d2d2] text-sm leading-relaxed font-afacad max-w-md"
+            class="text-offwhite text-sm leading-relaxed font-family-afacad max-w-md"
           >
             Instant fact checking powered by AI. Verify claims in real-time with
             confidence.
@@ -139,14 +139,14 @@
 
         <!-- Quick Links Column - HIDDEN -->
         <div class="hidden col-span-1">
-          <h4 class="text-lg font-medium text-white mb-4 font-afacad">
+          <h4 class="text-lg font-medium text-white mb-4 font-family-afacad">
             Product
           </h4>
           <ul class="space-y-2">
             <li>
               <a
                 href="/dashboard"
-                class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
+                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
               >
                 Dashboard
               </a>
@@ -154,7 +154,7 @@
             <li>
               <a
                 href="#how-it-works"
-                class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
+                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
               >
                 How It Works
               </a>
@@ -162,7 +162,7 @@
             <li>
               <a
                 href="#recent-checks"
-                class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
+                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
               >
                 Recent Checks
               </a>
@@ -172,14 +172,14 @@
 
         <!-- Resources Column - HIDDEN -->
         <div class="hidden col-span-1">
-          <h4 class="text-lg font-medium text-white mb-4 font-afacad">
+          <h4 class="text-lg font-medium text-white mb-4 font-family-afacad">
             Resources
           </h4>
           <ul class="space-y-2">
             <li>
               <a
                 href="#api"
-                class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
+                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
               >
                 API Documentation
               </a>
@@ -187,7 +187,7 @@
             <li>
               <a
                 href="#privacy"
-                class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
+                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
               >
                 Privacy Policy
               </a>
@@ -195,7 +195,7 @@
             <li>
               <a
                 href="#tos"
-                class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
+                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
               >
                 Terms of Service
               </a>
@@ -205,14 +205,14 @@
 
         <!-- Contact Column - HIDDEN -->
         <div class="hidden col-span-1">
-          <h4 class="text-lg font-medium text-white mb-4 font-afacad">
+          <h4 class="text-lg font-medium text-white mb-4 font-family-afacad">
             Connect
           </h4>
           <ul class="space-y-2">
             <li>
               <a
                 href="#support"
-                class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
+                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
               >
                 Support
               </a>
@@ -220,7 +220,7 @@
             <li>
               <a
                 href="#feedback"
-                class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
+                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
               >
                 Feedback
               </a>
@@ -228,7 +228,7 @@
             <li>
               <a
                 href="#contact"
-                class="text-[#d2d2d2] hover:text-app-primary transition-colors text-sm font-afacad"
+                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
               >
                 Contact Us
               </a>
@@ -240,13 +240,13 @@
       <!-- Bottom Bar -->
       <div class="mt-12 pt-8 border-t border-gray-800">
         <div class="flex flex-col md:flex-row justify-between items-center">
-          <p class="text-app-secondary text-sm font-afacad mb-4 md:mb-0">
+          <p class="text-app-secondary text-sm font-family-afacad mb-4 md:mb-0">
             © 2024 Doublecheck. All rights reserved.
           </p>
           <div class="flex space-x-6">
             <a
               href="#twitter"
-              class="text-app-secondary hover:text-[#d2d2d2] transition-colors"
+              class="text-app-secondary hover:text-offwhite transition-colors"
               aria-label="Twitter"
             >
               <svg
@@ -262,7 +262,7 @@
             </a>
             <a
               href="#github"
-              class="text-app-secondary hover:text-[#d2d2d2] transition-colors"
+              class="text-app-secondary hover:text-offwhite transition-colors"
               aria-label="GitHub"
             >
               <svg
@@ -280,7 +280,7 @@
             </a>
             <a
               href="#external"
-              class="text-app-secondary hover:text-[#d2d2d2] transition-colors"
+              class="text-app-secondary hover:text-offwhite transition-colors"
               aria-label="External Link"
             >
               <svg

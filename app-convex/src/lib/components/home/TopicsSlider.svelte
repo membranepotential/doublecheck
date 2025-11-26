@@ -193,7 +193,7 @@
             aria-label={`Select ${topic.name} topic`}
           >
             <div
-              class="font-semibold text-[48px] sm:text-[64px] lg:text-[128px] text-center tracking-[-1.5px] sm:tracking-[-2px] lg:tracking-[-3.84px] text-[#d2d2d2] leading-[0.95] select-none font-family-platypi"
+              class="font-semibold text-[48px] sm:text-[64px] lg:text-[128px] text-center tracking-[-1.5px] sm:tracking-[-2px] lg:tracking-[-3.84px] text-offwhite leading-[0.95] select-none font-family-platypi"
             >
               {topic.name}
             </div>
@@ -204,7 +204,7 @@
 
     <!-- Description Text -->
     <div
-      class="font-light text-[18px] lg:text-[24px] pt-6 pl-[120px] tracking-[-0.12px] text-[#d2d2d2] leading-[1.5] max-w-[791px] transition-opacity duration-300 font-family-outfit"
+      class="font-light text-[18px] lg:text-[24px] pt-6 pl-[120px] tracking-[-0.12px] text-offwhite leading-[1.5] max-w-[791px] transition-opacity duration-300 font-family-outfit"
     >
       {activeTopic.description}
     </div>

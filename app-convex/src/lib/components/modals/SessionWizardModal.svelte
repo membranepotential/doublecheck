@@ -127,14 +127,14 @@
   title="Create New Session"
   maxWidth="lg"
   contentClass="bg-[#030304] border border-[#191919] rounded-lg relative"
-  titleClass="text-xl font-['Outfit'] font-semibold text-white"
+  titleClass="text-xl font-family-outfit font-semibold text-white"
   backdropClass="bg-black/80"
   onClose={handleCancel}
 >
   <div class="space-y-6">
     <!-- Audio Source Selection -->
     <div class="space-y-4">
-      <h3 class="text-lg font-['Outfit'] font-medium text-white">
+      <h3 class="text-lg font-family-outfit font-medium text-white">
         Choose your audio source
       </h3>
 
@@ -173,8 +173,8 @@
               </svg>
             </div>
             <div class="text-center">
-              <p class="font-['Outfit'] font-medium text-white">Microphone</p>
-              <p class="text-sm text-gray-400 font-['Outfit']">
+              <p class="font-family-outfit font-medium text-white">Microphone</p>
+              <p class="text-sm text-gray-400 font-family-outfit">
                 Record live audio
               </p>
             </div>
@@ -215,8 +215,8 @@
               </svg>
             </div>
             <div class="text-center">
-              <p class="font-['Outfit'] font-medium text-white">Audio File</p>
-              <p class="text-sm text-gray-400 font-['Outfit']">
+              <p class="font-family-outfit font-medium text-white">Audio File</p>
+              <p class="text-sm text-gray-400 font-family-outfit">
                 Upload recorded audio
               </p>
             </div>
@@ -262,15 +262,15 @@
               </svg>
               <div class="flex-1 min-w-0">
                 <p
-                  class="text-sm font-['Outfit'] text-white font-medium truncate"
+                  class="text-sm font-family-outfit text-white font-medium truncate"
                 >
                   {audioSource.file.name}
                 </p>
-                <p class="text-xs font-['Outfit'] text-gray-400 mt-1">
+                <p class="text-xs font-family-outfit text-gray-400 mt-1">
                   {formatFileSize(audioSource.file.size)}
                 </p>
                 {#if fileValidation.warning}
-                  <p class="text-xs font-['Outfit'] text-yellow-500 mt-2">
+                  <p class="text-xs font-family-outfit text-yellow-500 mt-2">
                     ⚠️ {fileValidation.warning}
                   </p>
                 {/if}
@@ -307,15 +307,15 @@
                 <circle cx="12" cy="16" r="1" fill="currentColor" />
               </svg>
               <div class="flex-1">
-                <p class="text-sm font-['Outfit'] text-white font-medium">
+                <p class="text-sm font-family-outfit text-white font-medium">
                   Invalid File
                 </p>
-                <p class="text-sm font-['Outfit'] text-red-400 mt-1">
+                <p class="text-sm font-family-outfit text-red-400 mt-1">
                   {fileValidation.error}
                 </p>
                 <button
                   onclick={selectFile}
-                  class="text-xs font-['Outfit'] text-red-300 hover:text-red-200 mt-2 underline"
+                  class="text-xs font-family-outfit text-red-300 hover:text-red-200 mt-2 underline"
                 >
                   Choose a different file
                 </button>
@@ -328,7 +328,7 @@
 
     <!-- Scenario Selection -->
     <div class="space-y-4">
-      <h3 class="text-lg font-['Outfit'] font-medium text-white">
+      <h3 class="text-lg font-family-outfit font-medium text-white">
         Choose your session type
       </h3>
 
@@ -347,7 +347,7 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <p
-                  class="font-['Outfit'] font-medium {scenario.enabled
+                  class="font-family-outfit font-medium {scenario.enabled
                     ? 'text-white'
                     : 'text-gray-500'}"
                 >
@@ -355,7 +355,7 @@
                 </p>
                 {#if !scenario.enabled}
                   <span
-                    class="text-xs bg-app-border text-gray-400 px-2 py-1 rounded font-['Outfit']"
+                    class="text-xs bg-app-border text-gray-400 px-2 py-1 rounded font-family-outfit"
                   >
                     Soon
                   </span>
@@ -364,7 +364,7 @@
               <p
                 class="text-sm {scenario.enabled
                   ? 'text-gray-400'
-                  : 'text-gray-600'} font-['Outfit']"
+                  : 'text-gray-600'} font-family-outfit"
               >
                 {scenario.description}
               </p>
@@ -379,7 +379,7 @@
       <button
         onclick={startSession}
         disabled={!isFormValid()}
-        class="px-6 py-2 bg-white text-black font-['Outfit'] font-medium rounded-lg
+        class="px-6 py-2 bg-white text-black font-family-outfit font-medium rounded-lg
 					disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 transition-colors"
       >
         Start Session

@@ -12,7 +12,7 @@
     class="flex items-center gap-2 px-4 py-2 hover:text-gray-600 border border-gray-600 hover:border-gray-500 bg-white text-gray-900 rounded-lg transition-colors"
   >
     <p
-      class="font-['Outfit'] font-normal text-[#1c1c1c] text-[16px] leading-[14px] whitespace-nowrap"
+      class="font-family-outfit font-normal text-charcoal text-[16px] leading-[14px] whitespace-nowrap"
     >
       Log Out
     </p>

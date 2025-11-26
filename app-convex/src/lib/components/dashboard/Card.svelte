@@ -25,7 +25,7 @@
         >
           <div class="flex gap-[2px] h-[14px] items-center justify-center">
             <p
-              class="font-['Afacad'] font-normal text-[#f8f8f8] text-[20px] leading-[14px] whitespace-nowrap"
+              class="font-family-afacad font-normal text-[#f8f8f8] text-[20px] leading-[14px] whitespace-nowrap"
             >
               {title}
             </p>

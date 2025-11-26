@@ -74,7 +74,7 @@
         <p class="leading-[0.95] mb-0">Recent checks</p>
       </div>
       <div
-        class="flex flex-col font-light justify-center text-[#d2d2d2] text-[18px] md:text-[24px] tracking-[-0.12px] w-full font-family-outfit"
+        class="flex flex-col font-light justify-center text-offwhite text-[18px] md:text-[24px] tracking-[-0.12px] w-full font-family-outfit"
       >
         <p class="leading-normal mb-0">
           Explore recent fact-checks from the community

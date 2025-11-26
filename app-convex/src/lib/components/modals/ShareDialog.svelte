@@ -59,7 +59,7 @@
   title="Share this check"
   contentClass="bg-[#191919] border border-[#313131] rounded-lg relative max-w-sm"
   padding="pt-[24px] pb-[32px] px-[8px]"
-  titleClass="font-semibold text-[#d2d2d2] px-4 text-[28px] tracking-[-0.84px] leading-[1.1] font-family-platypi"
+  titleClass="font-semibold text-offwhite px-4 text-[28px] tracking-[-0.84px] leading-[1.1] font-family-platypi"
   onClose={() => modals.close()}
 >
   <div class="flex flex-col gap-[10px] items-start w-full px-4">

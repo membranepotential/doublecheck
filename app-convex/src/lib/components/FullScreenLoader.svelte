@@ -25,7 +25,7 @@
       </div>
 
       <!-- Loading message -->
-      <p class="text-[#d2d2d2] text-lg font-afacad animate-pulse">
+      <p class="text-offwhite text-lg font-family-afacad animate-pulse">
         {message}
       </p>
     </div>

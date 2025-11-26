@@ -57,7 +57,7 @@
 <div class="relative w-full">
   <!-- Hidden measuring element - renders same lines as visible container -->
   <div
-    class="font-family-platypi font-semibold text-[#d2d2d2] text-[36px] lg:text-[48px] tracking-[-1.2px] w-full leading-[1.1] absolute opacity-0 pointer-events-none invisible"
+    class="font-family-platypi font-semibold text-offwhite text-[36px] lg:text-[48px] tracking-[-1.2px] w-full leading-[1.1] absolute opacity-0 pointer-events-none invisible"
     style="top: 0; left: 0;"
     bind:this={measuringElement}
   >
@@ -70,7 +70,7 @@
 
   <!-- Actual text container with fixed height -->
   <div
-    class="font-family-platypi font-semibold text-[#d2d2d2] text-[36px] lg:text-[48px] tracking-[-1.2px] w-full leading-[1.1]"
+    class="font-family-platypi font-semibold text-offwhite text-[36px] lg:text-[48px] tracking-[-1.2px] w-full leading-[1.1]"
     style="height: {textContainerHeight};"
   >
     {#if textLines.length > 0}

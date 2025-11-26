@@ -14,7 +14,7 @@
   class="bg-white flex flex-col gap-[10px] items-start justify-center min-h-screen w-full"
 >
   <div
-    class="bg-[#070e0e] flex flex-1 flex-col gap-[10px] items-center justify-center min-h-0 overflow-clip p-[10px] w-full max-w-[402px] mx-auto"
+    class="bg-app-bg flex flex-1 flex-col gap-[10px] items-center justify-center min-h-0 overflow-clip p-[10px] w-full max-w-[402px] mx-auto"
   >
     <div class="flex flex-col gap-[16px] items-center text-center w-full">
       <!-- Error Status -->
@@ -26,7 +26,7 @@
         </div>
 
         <div
-          class="font-semibold text-[#d2d2d2] text-[24px] tracking-[-0.72px] w-full leading-[30px] text-center font-family-platypi"
+          class="font-semibold text-offwhite text-[24px] tracking-[-0.72px] w-full leading-[30px] text-center font-family-platypi"
         >
           Statement Not Found
         </div>

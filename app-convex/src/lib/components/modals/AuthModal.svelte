@@ -89,7 +89,7 @@
 
       <!-- User Info -->
       <div class="mb-6">
-        <h2 class="text-2xl font-geist font-semibold text-app-primary mb-2">
+        <h2 class="text-2xl font-family-geist font-semibold text-app-primary mb-2">
           {client.currentUser.name || client.currentUser.email}
         </h2>
       </div>
@@ -97,7 +97,7 @@
       <!-- Sign Out Button -->
       <button
         onclick={signOut}
-        class="w-full bg-white hover:bg-gray-100 text-black font-afacad font-medium py-3 px-4 rounded transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
+        class="w-full bg-white hover:bg-gray-100 text-black font-family-afacad font-medium py-3 px-4 rounded transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
       >
         Sign out
       </button>
@@ -111,7 +111,7 @@
           <div>
             <label
               for="name"
-              class="block text-sm text-app-primary font-afacad mb-1"
+              class="block text-sm text-app-primary font-family-afacad mb-1"
               >Name</label
             >
             <input
@@ -122,7 +122,7 @@
               placeholder="Enter your name"
               autocomplete="name"
               required
-              class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad rounded focus:ring-1 focus:ring-app-primary focus:border-app-primary transition-all"
+              class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-family-afacad rounded focus:ring-1 focus:ring-app-primary focus:border-app-primary transition-all"
             />
           </div>
         {/if}
@@ -130,7 +130,7 @@
         <div>
           <label
             for="email"
-            class="block text-sm text-app-primary font-afacad mb-1">Email</label
+            class="block text-sm text-app-primary font-family-afacad mb-1">Email</label
           >
           <input
             id="email"
@@ -140,14 +140,14 @@
             placeholder="Enter your email"
             autocomplete="email"
             required
-            class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad rounded focus:ring-1 focus:ring-app-primary focus:border-app-primary transition-all"
+            class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-family-afacad rounded focus:ring-1 focus:ring-app-primary focus:border-app-primary transition-all"
           />
         </div>
 
         <div>
           <label
             for="password"
-            class="block text-sm text-app-primary font-afacad mb-1"
+            class="block text-sm text-app-primary font-family-afacad mb-1"
             >Password</label
           >
           <input
@@ -158,14 +158,14 @@
             placeholder="Enter your password"
             autocomplete={showSignIn ? 'current-password' : 'new-password'}
             required
-            class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-afacad rounded focus:ring-1 focus:ring-app-primary focus:border-app-primary transition-all"
+            class="w-full bg-stone-800 border border-stone-700 text-stone-300 text-sm px-3 py-2 font-family-afacad rounded focus:ring-1 focus:ring-app-primary focus:border-app-primary transition-all"
           />
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          class="mt-4 w-full bg-white hover:bg-gray-100 text-black font-afacad font-medium py-2 px-4 rounded transition-all duration-200 hover:scale-[1.02] hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+          class="mt-4 w-full bg-white hover:bg-gray-100 text-black font-family-afacad font-medium py-2 px-4 rounded transition-all duration-200 hover:scale-[1.02] hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
           {#if isSubmitting}
             <span class="flex items-center justify-center gap-2">
@@ -191,7 +191,7 @@
       </form>
 
       <div class="mt-6 text-center">
-        <p class="text-app-muted font-afacad text-sm">
+        <p class="text-app-muted font-family-afacad text-sm">
           {showSignIn ? "Don't have an account?" : 'Already have an account?'}
           <button
             type="button"

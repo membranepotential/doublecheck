@@ -34,7 +34,7 @@
   <div class="w-full md:w-2/5 md:border-r border-app-border flex flex-col">
     <!-- Header: scrolls on mobile, fixed on desktop -->
     <div class="hidden md:block p-4 border-b border-app-border">
-      <h2 class="text-lg font-medium text-white font-afacad">
+      <h2 class="text-lg font-medium text-white font-family-afacad">
         Found Statements ({statements.length})
       </h2>
     </div>
@@ -43,7 +43,7 @@
     <div class="flex-1 overflow-y-auto">
       <!-- Header visible only on mobile (scrolls with content) -->
       <div class="md:hidden p-4 border-b border-app-border">
-        <h2 class="text-lg font-medium text-white font-afacad">
+        <h2 class="text-lg font-medium text-white font-family-afacad">
           Found Statements ({statements.length})
         </h2>
       </div>
@@ -73,7 +73,7 @@
   <div class="hidden md:flex md:w-3/5 flex-col">
     {#if selectedStatement}
       <div class="p-4 border-b border-gray-600">
-        <h2 class="text-lg font-medium text-white font-afacad">
+        <h2 class="text-lg font-medium text-white font-family-afacad">
           Statement Details
         </h2>
       </div>
@@ -102,10 +102,10 @@
             ></path>
           </svg>
         </div>
-        <h3 class="text-lg font-medium text-white mb-2 font-afacad">
+        <h3 class="text-lg font-medium text-white mb-2 font-family-afacad">
           Select a Statement
         </h3>
-        <p class="text-[#d2d2d2] font-afacad">
+        <p class="text-offwhite font-family-afacad">
           Click on any statement from the list to see its details, summary, and
           sources.
         </p>

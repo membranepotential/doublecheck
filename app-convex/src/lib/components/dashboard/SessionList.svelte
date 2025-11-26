@@ -93,7 +93,7 @@
           </svg>
         </div>
         <p
-          class="font-['Outfit'] font-normal text-[#8b8b8b] text-[14px] tracking-[2.8px] leading-[14px] w-[237px]"
+          class="font-family-outfit font-normal text-[#8b8b8b] text-[14px] tracking-[2.8px] leading-[14px] w-[237px]"
         >
           PAST SESSIONS ({sessions.length})
         </p>
@@ -113,7 +113,7 @@
                 <!-- Session Name -->
                 <div class="flex gap-[8px] items-center">
                   <p
-                    class="font-['Outfit'] font-semibold text-[20px] text-white leading-[1.2] text-left"
+                    class="font-family-outfit font-semibold text-[20px] text-white leading-[1.2] text-left"
                   >
                     {session.name}
                   </p>
@@ -121,20 +121,20 @@
                 <!-- Session Details -->
                 <div class="flex gap-[12px] items-center">
                   <p
-                    class="font-['Outfit'] font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+                    class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
                   >
                     {session.date} at {session.time}
                   </p>
                   <span class="text-[#666666]">•</span>
                   <p
-                    class="font-['Outfit'] font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+                    class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
                   >
                     {session.duration}
                   </p>
                   {#if session.statementCount > 0}
                     <span class="text-[#666666]">•</span>
                     <p
-                      class="font-['Outfit'] font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+                      class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
                     >
                       {session.statementCount} statement{session.statementCount ===
                       1

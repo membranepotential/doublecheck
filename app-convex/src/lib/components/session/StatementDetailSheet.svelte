@@ -124,7 +124,7 @@
           class="bg-white flex gap-[2px] items-center bg-gray-1justify-center py-1 px-[16px] rounded-[20px] hover:opacity-80 transition-opacity"
         >
           <span
-            class="font-family-outfit font-medium text-[#1c1c1c] text-[16px] whitespace-nowrap leading-[14px]"
+            class="font-family-outfit font-medium text-charcoal text-[16px] whitespace-nowrap leading-[14px]"
           >
             Share
           </span>

@@ -23,7 +23,7 @@
     backdropClass = 'bg-black/80',
     contentClass = 'bg-app-bg border border-app-border rounded-lg relative',
     padding = 'p-6',
-    titleClass = 'text-xl font-geist font-semibold text-white',
+    titleClass = 'text-xl font-family-geist font-semibold text-white',
     titleStyle,
     onClose,
     children,
