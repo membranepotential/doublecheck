@@ -42,7 +42,7 @@
       <!-- Back to Home Button -->
       <a
         href="/"
-        class="bg-[#2bbf7f] hover:bg-[#238259] flex items-center justify-center px-[20px] py-[12px] rounded-[4px] transition-colors"
+        class="bg-confirmed hover:bg-[#238259] flex items-center justify-center px-[20px] py-[12px] rounded-[4px] transition-colors"
         aria-label="Return to home page"
       >
         <div

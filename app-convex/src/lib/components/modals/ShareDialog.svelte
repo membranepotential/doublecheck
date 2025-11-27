@@ -110,7 +110,7 @@
                   class="absolute inset-0 bg-[#353535] rounded-[8px] flex items-center justify-center animate-fade-in"
                 >
                   <div
-                    class="font-medium text-[#2bbf7f] text-[14px] font-family-outfit"
+                    class="font-medium text-confirmed text-[14px] font-family-outfit"
                   >
                     Copied to clipboard
                   </div>
@@ -156,7 +156,7 @@
                   class="absolute inset-0 bg-[#353535] rounded-[8px] flex items-center justify-center animate-fade-in"
                 >
                   <div
-                    class="font-medium text-[#2bbf7f] text-[14px] font-family-outfit"
+                    class="font-medium text-confirmed text-[14px] font-family-outfit"
                   >
                     Copied to clipboard
                   </div>

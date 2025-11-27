@@ -28,17 +28,17 @@
     switch (corroboration) {
       case 'confirms':
         return {
-          bgColor: 'bg-[#2bbf7f]',
+          bgColor: 'bg-confirmed',
           icon: '/assets/check-green.svg',
         };
       case 'refutes':
         return {
-          bgColor: 'bg-[#ff6e6e]',
+          bgColor: 'bg-refuted',
           icon: '/assets/cross-red.svg',
         };
       case 'uncertain':
         return {
-          bgColor: 'bg-[#ffa500]',
+          bgColor: 'bg-uncertain',
           icon: '?',
         };
       default:

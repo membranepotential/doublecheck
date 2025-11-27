@@ -41,7 +41,7 @@
     </button>
     <button
       onclick={handleStartSession}
-      class="font-medium text-white bg-[#2bbf7f] px-4 py-2 rounded-lg text-[16px] lg:text-[18px] hover:bg-[#26a86f] transition-colors duration-200 cursor-pointer font-family-outfit"
+      class="font-medium text-white bg-confirmed px-4 py-2 rounded-lg text-[16px] lg:text-[18px] hover:bg-[#26a86f] transition-colors duration-200 cursor-pointer font-family-outfit"
       aria-label="Start new session"
     >
       Start Session

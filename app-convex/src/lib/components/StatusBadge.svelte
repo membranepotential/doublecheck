@@ -9,22 +9,22 @@
     switch (status) {
       case 'confirmed':
         return {
-          bgColor: 'bg-[#2bbf7f]',
-          textColor: 'text-[#2bbf7f]',
+          bgColor: 'bg-confirmed',
+          textColor: 'text-confirmed',
           icon: '/assets/check-white.svg',
           label: 'Confirmed',
         };
       case 'refuted':
         return {
-          bgColor: 'bg-[#ff6e6e]',
-          textColor: 'text-[#ff6e6e]',
+          bgColor: 'bg-refuted',
+          textColor: 'text-refuted',
           icon: '/assets/cross-red.svg',
           label: 'Refuted',
         };
       case 'uncertain':
         return {
-          bgColor: 'bg-[#ffa500]',
-          textColor: 'text-[#ffa500]',
+          bgColor: 'bg-uncertain',
+          textColor: 'text-uncertain',
           icon: '/assets/question-mark.svg',
           label: 'Uncertain',
         };
