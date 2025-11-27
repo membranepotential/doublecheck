@@ -38,8 +38,9 @@ body {
 
 body {
   font-family: var(--font-family-afacad);
-  background-color: #070e0e;
+  background-color: var(--color-app-bg);
   color: rgb(210, 210, 210);
+  /* overflow: hidden; */
 }
 
 h1,

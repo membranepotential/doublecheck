@@ -4,7 +4,8 @@
 
   import { useDoubleCheckClient } from '$lib/client.svelte';
   import DashboardHeaderActions from '$lib/components/dashboard/DashboardHeaderActions.svelte';
-  import ActionBar from '$lib/components/dashboard/ActionBar.svelte';
+  import ActionTopBar from '$lib/components/dashboard/ActionTopBar.svelte';
+  import ActionBottomBar from '$lib/components/dashboard/ActionBottomBar.svelte';
   import SessionList from '$lib/components/dashboard/SessionList.svelte';
   import Header from '$lib/components/Header.svelte';
   import { modals } from '$lib/modals.svelte';
@@ -34,7 +35,7 @@
   }
 </script>
 
-<div class="flex flex-col bg-app-bg min-h-dvh w-full">
+<div class="flex flex-col bg-app-bg w-full">
   <!-- Header with Balance -->
   <Header>
     <DashboardHeaderActions
@@ -44,7 +45,7 @@
   </Header>
 
   <!-- Action Bar -->
-  <ActionBar
+  <ActionTopBar
     onStartSession={() => client.startSession()}
     onRedeemCredits={handleRedeemCredits}
     onSettings={handleSettings}
@@ -62,4 +63,12 @@
       />
     </div>
   </div>
+</div>
+
+<div class="lg:hidden">
+  <ActionBottomBar
+    onStartSession={() => client.startSession()}
+    onRedeemCredits={handleRedeemCredits}
+    onSettings={handleSettings}
+  />
 </div>
