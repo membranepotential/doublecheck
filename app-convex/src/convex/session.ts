@@ -8,6 +8,7 @@ import { type Infer, v } from 'convex/values';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import {
+  internalAction,
   internalMutation,
   internalQuery,
   mutation,
@@ -33,12 +34,12 @@ export const create = mutation({
       throw new Error('Unauthenticated');
     }
 
-    const session = await ctx.runMutation(internal.session.insert, {
+    const sessionId = await ctx.runMutation(internal.session.insert, {
       user: user._id,
       sourceType,
     });
 
-    return session;
+    return sessionId;
   },
 });
 
@@ -55,64 +56,23 @@ export const insert = internalMutation({
   },
 });
 
-export const delete_ = internalMutation({
-  args: { id: v.id('sessions') },
-  handler: async (ctx, { id }) => {
-    const session = await ctx.db.get(id);
+export const hasCaptions = internalAction({
+  args: { sessionId: v.id('sessions') },
+  handler: async (ctx, { sessionId }): Promise<boolean> => {
+    const session = await ctx.runQuery(internal.session.get, {
+      session: sessionId,
+    });
+
     if (!session) {
-      throw new Error('Session not found ');
+      throw new Error('Session not found');
     }
 
-    // Delete related statements
-    const statements = await ctx.db
-      .query('statements')
-      .withIndex('by_session', (q) => q.eq('session', id))
-      .collect();
+    const captions = await ctx.runQuery(internal.caption.list, {
+      session: sessionId,
+      limit: 1,
+    });
 
-    await Promise.all(
-      statements.map(async (statement) => {
-        await ctx.db.delete(statement._id);
-      }),
-    );
-
-    // Delete related captions
-    const captions = await ctx.db
-      .query('captions')
-      .withIndex('by_session', (q) => q.eq('session', id))
-      .collect();
-
-    await Promise.all(
-      captions.map(async (caption) => {
-        await ctx.db.delete(caption._id);
-      }),
-    );
-
-    // Delete related transcriptions
-    const transcriptions = await ctx.db
-      .query('transcriptions')
-      .withIndex('by_session', (q) => q.eq('session', id))
-      .collect();
-
-    await Promise.all(
-      transcriptions.map(async (transcription) => {
-        await ctx.db.delete(transcription._id);
-      }),
-    );
-
-    // Delete usage records
-    const usages = await ctx.db
-      .query('usage')
-      .withIndex('by_session', (q) => q.eq('session', id))
-      .collect();
-
-    await Promise.all(
-      usages.map(async (usage) => {
-        await ctx.db.delete(usage._id);
-      }),
-    );
-
-    // Delete the session itself
-    await ctx.db.delete(id);
+    return captions.length > 0;
   },
 });
 
@@ -124,6 +84,13 @@ export const get = internalQuery({
       throw new Error('Session not found');
     }
     return session;
+  },
+});
+
+export const updateName = internalMutation({
+  args: { sessionId: v.id('sessions'), name: v.string() },
+  handler: async (ctx, { sessionId, name }) => {
+    await ctx.db.patch(sessionId, { name });
   },
 });
 

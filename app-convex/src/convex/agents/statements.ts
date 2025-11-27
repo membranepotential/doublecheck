@@ -5,8 +5,11 @@ import { z } from 'zod';
 
 import { internal } from '../_generated/api';
 import type { Doc, Id } from '../_generated/dataModel';
-import { internalAction, type MutationCtx } from '../_generated/server';
-import rateLimiter from '../rateLimiter';
+import {
+  internalAction,
+  internalMutation,
+  type MutationCtx,
+} from '../_generated/server';
 import { usage } from './usage';
 
 const system = `
@@ -22,16 +25,12 @@ Label each statement with the current broad conversational topic.
 Examples:
 
 User: The Eiffel Tower is in Paris and the highest building of France.
-Assistant: {
-  statements: [
-    {topic: 'Eiffel Tower', claim: 'The Eiffel Tower is in Paris.'},
-    {topic: 'Eiffel Tower', claim: 'The Eiffel Tower is the highest building of France.'}
-  ]}
+Assistant: {statements: [{topic: 'Eiffel Tower', claim: 'The Eiffel Tower is in Paris and the highest building of France.'}]}
 
 User: The pyramids of Gizeh were build in old Egypt
 Assistant: {statements: []}
 User: by stacking large stones.
-Assistant: {statements: [{topic: 'Pyramids of Gizeh', claim: 'The pyramids of Gizey were build in old Egypt by stacking large stones.'}]}
+Assistant: {statements: [{topic: 'Pyramids of Gizeh', claim: 'The pyramids of Gizeh were build in old Egypt by stacking large stones.'}]}
 User: They are one of the world wonders.
 Assistant: {statements: [{topic: 'Pyramids of Gizeh', claim: 'The pyramids of Gizeh are one of the world wonders.'}]}
 
@@ -41,9 +40,9 @@ User: For our study we can conclude
 Assistant: {statements: []}
 User: that water boils at 100 degrees Celsius.
 Assistant: {statements: [{topic: 'Physics Experiments', claim: 'Water boils at 100 degrees Celsius.'}]}
+
 User: We can look at the area, germany is larger than france.
-Assistant: {statements: [{topic: 'Geography', claim: 'Germany is larger than France.'}]}
-`.trim();
+Assistant: {statements: [{topic: 'Geography', claim: 'Germany is larger than France.'}]}`.trim();
 
 const schema = z.object({
   statements: z
@@ -53,7 +52,7 @@ const schema = z.object({
         claim: z.string().describe('verifiable/falsifiable claim'),
       }),
     )
-    .describe('list of extracted statements'),
+    .describe('list of extracted unique statements'),
 });
 
 function getStatementsAtTime(
@@ -118,6 +117,11 @@ function reconstructMessages(
     }
   }
 
+  if (nextCaptions.length === 0) {
+    // No unprocessed captions
+    return [];
+  }
+
   // Append unprocessed captions
   messages.push(captionsToMessage(nextCaptions));
 
@@ -137,34 +141,66 @@ export const extract = internalAction({
     });
 
     const messages = reconstructMessages(captions, statements);
-    // console.debug('Statement extraction', messages);
 
-    if (messages.length === 0) {
-      return;
+    if (messages.length > 0) {
+      console.debug('Statement extraction', messages);
+
+      const response = await generateObject({
+        model: anthropic.chat('claude-haiku-4-5'),
+        system,
+        schema,
+        messages,
+        temperature: 0,
+      });
+      const extracted = response.object?.statements ?? [];
+      console.debug('Extracted statements', extracted);
+
+      if (extracted.length > 0) {
+        await ctx.runMutation(internal.statement.createMany, {
+          session: sessionId,
+          before: captions[captions.length - 1].end,
+          statements: extracted,
+        });
+      }
+
+      await usage(
+        ctx,
+        sessionId,
+        'statementExtraction',
+        'claude-haiku-4-5',
+        response,
+      );
     }
 
-    const response = await generateObject({
-      model: anthropic.chat('claude-haiku-4-5'),
-      system,
-      schema,
-      messages,
-      temperature: 0,
-    });
-    const extracted = response.object?.statements ?? [];
-
-    await usage(
-      ctx,
+    await ctx.runMutation(internal.agents.statements.loopExtraction, {
       sessionId,
-      'statementExtraction',
-      'claude-haiku-4-5',
-      response,
-    );
+    });
+  },
+});
 
-    if (extracted.length > 0) {
-      await ctx.runMutation(internal.statement.createMany, {
-        session: sessionId,
-        before: captions[captions.length - 1].end,
-        statements: response.object?.statements ?? [],
+export const loopExtraction = internalMutation({
+  args: { sessionId: v.id('sessions') },
+  handler: async (ctx, { sessionId }) => {
+    const session = await ctx.db.get(sessionId);
+    if (!session) {
+      throw new Error('Session not found');
+    }
+    const extractor = session.extractor || {};
+
+    if (!extractor.nextAt) {
+      // No further extraction requested
+      ctx.db.patch(sessionId, {
+        extractor: { current: undefined, nextAt: undefined },
+      });
+    } else {
+      // Run the next extraction
+      const pid = await ctx.scheduler.runAt(
+        extractor.nextAt,
+        internal.agents.statements.extract,
+        { sessionId },
+      );
+      ctx.db.patch(sessionId, {
+        extractor: { current: pid, nextAt: undefined },
       });
     }
   },
@@ -174,17 +210,29 @@ export async function scheduleExtraction(
   ctx: MutationCtx,
   sessionId: Id<'sessions'>,
 ) {
-  const { ok, retryAfter } = await rateLimiter.limit(
-    ctx,
-    'statementExtraction',
-    { key: sessionId, reserve: true },
-  );
+  const session = await ctx.db.get(sessionId);
 
-  if (ok || retryAfter) {
-    return await ctx.scheduler.runAfter(
-      retryAfter ?? 0,
+  if (!session) {
+    throw new Error('Session not found');
+  }
+
+  const extractor = session.extractor || {};
+
+  if (!extractor.current) {
+    // No extraction process is currently running, start one immediately
+    const pid = await ctx.scheduler.runAfter(
+      0,
       internal.agents.statements.extract,
       { sessionId },
     );
+    await ctx.db.patch(sessionId, {
+      extractor: { current: pid, nextAt: undefined },
+    });
+    return;
+  } else {
+    // Extraction process is currently running, request extraction in the future
+    ctx.db.patch(sessionId, {
+      extractor: { current: extractor.current, nextAt: Date.now() },
+    });
   }
 }

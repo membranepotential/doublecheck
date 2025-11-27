@@ -32,6 +32,12 @@ export const sessionSchema = {
   user: v.string(),
   sourceType: v.optional(vSourceType),
   name: v.optional(v.string()),
+  extractor: v.optional(
+    v.object({
+      current: v.optional(v.id('_scheduled_functions')), // Id of currently active worker process
+      nextAt: v.optional(v.number()), // When to run the next extraction
+    }),
+  ),
 };
 
 export const captionSchema = {

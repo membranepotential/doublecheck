@@ -43,6 +43,13 @@ export async function getCurrentTranscription(
     .first();
 }
 
+export const currentTranscriptionQuery = internalQuery({
+  args: { sessionId: v.id('sessions') },
+  handler: async (ctx, { sessionId }) => {
+    return await getCurrentTranscription(ctx, sessionId);
+  },
+});
+
 /* List all transcriptions for a given session */
 export async function list(
   ctx: QueryCtx,
@@ -97,34 +104,3 @@ export function parseCallbackParams(request: Request) {
 
   return { sessionId, transcriptionId };
 }
-
-/* Estimate current transcription speed */
-export const estimateTranscriptionSpeed = internalQuery({
-  args: { lookback: v.optional(v.number()) },
-  handler: async (ctx, { lookback }) => {
-    lookback = lookback ?? 10;
-    if (lookback <= 0) {
-      throw new Error('Lookback must be positive');
-    }
-
-    let audioDuration = 0;
-    let processingTime = 0;
-    let n = 0;
-
-    const transcriptions = ctx.db.query('transcriptions').order('desc');
-    for await (const transcription of transcriptions) {
-      if (transcription.audioDuration && transcription.completedAt) {
-        audioDuration += transcription.audioDuration;
-        processingTime +=
-          (transcription.completedAt - transcription._creationTime) / 1000;
-
-        n += 1;
-        if (n >= lookback) {
-          break;
-        }
-      }
-    }
-
-    return audioDuration / processingTime;
-  },
-});
