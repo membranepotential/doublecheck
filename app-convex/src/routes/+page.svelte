@@ -31,217 +31,124 @@
     />
   </Header>
 
-  <!-- Hero Section -->
-  <HeroSection onGetStarted={() => client.startSession()} />
+  <div class="flex flex-col gap-16">
+    <!-- Hero Section -->
+    <HeroSection onGetStarted={() => client.startSession()} />
 
-  <!-- How It Works Section -->
-  <HowItWorks />
+    <!-- How It Works Section -->
+    <HowItWorks />
 
-  <!-- Recent Checks Section -->
-  <div class="bg-app-bg pt-16">
+    <!-- Recent Checks Section -->
     <RecentChecks />
-  </div>
 
-  <!-- Topics Slider Section -->
-  <div class="bg-app-bg">
+    <!-- Topics Slider Section -->
     <TopicsSlider />
-  </div>
 
-  <!-- Why Fact-Checking Matters Section -->
-  <div class="bg-app-bg py-16 px-8">
-    <div class="max-w-7xl flex px- mx-auto">
-      <div class="col-span-2">
-        <h2
-          class="text-3xl md:text-4xl lg:text-6xl pr-8 font-medium text-white text-left mb-12 font-geist font-family-platypi"
+    <!-- Why Fact-Checking Matters Section -->
+    <div class="mt-16 py-16 px-8">
+      <div class="max-w-7xl flex px- mx-auto">
+        <div class="col-span-2">
+          <h2
+            class="text-3xl md:text-4xl lg:text-6xl pr-8 font-medium text-white text-left mb-12 font-geist font-family-platypi"
+          >
+            Why Fact-Checking Matters More Than Ever
+          </h2>
+        </div>
+        <div
+          class=" grid-cols-2 flex flex-col md:grid-cols-2 lg:grid-cols-4 col-span-2 gap-8"
         >
-          Why Fact-Checking Matters More Than Ever
-        </h2>
-      </div>
-      <div
-        class=" grid-cols-2 flex flex-col md:grid-cols-2 lg:grid-cols-4 col-span-2 gap-8"
-      >
-        <!-- Column 1: Speed and Scale -->
-        <div class="flex flex-col col-span-2 space-y-4">
-          <div class="text-2xl font-medium text-app-primary font-family-afacad">
-            1. Speed & Scale of Misinformation
+          <!-- Column 1: Speed and Scale -->
+          <div class="flex flex-col col-span-2 space-y-4">
+            <div
+              class="text-2xl font-medium text-app-primary font-family-afacad"
+            >
+              1. Speed & Scale of Misinformation
+            </div>
+            <p
+              class="text-app-secondary text-base leading-relaxed font-family-afacad"
+            >
+              Social media and digital platforms allow false information to
+              reach millions of people within hours, far outpacing the spread of
+              corrections. A misleading claim can go viral before accurate
+              information has a chance to catch up, making it crucial to verify
+              before sharing or acting on information.
+            </p>
           </div>
-          <p class="text-app-secondary text-base leading-relaxed font-family-afacad">
-            Social media and digital platforms allow false information to reach
-            millions of people within hours, far outpacing the spread of
-            corrections. A misleading claim can go viral before accurate
-            information has a chance to catch up, making it crucial to verify
-            before sharing or acting on information.
-          </p>
-        </div>
 
-        <!-- Column 2: Manipulation Techniques -->
-        <div class="flex flex-col space-y-4">
-          <div class="text-2xl font-medium text-app-primary">
-            2. Sophisticated Manipulation
+          <!-- Column 2: Manipulation Techniques -->
+          <div class="flex flex-col space-y-4">
+            <div class="text-2xl font-medium text-app-primary">
+              2. Sophisticated Manipulation
+            </div>
+            <p
+              class="text-app-secondary text-base leading-relaxed font-family-afacad"
+            >
+              Deepfakes, AI-generated content, and doctored images have become
+              increasingly convincing and accessible. What looks like a genuine
+              video, quote, or photograph may be completely fabricated, making
+              it impossible to trust content based on appearance alone.
+            </p>
           </div>
-          <p class="text-app-secondary text-base leading-relaxed font-family-afacad">
-            Deepfakes, AI-generated content, and doctored images have become
-            increasingly convincing and accessible. What looks like a genuine
-            video, quote, or photograph may be completely fabricated, making it
-            impossible to trust content based on appearance alone.
-          </p>
-        </div>
 
-        <!-- Column 3: Echo Chambers -->
-        <div class="flex flex-col space-y-4">
-          <div class="text-2xl font-bold text-app-primary font-family-afacad">
-            3. Echo Chambers & Bias
+          <!-- Column 3: Echo Chambers -->
+          <div class="flex flex-col space-y-4">
+            <div class="text-2xl font-bold text-app-primary font-family-afacad">
+              3. Echo Chambers & Bias
+            </div>
+            <p class="text-app-secondary text-lg leading-relaxed">
+              Algorithms tend to show us content that aligns with our existing
+              beliefs, creating information bubbles where false claims can
+              circulate unchallenged. This makes us more susceptible to
+              accepting misinformation that "feels" right without questioning
+              its accuracy, making deliberate fact-checking even more important.
+            </p>
           </div>
-          <p class="text-app-secondary text-lg leading-relaxed">
-            Algorithms tend to show us content that aligns with our existing
-            beliefs, creating information bubbles where false claims can
-            circulate unchallenged. This makes us more susceptible to accepting
-            misinformation that "feels" right without questioning its accuracy,
-            making deliberate fact-checking even more important.
-          </p>
-        </div>
 
-        <!-- Column 4: Real-world Consequences -->
-        <div class="flex flex-col space-y-4">
-          <div class="text-2xl font-bold text-app-primary font-family-afacad">
-            4. Real-World Consequences
+          <!-- Column 4: Real-world Consequences -->
+          <div class="flex flex-col space-y-4">
+            <div class="text-2xl font-bold text-app-primary font-family-afacad">
+              4. Real-World Consequences
+            </div>
+            <p
+              class="text-app-secondary text-base leading-relaxed font-family-afacad"
+            >
+              Misinformation isn't just an abstract problem—it influences
+              elections, public health decisions, financial investments, and
+              personal safety. False information about medical treatments,
+              emergency situations, or civic processes can lead to harmful
+              decisions that affect individuals and communities. Verifying
+              information before acting on it or sharing it can literally save
+              lives and protect democratic processes.
+            </p>
           </div>
-          <p class="text-app-secondary text-base leading-relaxed font-family-afacad">
-            Misinformation isn't just an abstract problem—it influences
-            elections, public health decisions, financial investments, and
-            personal safety. False information about medical treatments,
-            emergency situations, or civic processes can lead to harmful
-            decisions that affect individuals and communities. Verifying
-            information before acting on it or sharing it can literally save
-            lives and protect democratic processes.
-          </p>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Footer -->
-  <footer class="bg-app-bg border-t border-gray-600 py-12 px-8 mt-16">
+  <footer class="bg-app-bg border-t border-app-border py-12 mt-16">
     <div class="max-w-7xl mx-auto">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-        <!-- Brand Column -->
-        <div class="col-span-1 md:col-span-4">
-          <h3 class="text-2xl font-medium text-white mb-4 font-family-platypi">
-            Doublecheck
-          </h3>
-          <p
-            class="text-offwhite text-sm leading-relaxed font-family-afacad max-w-md"
-          >
-            Instant fact checking powered by AI. Verify claims in real-time with
-            confidence.
-          </p>
-        </div>
-
-        <!-- Quick Links Column - HIDDEN -->
-        <div class="hidden col-span-1">
-          <h4 class="text-lg font-medium text-white mb-4 font-family-afacad">
-            Product
-          </h4>
-          <ul class="space-y-2">
-            <li>
-              <a
-                href="/dashboard"
-                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
-              >
-                Dashboard
-              </a>
-            </li>
-            <li>
-              <a
-                href="#how-it-works"
-                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
-              >
-                How It Works
-              </a>
-            </li>
-            <li>
-              <a
-                href="#recent-checks"
-                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
-              >
-                Recent Checks
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Resources Column - HIDDEN -->
-        <div class="hidden col-span-1">
-          <h4 class="text-lg font-medium text-white mb-4 font-family-afacad">
-            Resources
-          </h4>
-          <ul class="space-y-2">
-            <li>
-              <a
-                href="#api"
-                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
-              >
-                API Documentation
-              </a>
-            </li>
-            <li>
-              <a
-                href="#privacy"
-                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
-              >
-                Privacy Policy
-              </a>
-            </li>
-            <li>
-              <a
-                href="#tos"
-                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
-              >
-                Terms of Service
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Contact Column - HIDDEN -->
-        <div class="hidden col-span-1">
-          <h4 class="text-lg font-medium text-white mb-4 font-family-afacad">
-            Connect
-          </h4>
-          <ul class="space-y-2">
-            <li>
-              <a
-                href="#support"
-                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
-              >
-                Support
-              </a>
-            </li>
-            <li>
-              <a
-                href="#feedback"
-                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
-              >
-                Feedback
-              </a>
-            </li>
-            <li>
-              <a
-                href="#contact"
-                class="text-offwhite hover:text-app-primary transition-colors text-sm font-family-afacad"
-              >
-                Contact Us
-              </a>
-            </li>
-          </ul>
-        </div>
+      <!-- Brand Column -->
+      <div class="col-span-1 md:col-span-4 px-8">
+        <h3 class="text-2xl font-medium text-offwhite mb-4 font-family-platypi">
+          Doublecheck
+        </h3>
+        <p
+          class="text-offwhite text-sm leading-relaxed font-family-afacad max-w-md"
+        >
+          Instant fact checking powered by AI. Verify claims in real-time with
+          confidence.
+        </p>
       </div>
 
       <!-- Bottom Bar -->
-      <div class="mt-12 pt-8 border-t border-gray-800">
-        <div class="flex flex-col md:flex-row justify-between items-center">
+      <div class="mt-8">
+        <div
+          class="flex flex-col md:flex-row justify-between items-center px-8"
+        >
           <p class="text-app-secondary text-sm font-family-afacad mb-4 md:mb-0">
-            © 2024 Doublecheck. All rights reserved.
+            © 2025 Doublecheck. All rights reserved.
           </p>
           <div class="flex space-x-6">
             <a

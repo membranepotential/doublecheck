@@ -11,12 +11,12 @@
     {
       name: 'Legal',
       description:
-        'Introducing LegalEase, your trusted partner in navigating the complexities of law! Our innovative service simplifies legal processes, helping you tackle challenges effortlessly. Experience peace of mind with expert guidance at your fingertips.',
+        'Make Doublecheck your trusted partner in navigating the complexities of law! Our innovative service verifies legal consultation, helping you gain trust in your advisor effortlessly. Experience peace of mind with expert guidance at your fingertips.',
     },
     {
       name: 'History',
       description:
-        'Explore historical facts and events with our comprehensive fact-checking service. From ancient civilizations to modern events, we verify historical claims with scholarly sources and expert analysis.',
+        'Verify historical facts and events with our comprehensive fact-checking service. From ancient civilizations to modern events, we verify historical claims with scholarly sources and expert analysis.',
     },
     {
       name: 'Politics',
@@ -166,17 +166,12 @@
 
 <!-- Topics Slider Section -->
 <section
-  class="relative flex flex-col border-t overflow-hidden border-gray-600 border-b gap-[60px] items-start justify-center px-[20px] lg:px-[100px] py-24 w-full"
+  class="relative flex flex-col border-t overflow-hidden border-app-border border-b gap-[60px] items-start justify-center px-[20px] lg:px-[100px] py-24 w-full"
+  role="listbox"
   tabindex="-1"
+  onkeydown={handleKeyDown}
 >
-  <!-- Dark Grid Lines Background - Barely Visible -->
-  <div
-    class="absolute inset-0 z-0 opacity-30"
-    style="background-image: linear-gradient(to right, #262626 1px, transparent 1px), linear-gradient(to bottom, #262626 1px, transparent 1px); background-size: 20px 20px;"
-  ></div>
-
-  <!-- Content with higher z-index -->
-  <div class="relative z-10 w-full">
+  <div class="relative w-full">
     <!-- Scrollable Keywords Container -->
     <div class="w-full overflow-visible" bind:this={containerRef}>
       <div
@@ -184,7 +179,7 @@
         class="flex gap-[40px] lg:gap-[80px] items-start transition-transform duration-600 ease-out whitespace-nowrap"
         style="transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);"
       >
-        {#each topics as topic, index}
+        {#each topics as topic, index (index)}
           <button
             class="flex flex-col justify-center shrink-0 cursor-pointer transition-all duration-300 hover:scale-105 focus:outline-none rounded-lg px-2"
             class:opacity-100={Math.abs(index - activeIndex) < 0.1}
@@ -193,7 +188,7 @@
             aria-label={`Select ${topic.name} topic`}
           >
             <div
-              class="font-semibold text-[48px] sm:text-[64px] lg:text-[128px] text-center tracking-[-1.5px] sm:tracking-[-2px] lg:tracking-[-3.84px] text-offwhite leading-[0.95] select-none font-family-platypi"
+              class="font-semibold text-[48px] lg:text-[84px] text-center tracking-[-1.5px] sm:tracking-[-2px] lg:tracking-[-3.84px] text-offwhite leading-[0.95] select-none font-family-platypi"
             >
               {topic.name}
             </div>
@@ -204,7 +199,7 @@
 
     <!-- Description Text -->
     <div
-      class="font-light text-[18px] lg:text-[24px] pt-6 pl-[120px] tracking-[-0.12px] text-offwhite leading-[1.5] max-w-[791px] transition-opacity duration-300 font-family-outfit"
+      class="mt-4 lg:mt-8 font-light text-[18px] lg:text-[24px] pt-6 pl-[120px] tracking-[-0.12px] text-offwhite leading-[1.5] max-w-[791px] transition-opacity duration-300 font-family-outfit"
     >
       {activeTopic.description}
     </div>
