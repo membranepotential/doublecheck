@@ -39,7 +39,7 @@
     <!-- Get Started Button -->
     <button
       onclick={onGetStarted}
-      class="bg-white flex items-center justify-center gap-0.5 px-[1.5rem] lg:px-[2.5rem] h-9 lg:h-12 rounded-full font-family-afacad text-charcoal font-medium text-lg lg:text-2xl hover:opacity-80 transition-opacity hover:cursor-pointer"
+      class="bg-white flex items-center justify-center gap-0.5 px-[1.5rem] lg:px-[2.5rem] h-9 lg:h-12 rounded-full font-family-afacad text-charcoal font-medium text-lg lg:text-2xl transition duration-200 hover:scale-[1.05] hover:cursor-pointer"
     >
       Get started
     </button>

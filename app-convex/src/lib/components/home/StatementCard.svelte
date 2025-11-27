@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
 
   import type { Statement } from '$convex/statement';
@@ -11,15 +10,14 @@
 
   let { statement }: Props = $props();
 
-  async function handleStatementClick() {
-    const path = resolve('/fact/[statement]', { statement: statement._id });
-    await goto(path);
-  }
+  let href = $derived(
+    resolve('/fact/[statement]', { statement: statement._id }),
+  );
 </script>
 
-<button
+<a
   class="w-[40dvw] max-w-[18rem] bg-app-card flex flex-col items-start gap-4 p-4 md:p-6 rounded-sm shrink-0 hover:brightness-115 transition cursor-pointer text-left"
-  onclick={() => handleStatementClick()}
+  {href}
 >
   <!-- Status Badge -->
   <StatusBadge status={statement.check?.factual ?? 'processing'} />
@@ -30,4 +28,4 @@
   >
     "{statement.claim}"
   </div>
-</button>
+</a>

@@ -73,15 +73,10 @@
         {#if showCloseButton}
           <button
             onclick={onClose}
-            class="text-stone-400 hover:text-white transition-colors"
+            class="text-offwhite hover:text-white transition duration-200 hover:cursor-pointer hover:scale-[1.1]"
             aria-label="Close"
           >
-            <svg
-              class="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg class="w-5 h-5" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"

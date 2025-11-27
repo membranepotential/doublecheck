@@ -26,7 +26,8 @@
   <Header>
     <HomeHeaderActions
       currentUser={client.currentUser}
-      onLoginClick={() => client.login()}
+      onLoginClick={() => client.login('sign-in')}
+      onSignupClick={() => client.login('sign-up')}
       onStartSession={() => client.startSession()}
     />
   </Header>

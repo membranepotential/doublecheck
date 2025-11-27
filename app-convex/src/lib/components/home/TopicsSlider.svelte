@@ -186,6 +186,7 @@
             class:opacity-20={Math.abs(index - activeIndex) >= 0.1}
             onclick={() => handleTopicClick(index)}
             aria-label={`Select ${topic.name} topic`}
+            tabindex="-1"
           >
             <div
               class="font-semibold text-[48px] lg:text-[84px] text-center tracking-[-1.5px] sm:tracking-[-2px] lg:tracking-[-3.84px] text-offwhite leading-[0.95] select-none font-family-platypi"
