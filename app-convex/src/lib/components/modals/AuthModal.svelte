@@ -7,8 +7,14 @@
 
   const client = useDoubleCheckClient();
 
+  export interface Props {
+    page?: 'sign-in' | 'sign-up';
+  }
+
+  let { page }: Props = $props();
+
   // Sign in/up form state
-  let showSignIn = $state(true);
+  let showSignIn = $derived(page == 'sign-in');
   let name = $state('');
   let email = $state('');
   let password = $state('');
@@ -89,7 +95,9 @@
 
       <!-- User Info -->
       <div class="mb-6">
-        <h2 class="text-2xl font-family-geist font-semibold text-app-primary mb-2">
+        <h2
+          class="text-2xl font-family-geist font-semibold text-app-primary mb-2"
+        >
           {client.currentUser.name || client.currentUser.email}
         </h2>
       </div>
@@ -130,7 +138,8 @@
         <div>
           <label
             for="email"
-            class="block text-sm text-app-primary font-family-afacad mb-1">Email</label
+            class="block text-sm text-app-primary font-family-afacad mb-1"
+            >Email</label
           >
           <input
             id="email"

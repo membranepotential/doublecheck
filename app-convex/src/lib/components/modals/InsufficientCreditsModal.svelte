@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { modals, type InsufficientCreditsData } from '$lib/modals.svelte';
+  import { modals } from '$lib/modals.svelte';
   import Modal from './Modal.svelte';
 
-  // Get data passed when modal was opened (fully typed)
-  let modalData = $derived(modals.data as InsufficientCreditsData | undefined);
+  export interface Props {
+    availableCredits: number;
+    requiredCredits?: number;
+  }
 
-  let availableCredits = $derived(modalData?.availableCredits ?? 0);
-  let requiredCredits = $derived(modalData?.requiredCredits);
+  let { availableCredits, requiredCredits = 0 }: Props = $props();
 
   function handleRedeemCredits() {
     modals.close({ action: 'redeem' });

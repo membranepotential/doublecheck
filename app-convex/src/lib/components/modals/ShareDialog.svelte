@@ -4,7 +4,11 @@
 
   import type { Statement } from '$convex/statement';
 
-  const { statement } = modals.data as { statement: Statement };
+  export interface Props {
+    statement: Statement;
+  }
+
+  let { statement }: Props = $props();
 
   // State for copy confirmation overlays
   let messageCopied = $state(false);

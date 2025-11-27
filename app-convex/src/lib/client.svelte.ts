@@ -44,8 +44,8 @@ class DoubleCheckClient {
     return this._balanceQuery.data ?? 0;
   }
 
-  async login() {
-    const result = await modals.open('auth');
+  async login(page: 'sign-in' | 'sign-up' = 'sign-in') {
+    const result = await modals.open('auth', { page });
     if (!result?.success) {
       return false;
     }
@@ -67,7 +67,7 @@ class DoubleCheckClient {
   async startSession() {
     // TODO: if not signed in, first show session wizard then ask to sign in
     if (!this.currentUser) {
-      const loginSuccess = await this.login();
+      const loginSuccess = await this.login('sign-up');
 
       if (!loginSuccess) {
         return;

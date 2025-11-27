@@ -21,8 +21,10 @@
  * ```
  */
 
-import type { Statement } from '$convex/statement';
 import type { SessionConfiguration } from './audio/sources';
+import type { Props as AuthProps } from '$lib/components/modals/AuthModal.svelte';
+import type { Props as InsufficientCreditsProps } from '$lib/components/modals/InsufficientCreditsModal.svelte';
+import type { Props as ShareDialogProps } from '$lib/components/modals/ShareDialog.svelte';
 
 // Define return types for each modal
 export interface AuthResult {
@@ -36,12 +38,6 @@ export interface InsufficientCreditsResult {
 export interface RedeemCreditsResult {
   success: boolean;
   credits: number;
-}
-
-// Define input data types for each modal
-export interface InsufficientCreditsData {
-  availableCredits: number;
-  requiredCredits?: number;
 }
 
 export interface EndSessionResult {
@@ -60,26 +56,32 @@ export interface ModalReturnTypeMap {
 
 // Map modal types to their input data types
 export interface ModalDataTypeMap {
-  auth: never;
-  sessionWizard: never;
-  insufficientCredits: InsufficientCreditsData;
-  redeemCredits: never;
-  shareDialog: { statement: Statement };
-  endSession: never;
+  auth: AuthProps;
+  sessionWizard: Record<string, never>;
+  insufficientCredits: InsufficientCreditsProps;
+  redeemCredits: Record<string, never>;
+  shareDialog: ShareDialogProps;
+  endSession: Record<string, never>;
 }
 
-export type ModalType = keyof ModalReturnTypeMap | null;
+export type ModalType = keyof ModalReturnTypeMap;
 
-interface ModalState {
-  type: ModalType;
-  data?: any;
-  resolve?: (value: any) => void;
-}
+type ModalState =
+  | {
+      type: null;
+      data?: undefined;
+      resolve?: undefined;
+    }
+  | {
+      [T in ModalType]: {
+        type: T;
+        data: ModalDataTypeMap[T];
+        resolve?: (value: ModalReturnTypeMap[T] | null) => void;
+      };
+    }[ModalType];
 
 const modalState = $state<ModalState>({
   type: null,
-  data: undefined,
-  resolve: undefined,
 });
 
 /**
@@ -88,9 +90,17 @@ const modalState = $state<ModalState>({
  */
 export const modals = {
   /**
+   * Get the full modal state (reactive)
+   * This preserves TypeScript's discriminated union narrowing
+   */
+  get state(): ModalState {
+    return modalState;
+  },
+
+  /**
    * Get the current modal type (reactive)
    */
-  get current(): ModalType {
+  get current(): ModalType | null {
     return modalState.type;
   },
 
@@ -98,24 +108,22 @@ export const modals = {
    * Get the current modal data (reactive)
    * Type is inferred based on current modal type
    */
-  get data(): unknown {
-    return modalState.data;
+  get data(): ModalDataTypeMap[ModalType] | null {
+    return modalState?.data ?? null;
   },
 
   /**
    * Open a modal and wait for it to close with a result
    * Return type is automatically inferred based on the modal type
    */
-  open<T extends Exclude<ModalType, null>>(
+  open<T extends ModalType>(
     type: T,
-    ...args: ModalDataTypeMap[T] extends never
+    ...args: ModalDataTypeMap[T] extends Record<string, never>
       ? []
       : [data: ModalDataTypeMap[T]]
   ): Promise<ModalReturnTypeMap[T] | null> {
     return new Promise((resolve) => {
-      modalState.type = type;
-      modalState.data = args[0];
-      modalState.resolve = resolve;
+      Object.assign(modalState, { type, data: args[0], resolve });
     });
   },
 
@@ -123,15 +131,13 @@ export const modals = {
    * Close the current modal with an optional result
    * Type should match the return type of the current modal
    */
-  close<T extends Exclude<ModalType, null>>(
-    result?: T extends Exclude<ModalType, null> ? ModalReturnTypeMap[T] : never,
-  ) {
-    if (modalState.resolve) {
-      modalState.resolve(result ?? null);
-    }
-    modalState.type = null;
-    modalState.data = undefined;
-    modalState.resolve = undefined;
+  close<T extends ModalType>(result?: ModalReturnTypeMap[T]) {
+    const resolve = modalState.resolve as
+      | ((value: ModalReturnTypeMap[T] | null) => void)
+      | undefined;
+    resolve?.(result ?? null);
+
+    Object.assign(modalState, { type: null });
   },
 
   /**
