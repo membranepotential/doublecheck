@@ -1,20 +1,27 @@
 <script lang="ts">
+  import BalanceDisplay from './BalanceDisplay.svelte';
+
   interface Props {
+    balance: number;
     onLogout: () => void;
   }
 
-  let { onLogout }: Props = $props();
+  let { balance, onLogout }: Props = $props();
 </script>
 
-<div class="flex-1 flex items-center justify-end">
+<div class="flex-1 flex items-center justify-end gap-[24px]">
+  <!-- Balance Display -->
+  <BalanceDisplay {balance} />
+
+  <!-- Vertical Divider (Desktop Only) -->
+  <div class="hidden lg:block w-[1px] h-[20px] bg-[#202020]"></div>
+
+  <!-- Logout Button -->
   <button
     onclick={onLogout}
-    class="flex items-center gap-2 px-4 py-2 hover:text-gray-600 border border-gray-600 hover:border-gray-500 bg-white text-gray-900 rounded-lg transition-colors"
+    class="font-medium text-offwhite text-[16px] lg:text-[18px] hover:text-white transition duration-200 cursor-pointer font-family-outfit"
+    aria-label="Log out"
   >
-    <p
-      class="font-family-outfit font-normal text-charcoal text-[16px] leading-[14px] whitespace-nowrap"
-    >
-      Log Out
-    </p>
+    Log out
   </button>
 </div>

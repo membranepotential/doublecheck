@@ -58,17 +58,11 @@
   $effect(() => {
     if (!bottomObserver) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry.isIntersecting && !sessionCollection.isDone) {
-          sessionCollection.loadMore();
-        }
-      },
-      {
-        rootMargin: '100px',
-      },
-    );
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !sessionCollection.isDone) {
+        sessionCollection.loadMore();
+      }
+    });
 
     observer.observe(bottomObserver);
 
@@ -78,95 +72,144 @@
   });
 </script>
 
-<div class="flex gap-[16px] items-start w-full mb-4">
-  <div class="flex flex-1 flex-col gap-[16px] items-start">
-    <!-- Section Header -->
-    <div class="flex gap-[4px] h-[32px] items-center w-full">
-      <div class="flex gap-[8px] h-[13px] items-center w-[282px]">
-        <!-- Pin Icon -->
-        <div class="h-[12.5px] w-[9px]">
-          <svg width="9" height="13" viewBox="0 0 9 13" fill="none">
-            <path
-              d="M4.5 0.5L8.5 4.5L4.5 12.5L0.5 4.5L4.5 0.5Z"
-              fill="#8b8b8b"
-            />
-          </svg>
-        </div>
-        <p
-          class="font-family-outfit font-normal text-[#8b8b8b] text-[14px] tracking-[2.8px] leading-[14px] w-[237px]"
-        >
-          PAST SESSIONS ({sessions.length})
-        </p>
-      </div>
+<!-- Section Header -->
+<div class="flex gap-[4px] items-center w-full pb-[24px] pt-[36px] ml-[20px]">
+  <div class="flex gap-[8px] h-[13px] items-center">
+    <!-- Pin Icon -->
+    <div class="h-[12.5px] w-[9px]">
+      <svg width="9" height="13" viewBox="0 0 9 13" fill="none">
+        <path d="M4.5 0.5L8.5 4.5L4.5 12.5L0.5 4.5L4.5 0.5Z" fill="#8b8b8b" />
+      </svg>
     </div>
-
-    <!-- Sessions List -->
-    <div class="flex flex-col gap-[10px] items-start w-full">
-      {#each formattedSessions as session (session._id)}
-        <div class="flex gap-[16px] items-center min-w-[250px] w-[762px]">
-          <button
-            onclick={() => onSessionClick(session._id)}
-            class="bg-[#191919] flex flex-1 gap-[10px] items-start overflow-hidden px-[16px] py-[10px] rounded-[10px] hover:bg-[#202020] transition-colors"
-          >
-            <div class="flex flex-1 items-center justify-between">
-              <div class="flex flex-col gap-[4px]">
-                <!-- Session Name -->
-                <div class="flex gap-[8px] items-center">
-                  <p
-                    class="font-family-outfit font-semibold text-[20px] text-white leading-[1.2] text-left"
-                  >
-                    {session.name}
-                  </p>
-                </div>
-                <!-- Session Details -->
-                <div class="flex gap-[12px] items-center">
-                  <p
-                    class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
-                  >
-                    {session.date} at {session.time}
-                  </p>
-                  <span class="text-[#666666]">•</span>
-                  <p
-                    class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
-                  >
-                    {session.duration}
-                  </p>
-                  {#if session.statementCount > 0}
-                    <span class="text-[#666666]">•</span>
-                    <p
-                      class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
-                    >
-                      {session.statementCount} statement{session.statementCount ===
-                      1
-                        ? ''
-                        : 's'}
-                    </p>
-                  {/if}
-                </div>
-              </div>
-              <!-- Arrow Icon -->
-              <div
-                class="flex gap-[2px] h-[23px] items-center justify-center px-[10px] py-[44px] rounded-[20px] w-[36px]"
-              >
-                <div class="w-[23px] h-[23px]">
-                  <svg width="23" height="23" viewBox="0 0 23 23" fill="none">
-                    <path
-                      d="M8.625 6.125L13.875 11.5L8.625 16.875"
-                      stroke="white"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </button>
-        </div>
-      {/each}
-
-      <!-- Intersection Observer Target -->
-      <div bind:this={bottomObserver} class="h-px my-1 w-full"></div>
-    </div>
+    <p
+      class="font-family-outfit font-normal text-[#8b8b8b] text-[14px] tracking-[2.8px] leading-[14px]"
+    >
+      PAST SESSIONS ({sessions.length})
+    </p>
   </div>
 </div>
+
+<!-- Mobile: Flat List with Borders -->
+<div class="flex flex-col w-full lg:hidden">
+  {#each formattedSessions as session (session._id)}
+    <button
+      onclick={() => onSessionClick(session._id)}
+      class="flex items-center justify-between w-full px-[20px] py-[16px] hover:bg-app-card transition-colors border-t border-[#202020] cursor-pointer"
+    >
+      <div class="flex flex-col gap-[4px] flex-1">
+        <!-- Session Name -->
+        <p
+          class="font-family-outfit font-semibold text-[20px] text-white leading-[1.2] text-left"
+        >
+          {session.name}
+        </p>
+        <!-- Session Details -->
+        <div class="flex gap-[12px] items-center">
+          <p
+            class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+          >
+            {session.date} at {session.time}
+          </p>
+          <span class="text-[#666666]">•</span>
+          <p
+            class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+          >
+            {session.duration}
+          </p>
+          {#if session.statementCount > 0}
+            <span class="text-[#666666]">•</span>
+            <p
+              class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+            >
+              {session.statementCount} statement{session.statementCount === 1
+                ? ''
+                : 's'}
+            </p>
+          {/if}
+        </div>
+      </div>
+      <!-- Arrow Icon -->
+      <div class="w-[23px] h-[23px] flex-shrink-0">
+        <svg width="23" height="23" viewBox="0 0 23 23" fill="none">
+          <path
+            d="M8.625 6.125L13.875 11.5L8.625 16.875"
+            stroke="white"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+    </button>
+  {/each}
+</div>
+
+<!-- Desktop: Card List -->
+<div class="hidden lg:flex lg:flex-col lg:gap-[10px] lg:items-start lg:w-full">
+  {#each formattedSessions as session (session._id)}
+    <div class="flex gap-[16px] items-center min-w-[250px] w-[762px]">
+      <button
+        onclick={() => onSessionClick(session._id)}
+        class="bg-[#191919] flex flex-1 gap-[10px] items-start overflow-hidden px-[16px] py-[10px] rounded-[10px] hover:bg-[#202020] transition-colors"
+      >
+        <div class="flex flex-1 items-center justify-between">
+          <div class="flex flex-col gap-[4px]">
+            <!-- Session Name -->
+            <div class="flex gap-[8px] items-center">
+              <p
+                class="font-family-outfit font-semibold text-[20px] text-white leading-[1.2] text-left"
+              >
+                {session.name}
+              </p>
+            </div>
+            <!-- Session Details -->
+            <div class="flex gap-[12px] items-center">
+              <p
+                class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+              >
+                {session.date} at {session.time}
+              </p>
+              <span class="text-[#666666]">•</span>
+              <p
+                class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+              >
+                {session.duration}
+              </p>
+              {#if session.statementCount > 0}
+                <span class="text-[#666666]">•</span>
+                <p
+                  class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+                >
+                  {session.statementCount} statement{session.statementCount ===
+                  1
+                    ? ''
+                    : 's'}
+                </p>
+              {/if}
+            </div>
+          </div>
+
+          <!-- Arrow Icon -->
+          <div
+            class="flex gap-[2px] h-[23px] items-center justify-center px-[10px] py-[44px] rounded-[20px] w-[36px]"
+          >
+            <div class="w-[23px] h-[23px]">
+              <svg width="23" height="23" viewBox="0 0 23 23" fill="none">
+                <path
+                  d="M8.625 6.125L13.875 11.5L8.625 16.875"
+                  stroke="white"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </button>
+    </div>
+  {/each}
+</div>
+
+<!-- Intersection Observer Target -->
+<div bind:this={bottomObserver} class="h-px w-full"></div>

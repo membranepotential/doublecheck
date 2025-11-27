@@ -3,15 +3,14 @@
   import { resolve } from '$app/paths';
 
   import { useDoubleCheckClient } from '$lib/client.svelte';
-  import Action from '$lib/components/dashboard/Action.svelte';
-  import Balance from '$lib/components/dashboard/Balance.svelte';
   import DashboardHeaderActions from '$lib/components/dashboard/DashboardHeaderActions.svelte';
+  import ActionBar from '$lib/components/dashboard/ActionBar.svelte';
   import SessionList from '$lib/components/dashboard/SessionList.svelte';
   import Header from '$lib/components/Header.svelte';
   import { modals } from '$lib/modals.svelte';
 
   const client = useDoubleCheckClient();
-  const sessionCollection = client.listSessions(10);
+  const sessionCollection = client.listSessions(20);
 
   // Store and restore scroll position when navigating
   export const snapshot = {
@@ -35,52 +34,32 @@
   }
 </script>
 
-<div class="bg-app-bg070e0e] min-h-screen w-full">
-  <div
-    class="bg-[#030304] flex flex-col gap-[10px] items-start w-full min-h-screen"
-  >
-    <Header>
-      <DashboardHeaderActions onLogout={() => client.logout()} />
-    </Header>
+<div class="flex flex-col bg-app-bg min-h-dvh w-full">
+  <!-- Header with Balance -->
+  <Header>
+    <DashboardHeaderActions
+      balance={client.balance}
+      onLogout={() => client.logout()}
+    />
+  </Header>
 
-    <!-- Main Content -->
-    <div
-      class="flex gap-[16px] flex-1 items-start justify-center px-[50px] py-0 w-full"
-    >
-      <div
-        class="flex flex-col gap-[16px] items-center justify-center w-full max-w-[762px]"
-      >
-        <!-- Action Cards Grid -->
-        <div class="gap-[16px] h-[198px] grid grid-cols-4 items-start w-full">
-          <Action
-            title="Start new session"
-            icon="/assets/icon-plus.svg"
-            alt="Start new session"
-            onclick={() => client.startSession()}
-          />
-          <Balance balance={client.balance} />
-          <Action
-            title="Redeem credits"
-            icon="/assets/icon-coins.svg"
-            alt="Redeem Credits"
-            onclick={handleRedeemCredits}
-          />
-          <Action
-            title="Settings"
-            icon="/assets/icon-settings.svg"
-            alt="Settings"
-            onclick={handleSettings}
-          />
-        </div>
+  <!-- Action Bar -->
+  <ActionBar
+    onStartSession={() => client.startSession()}
+    onRedeemCredits={handleRedeemCredits}
+    onSettings={handleSettings}
+  />
 
-        <SessionList
-          {sessionCollection}
-          onSessionClick={(sessionId) =>
-            goto(resolve('/(user)/session/[session]', { session: sessionId }), {
-              replaceState: false,
-            })}
-        />
-      </div>
+  <!-- Main Content -->
+  <div class="flex flex-col flex-1 w-full lg:items-center">
+    <div class="w-full lg:w-auto lg:px-[60px]">
+      <SessionList
+        {sessionCollection}
+        onSessionClick={(sessionId) =>
+          goto(resolve('/(user)/session/[session]', { session: sessionId }), {
+            replaceState: false,
+          })}
+      />
     </div>
   </div>
 </div>
