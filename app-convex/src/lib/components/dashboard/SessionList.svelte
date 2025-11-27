@@ -56,28 +56,60 @@
   let bottomObserver = $state<HTMLDivElement>();
 
   $effect(() => {
-    if (!bottomObserver) return;
+    if (bottomObserver) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && !sessionCollection.isDone) {
+          sessionCollection.loadMore();
+        }
+      });
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !sessionCollection.isDone) {
-        sessionCollection.loadMore();
+      observer.observe(bottomObserver);
+      return () => observer.disconnect();
+    }
+  });
+
+  // Automatically load more sessions if the bottom observer is visible and there are more items
+  // This ensures the page is filled with content even if initial load doesn't fill the viewport
+  $effect(() => {
+    if (!bottomObserver || sessionCollection.isDone) {
+      return;
+    }
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+    const checkAndLoadMore = () => {
+      if (!bottomObserver || sessionCollection.isDone) {
+        return;
       }
-    });
 
-    observer.observe(bottomObserver);
+      const rect = bottomObserver.getBoundingClientRect();
+      const isVisible = rect.top < window.innerHeight && rect.bottom >= 0;
 
+      if (isVisible) {
+        sessionCollection.loadMore();
+        // Schedule next check after a delay to allow DOM updates
+        timeoutId = setTimeout(checkAndLoadMore, 100);
+      }
+    };
+
+    // Initial check
+    checkAndLoadMore();
+
+    // Cleanup function to clear any pending timeout
     return () => {
-      observer.disconnect();
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
     };
   });
 </script>
 
 <!-- Section Header -->
-<div class="flex gap-[4px] items-center w-full pb-[24px] pt-[36px] ml-[20px]">
-  <div class="flex gap-[8px] h-[13px] items-center">
+<div class="flex w-full ml-[20px] mb-4">
+  <div class="flex flex-1 gap-[8px] items-start">
     <!-- Pin Icon -->
     <div class="h-[12.5px] w-[9px]">
-      <svg width="9" height="13" viewBox="0 0 9 13" fill="none">
+      <svg viewBox="0 0 9 13" fill="none">
         <path d="M4.5 0.5L8.5 4.5L4.5 12.5L0.5 4.5L4.5 0.5Z" fill="#8b8b8b" />
       </svg>
     </div>
