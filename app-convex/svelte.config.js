@@ -15,6 +15,15 @@ const config = {
     alias: {
       $convex: './src/convex',
     },
+    csp: {
+      directives: {
+        'script-src': ['self'],
+      },
+      reportOnly: {
+        'script-src': ['self'],
+        'report-uri': ['/'],
+      },
+    },
   },
 };
 
