@@ -24,6 +24,7 @@ interface ConvexTestContext {
   foreignUser: { id: string; name: string; email: string };
   foreignIdentity: { subject: string };
   session: Id<'sessions'>;
+  statement: Id<'statements'>;
   transcription: Id<'transcriptions'>;
 }
 
@@ -81,7 +82,25 @@ export const test = baseTest.extend<ConvexTestContext>({
       .mutation(api.session.create, {
         sourceType: 'live',
       });
+
+    // Give the session a name
+    await client.mutation(internal.session.updateName, {
+      sessionId,
+      name: 'Test Session',
+    });
+
     await use(sessionId);
+  },
+  statement: async ({ client, session }, use) => {
+    const statementId = await client.run(async (ctx) => {
+      return await ctx.db.insert('statements', {
+        session,
+        before: 10,
+        topic: 'Eiffel Tower',
+        claim: 'The Eiffel Tower is located in Paris.',
+      });
+    });
+    await use(statementId);
   },
   transcription: async ({ client, session, user }, use) => {
     const transcriptionId = await client.run(async (ctx) => {
