@@ -13,7 +13,7 @@
 <div
   class="border border-[#191919] flex-1 h-[175px] rounded-[10px] {disabled
     ? ''
-    : 'hover:bg-[#191919] transition-colors'}"
+    : 'hover:bg-app-card transition-colors'}"
 >
   <div
     class="flex flex-col gap-[10px] h-[175px] items-center justify-center px-[16px] py-[10px]"

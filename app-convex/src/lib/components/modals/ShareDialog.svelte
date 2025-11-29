@@ -61,7 +61,7 @@
 
 <Modal
   title="Share this check"
-  contentClass="bg-[#191919] border border-[#313131] rounded-lg relative max-w-sm"
+  contentClass="bg-app-card border border-[#313131] rounded-lg relative max-w-sm"
   padding="pt-[24px] pb-[32px] px-[8px]"
   titleClass="font-semibold text-offwhite px-4 text-[28px] tracking-[-0.84px] leading-[1.1] font-family-platypi"
   onClose={() => modals.close()}
@@ -80,7 +80,7 @@
             class="flex flex-col gap-[8px] items-start w-full overflow-hidden"
           >
             <div
-              class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-pre-wrap overflow-hidden text-ellipsis leading-[14px] font-family-outfit"
+              class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-pre-wrap overflow-hidden text-ellipsis leading-[14px] font-family-outfit"
             >
               MESSAGE
             </div>
@@ -126,7 +126,7 @@
           <!-- Link Section -->
           <div class="flex flex-col gap-[8px] items-start w-full">
             <div
-              class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
+              class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
             >
               LINK
             </div>

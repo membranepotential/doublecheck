@@ -144,7 +144,7 @@
           onclick={selectMicrophone}
           class="p-4 border rounded-lg transition-all duration-200 text-left
 					{audioSource.type === 'microphone'
-            ? 'border-white bg-[#191919]'
+            ? 'border-white bg-app-card'
             : 'border-app-border hover:border-[#555] bg-transparent'}"
         >
           <div class="flex flex-col items-center space-y-3">
@@ -186,7 +186,7 @@
           onclick={selectFile}
           class="p-4 border rounded-lg transition-all duration-200 text-left
 					{audioSource.type === 'file'
-            ? 'border-white bg-[#191919]'
+            ? 'border-white bg-app-card'
             : 'border-app-border hover:border-[#555] bg-transparent'}"
         >
           <div class="flex flex-col items-center space-y-3">
@@ -238,7 +238,7 @@
         {#if fileValidation?.valid}
           <!-- Success message -->
           <div
-            class="p-3 bg-[#191919] border rounded-lg"
+            class="p-3 bg-app-card border rounded-lg"
             class:border-green-500={!fileValidation.warning}
             class:border-yellow-500={fileValidation.warning}
           >
@@ -339,7 +339,7 @@
             disabled={!scenario.enabled}
             class="p-4 border rounded-lg transition-all duration-200 text-left
 						{selectedScenario === scenario.id
-              ? 'border-white bg-[#191919]'
+              ? 'border-white bg-app-card'
               : scenario.enabled
                 ? 'border-app-border hover:border-[#555] bg-transparent'
                 : 'border-app-border bg-[#0a0a0a] opacity-50 cursor-not-allowed'}"

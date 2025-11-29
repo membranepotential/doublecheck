@@ -30,7 +30,7 @@
     <!-- Header -->
     <div class="flex items-center justify-between mb-6">
       <div
-        class="font-family-outfit text-xs font-medium text-[#8b8b8b] tracking-[2.4px] uppercase"
+        class="font-family-outfit text-xs font-medium text-gray tracking-[2.4px] uppercase"
       >
         Statement Check
       </div>
@@ -77,7 +77,7 @@
         </h3>
         <div class="space-y-4">
           {#each statement.check.sources as source}
-            <div class="bg-[#191919] border border-gray-700 rounded-lg p-4">
+            <div class="bg-app-card border border-gray-700 rounded-lg p-4">
               <div class="flex items-start justify-between mb-2">
                 <h4
                   class="font-family-platypi font-semibold text-offwhite text-base"
@@ -107,7 +107,7 @@
                 </a>
               </div>
               <p
-                class="font-family-outfit text-[#b8b8b8] text-sm leading-relaxed"
+                class="font-family-outfit text-lightgray text-sm leading-relaxed"
               >
                 {source.summary}
               </p>

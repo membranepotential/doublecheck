@@ -97,7 +97,7 @@
 <div class="flex items-center justify-end">
   <button
     onclick={onEndSession}
-    class="h-10 flex items-center gap-2 px-2 text-[#d2d2d2] hover:text-gray-600 border border-gray-600 hover:border-gray-500 bg-white text-gray-900 rounded-lg transition-colors"
+    class="h-10 flex items-center gap-2 px-2 text-offwhite hover:text-gray-600 border border-gray-600 hover:border-gray-500 bg-white text-gray-900 rounded-lg transition-colors"
   >
     <span class="font-family-outfit text-xs leading-3.5">End Session</span>
     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

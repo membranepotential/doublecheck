@@ -111,7 +111,7 @@
         <div class="flex gap-[4px] h-[23px] items-center">
           <div class="flex gap-[2px] items-center">
             <div
-              class="font-family-outfit font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
+              class="font-family-outfit font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
             >
               STATEMENT CHECK
             </div>
@@ -149,7 +149,7 @@
         >
           <StatusBadge status={statement.check?.factual ?? 'processing'} />
           <div
-            class="font-family-outfit font-light text-[#b8b8b8] text-[20px] lg:text-[18px] w-full leading-[1.8] whitespace-pre-wrap"
+            class="font-family-outfit font-light text-lightgray text-[20px] lg:text-[18px] w-full leading-[1.8] whitespace-pre-wrap"
           >
             {statement.check.conclusion}
           </div>
@@ -175,7 +175,7 @@
                 />
               </div>
               <div
-                class="font-family-outfit font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
+                class="font-family-outfit font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px]"
               >
                 SOURCES ({statement.check.sources.length})
               </div>
@@ -187,7 +187,7 @@
           >
             {#each statement.check.sources as source (source.url)}
               {@const sourceStyling = getSourceStyling(source.corroboration)}
-              <div class="bg-[#191919] rounded-[4px] p-4">
+              <div class="bg-app-card rounded-[4px] p-4">
                 <div class="flex gap-[8px] h-[34px] items-center w-full mb-3">
                   <div
                     class="{sourceStyling.bgColor} flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
@@ -231,7 +231,7 @@
                   </div>
                 </div>
                 <div
-                  class="font-family-outfit font-normal text-[#b8b8b8] text-[14px] w-full leading-[1.5] whitespace-pre-wrap"
+                  class="font-family-outfit font-normal text-lightgray text-[14px] w-full leading-[1.5] whitespace-pre-wrap"
                 >
                   {source.summary}
                 </div>

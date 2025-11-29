@@ -126,14 +126,14 @@
             <div class="flex gap-[4px] h-[32px] items-center w-full">
               <div class="flex gap-[2px] items-center">
                 <div
-                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
+                  class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
                 >
                   STATEMENT CHECK
                 </div>
               </div>
             </div>
             <div
-              class="font-semibold text-[#d2d2d2] text-[28px] tracking-[-0.72px] w-full leading-[120%] whitespace-pre-wrap font-family-platypi"
+              class="font-semibold text-offwhite text-[28px] tracking-[-0.72px] w-full leading-[120%] whitespace-pre-wrap font-family-platypi"
             >
               "{statement?.claim || 'Loading statement...'}"
             </div>
@@ -147,7 +147,7 @@
       {#if statement?.check?.conclusion}
         <div class="flex flex-col gap-[10px] items-start px-[10px] py-0 w-full">
           <div
-            class="bg-[#191919] flex flex-col gap-[10px] items-start px-[16px] py-[10px] rounded-[4px] w-full"
+            class="bg-app-card flex flex-col gap-[10px] items-start px-[16px] py-[10px] rounded-[4px] w-full"
           >
             <div class="flex gap-[10px] items-start w-full">
               <div
@@ -163,14 +163,14 @@
                       />
                     </div>
                     <div
-                      class="font-normal text-[#8b8b8b] text-[16px] whitespace-nowrap leading-[14px] font-family-afacad"
+                      class="font-normal text-gray text-[16px] whitespace-nowrap leading-[14px] font-family-afacad"
                     >
                       Summary
                     </div>
                   </div>
                 </div>
                 <div
-                  class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
+                  class="font-normal text-lightgray text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
                 >
                   {statement.check.conclusion}
                 </div>
@@ -195,7 +195,7 @@
                   />
                 </div>
                 <div
-                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
+                  class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
                 >
                   SOURCES ({statement.check.sources.length})
                 </div>
@@ -208,7 +208,7 @@
                   class="flex flex-col gap-[16px] items-start justify-center w-full"
                 >
                   <div
-                    class="bg-[#191919] flex flex-col gap-[10px] items-start overflow-clip px-[16px] py-[10px] rounded-[4px] w-full"
+                    class="bg-app-card flex flex-col gap-[10px] items-start overflow-clip px-[16px] py-[10px] rounded-[4px] w-full"
                   >
                     <div class="flex gap-[10px] items-start w-full">
                       <div
@@ -254,7 +254,7 @@
                               </div>
                             </div>
                             <div
-                              class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
+                              class="font-normal text-lightgray text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
                             >
                               {source.summary}
                             </div>
@@ -279,7 +279,7 @@
           >
             <div class="flex flex-col gap-[10px] items-start w-full">
               <div
-                class="font-semibold text-[#d2d2d2] text-[24px] text-center tracking-[-0.72px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
+                class="font-semibold text-offwhite text-[24px] text-center tracking-[-0.72px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
               >
                 Other popular checks
               </div>
@@ -289,7 +289,7 @@
             >
               {#each popularChecks.slice(0, 3) as check, index (index)}
                 <div
-                  class="bg-[#191919] flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
+                  class="bg-app-card flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
                 >
                   <div class="flex gap-[10px] items-start w-full">
                     <div
@@ -325,7 +325,7 @@
                             class="flex flex-[1_0_0] flex-col items-start min-h-0"
                           >
                             <div
-                              class="font-semibold text-[#d2d2d2] text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
+                              class="font-semibold text-offwhite text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
                             >
                               {check.text}
                             </div>
@@ -399,14 +399,14 @@
             <div class="flex gap-[4px] h-[23px] items-center w-full">
               <div class="flex gap-[2px] items-center">
                 <div
-                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
+                  class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
                 >
                   STATEMENT CHECK
                 </div>
               </div>
             </div>
             <div
-              class="font-semibold text-[#d2d2d2] text-[60px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
+              class="font-semibold text-offwhite text-[60px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
             >
               "{statement?.claim || 'Loading statement...'}"
             </div>
@@ -420,7 +420,7 @@
             class=" flex flex-col gap-[10px] items-start px-[16px] py-[10px] rounded-[4px] min-w-[420px] max-w-[25vw]"
           >
             <div
-              class="font-normal flex text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
+              class="font-normal flex text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
             >
               <div class="size-[16px]">
                 <img
@@ -433,7 +433,7 @@
             </div>
 
             <div
-              class="flex bg-[#191919] gap-[10px] items-start w-full p-6 pt-3"
+              class="flex bg-app-card gap-[10px] items-start w-full p-6 pt-3"
             >
               <div
                 class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
@@ -449,7 +449,7 @@
                   </div> -->
                 </div>
                 <div
-                  class="font-light text-[#b8b8b8] text-[18px] w-full leading-[1.8] whitespace-pre-wrap font-family-outfit"
+                  class="font-light text-lightgray text-[18px] w-full leading-[1.8] whitespace-pre-wrap font-family-outfit"
                 >
                   {statement.check.conclusion}
                 </div>
@@ -474,7 +474,7 @@
                   />
                 </div>
                 <div
-                  class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
+                  class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
                 >
                   SOURCES ({statement.check.sources.length})
                 </div>
@@ -487,7 +487,7 @@
                   class="flex flex-[1_0_0] flex-col gap-[16px] items-start justify-center min-h-0"
                 >
                   <div
-                    class="bg-[#191919] flex flex-col gap-[10px] items-start overflow-clip px-[16px] py-[10px] rounded-[10px] w-full"
+                    class="bg-app-card flex flex-col gap-[10px] items-start overflow-clip px-[16px] py-[10px] rounded-[10px] w-full"
                   >
                     <div class="flex gap-[10px] items-start w-full px-2 py-2">
                       <div
@@ -533,7 +533,7 @@
                               </div>
                             </div>
                             <div
-                              class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
+                              class="font-normal text-lightgray text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
                             >
                               {source.summary}
                             </div>
@@ -554,7 +554,7 @@
           <div class="flex gap-[16px] items-center w-full">
             <div class="flex flex-col gap-[10px] items-start w-[482px]">
               <div
-                class="font-semibold text-[#d2d2d2] text-[50px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
+                class="font-semibold text-offwhite text-[50px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
               >
                 Other popular checks
               </div>
@@ -565,7 +565,7 @@
               >
                 {#each popularChecks.slice(0, 3) as check, index (index)}
                   <div
-                    class="bg-[#191919] flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
+                    class="bg-app-card flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
                   >
                     <div class="flex gap-[10px] items-start w-full">
                       <div
@@ -601,7 +601,7 @@
                               class="flex flex-[1_0_0] flex-col items-start min-h-0"
                             >
                               <div
-                                class="font-semibold text-[#d2d2d2] text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
+                                class="font-semibold text-offwhite text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
                               >
                                 {check.text}
                               </div>
@@ -621,7 +621,7 @@
                 >
                   {#each popularChecks.slice(3, 6) as check, index (index)}
                     <div
-                      class="bg-[#191919] flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
+                      class="bg-app-card flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
                     >
                       <div class="flex gap-[10px] items-start w-full">
                         <div
@@ -661,7 +661,7 @@
                                 class="flex flex-[1_0_0] flex-col items-start min-h-0"
                               >
                                 <div
-                                  class="font-semibold text-[#d2d2d2] text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
+                                  class="font-semibold text-offwhite text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
                                 >
                                   {check.text}
                                 </div>

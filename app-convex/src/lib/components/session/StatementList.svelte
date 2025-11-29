@@ -55,7 +55,7 @@
             in:fly={{ y: -20, duration: 400, easing: quintOut }}
           >
             <button
-              class="w-full text-left p-4 bg-[#191919] hover:bg-[#1f1f1f] border border-gray-700 hover:border-gray-600 rounded-lg transition-all cursor-pointer"
+              class="w-full text-left p-4 bg-app-card hover:bg-[#1f1f1f] border border-gray-700 hover:border-gray-600 rounded-lg transition-all cursor-pointer"
               class:!border-app-primary={selectedStatement?._id ===
                 statement._id}
               class:!bg-[#1f1f1f]={selectedStatement?._id === statement._id}

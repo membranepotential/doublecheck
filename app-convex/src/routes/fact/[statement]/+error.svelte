@@ -20,7 +20,7 @@
       <!-- Error Status -->
       <div class="flex flex-col items-center gap-4">
         <div
-          class="font-normal text-[#8b8b8b] text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
+          class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
         >
           ERROR {page.status || 404}
         </div>
@@ -32,7 +32,7 @@
         </div>
 
         <div
-          class="font-normal text-[#b8b8b8] text-[16px] w-full leading-[1.5] text-center max-w-[300px] font-family-outfit"
+          class="font-normal text-lightgray text-[16px] w-full leading-[1.5] text-center max-w-[300px] font-family-outfit"
         >
           {page.error?.message ||
             'The requested statement could not be found or may have been removed.'}
