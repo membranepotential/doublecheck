@@ -110,17 +110,43 @@
   });
 </script>
 
+{#snippet dot()}
+  <span class="text-gray">•</span>
+{/snippet}
+
+{#snippet arrow()}
+  <div class="w-[23px] h-[23px]">
+    <svg
+      width="23"
+      height="23"
+      viewBox="0 0 23 23"
+      style="stroke: var(--color-offwhite)"
+    >
+      <path
+        d="M8.625 6.125L13.875 11.5L8.625 16.875"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </div>
+{/snippet}
+
 <!-- Section Header -->
-<div class="flex w-full ml-[20px] mb-4">
+<div class="flex ml-[20px] mb-4">
   <div class="flex flex-1 gap-[8px] items-start">
     <!-- Pin Icon -->
     <div class="h-[12.5px] w-[9px]">
-      <svg viewBox="0 0 9 13" fill="none">
-        <path d="M4.5 0.5L8.5 4.5L4.5 12.5L0.5 4.5L4.5 0.5Z" fill="#8b8b8b" />
+      <svg
+        viewBox="0 0 9 13"
+        style="fill: var(--color-gray);"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M4.5 0.5L8.5 4.5L4.5 12.5L0.5 4.5L4.5 0.5Z" />
       </svg>
     </div>
     <p
-      class="font-family-outfit font-normal text-[#8b8b8b] text-[14px] tracking-[2.8px] leading-[14px]"
+      class="font-family-outfit font-normal text-gray text-[14px] tracking-[2.8px] leading-[14px]"
     >
       PAST SESSIONS ({sessions.length})
     </p>
@@ -132,7 +158,7 @@
   {#each formattedSessions as session (session._id)}
     <button
       onclick={() => onSessionClick(session._id)}
-      class="flex items-center justify-between w-full px-[20px] py-[16px] hover:bg-app-card transition-colors border-t border-[#202020] cursor-pointer"
+      class="flex items-center justify-between w-full px-[20px] pt-[32px] pb-[24px] hover:bg-app-card transition-colors border-t border-app-border cursor-pointer"
     >
       <div class="flex flex-col gap-[4px] flex-1">
         <!-- Session Name -->
@@ -144,20 +170,20 @@
         <!-- Session Details -->
         <div class="flex gap-[12px] items-center">
           <p
-            class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+            class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
           >
             {session.date} at {session.time}
           </p>
-          <span class="text-[#666666]">•</span>
+          {@render dot()}
           <p
-            class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+            class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
           >
             {session.duration}
           </p>
           {#if session.statementCount > 0}
-            <span class="text-[#666666]">•</span>
+            {@render dot()}
             <p
-              class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+              class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
             >
               {session.statementCount} statement{session.statementCount === 1
                 ? ''
@@ -167,17 +193,7 @@
         </div>
       </div>
       <!-- Arrow Icon -->
-      <div class="w-[23px] h-[23px] flex-shrink-0">
-        <svg width="23" height="23" viewBox="0 0 23 23" fill="none">
-          <path
-            d="M8.625 6.125L13.875 11.5L8.625 16.875"
-            stroke="white"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </div>
+      {@render arrow()}
     </button>
   {/each}
 </div>
@@ -188,7 +204,7 @@
     <div class="flex gap-[16px] items-center min-w-[250px] w-[762px]">
       <button
         onclick={() => onSessionClick(session._id)}
-        class="bg-[#191919] flex flex-1 gap-[10px] items-start overflow-hidden px-[16px] py-[10px] rounded-[10px] hover:bg-[#202020] transition-colors"
+        class="bg-app-card flex flex-1 gap-[10px] items-start overflow-hidden px-[16px] py-[10px] rounded-[10px] hover:brightness-130 transition duration-200 cursor-pointer"
       >
         <div class="flex flex-1 items-center justify-between">
           <div class="flex flex-col gap-[4px]">
@@ -203,20 +219,20 @@
             <!-- Session Details -->
             <div class="flex gap-[12px] items-center">
               <p
-                class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+                class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
               >
                 {session.date} at {session.time}
               </p>
-              <span class="text-[#666666]">•</span>
+              {@render dot()}
               <p
-                class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+                class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
               >
                 {session.duration}
               </p>
               {#if session.statementCount > 0}
-                <span class="text-[#666666]">•</span>
+                {@render dot()}
                 <p
-                  class="font-family-outfit font-normal text-[14px] text-[#b8b8b8] leading-[1.5]"
+                  class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
                 >
                   {session.statementCount} statement{session.statementCount ===
                   1
@@ -231,17 +247,7 @@
           <div
             class="flex gap-[2px] h-[23px] items-center justify-center px-[10px] py-[44px] rounded-[20px] w-[36px]"
           >
-            <div class="w-[23px] h-[23px]">
-              <svg width="23" height="23" viewBox="0 0 23 23" fill="none">
-                <path
-                  d="M8.625 6.125L13.875 11.5L8.625 16.875"
-                  stroke="white"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
+            {@render arrow()}
           </div>
         </div>
       </button>
