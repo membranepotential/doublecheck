@@ -5,7 +5,7 @@ import { test as baseTest } from 'vitest';
 import { register as registerAggregate } from '@convex-dev/aggregate/test';
 import { register as registerRateLimiter } from '@convex-dev/rate-limiter/test';
 
-import { internal } from '../_generated/api';
+import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
 import { createAuth } from '../auth';
 import authSchema from '../betterAuth/schema';
@@ -75,11 +75,12 @@ export const test = baseTest.extend<ConvexTestContext>({
   foreignIdentity: async ({ foreignUser }, use) => {
     await use({ subject: foreignUser.id });
   },
-  session: async ({ client, user }, use) => {
-    const sessionId = await client.mutation(internal.session.insert, {
-      user: user.id,
-      sourceType: 'live',
-    });
+  session: async ({ client, identity }, use) => {
+    const sessionId = await client
+      .withIdentity(identity)
+      .mutation(api.session.create, {
+        sourceType: 'live',
+      });
     await use(sessionId);
   },
   transcription: async ({ client, session, user }, use) => {

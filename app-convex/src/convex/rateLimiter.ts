@@ -15,10 +15,12 @@ export default new RateLimiter(components.rateLimiter, {
     rate: 4,
     period: MINUTE,
   },
-  // Update the session name at most once every 10 minutes
+  // Update the session name at most once every n minutes,
+  // and reserve 1 update in advance
   sessionNamer: {
     kind: 'token bucket',
     capacity: 1,
+    maxReserved: 1,
     rate: 1,
     period: 10 * MINUTE,
   },

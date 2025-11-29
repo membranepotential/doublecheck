@@ -10,9 +10,7 @@ import authSchema from './betterAuth/schema';
 // as well as helper methods for general use.
 export const authComponent = createClient<DataModel, typeof authSchema>(
   components.betterAuth,
-  {
-    local: { schema: authSchema },
-  },
+  { local: { schema: authSchema } },
 );
 
 export const createAuth = (

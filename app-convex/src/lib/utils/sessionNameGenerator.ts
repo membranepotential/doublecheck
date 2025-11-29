@@ -104,35 +104,3 @@ export function generateSessionName(sessionId: string): string {
 
   return `${adjective} ${noun} ${suffix}`;
 }
-
-/**
- * Generates a random session name (non-deterministic)
- * Useful for preview purposes or when session ID is not available
- */
-export function generateRandomSessionName(): string {
-  const randomAdjective =
-    ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
-  const randomNoun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
-  const randomSuffix = SUFFIXES[Math.floor(Math.random() * SUFFIXES.length)];
-
-  return `${randomAdjective} ${randomNoun} ${randomSuffix}`;
-}
-
-/**
- * Get a fallback name for legacy sessions without generated names
- */
-export function getLegacySessionName(creationTime: number): string {
-  const date = new Date(creationTime);
-  const formattedDate = date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-  const formattedTime = date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  });
-
-  return `Session from ${formattedDate} at ${formattedTime}`;
-}

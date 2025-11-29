@@ -34,23 +34,10 @@ export const create = mutation({
       throw new Error('Unauthenticated');
     }
 
-    const sessionId = await ctx.runMutation(internal.session.insert, {
+    const sessionId = await ctx.db.insert('sessions', {
       user: user._id,
       sourceType,
     });
-
-    return sessionId;
-  },
-});
-
-export const insert = internalMutation({
-  args: { user: v.string(), sourceType: vSourceType },
-  handler: async (ctx, { user, sourceType }) => {
-    const sessionId = await ctx.db.insert('sessions', { user, sourceType });
-
-    // Update the session with the generated name
-    const sessionName = generateSessionName(sessionId);
-    await ctx.db.patch(sessionId, { name: sessionName });
 
     return sessionId;
   },

@@ -4,6 +4,7 @@ import { internal } from './_generated/api';
 import { type Doc } from './_generated/dataModel';
 import { internalMutation, internalQuery, query } from './_generated/server';
 
+import { scheduleSessionNamer } from './agents/sessionNamer';
 import { scheduleExtraction } from './agents/statements';
 import { authComponent } from './auth';
 import { captionSchema } from './schema';
@@ -36,13 +37,7 @@ export const insert = internalMutation({
 
     if (caption.final) {
       await scheduleExtraction(ctx, caption.session);
-
-      // Update the session name
-      await ctx.scheduler.runAfter(
-        0,
-        internal.agents.sessionNamer.updateSessionName,
-        { sessionId: caption.session },
-      );
+      await scheduleSessionNamer(ctx, caption.session);
     }
   },
 });
