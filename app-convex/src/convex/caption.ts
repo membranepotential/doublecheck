@@ -1,44 +1,65 @@
-import { asObjectValidator, Infer, v } from 'convex/values';
+import { asObjectValidator, v } from 'convex/values';
+import type { WithoutSystemFields } from 'convex/server';
 
 import { internal } from './_generated/api';
-import { type Doc } from './_generated/dataModel';
-import { internalMutation, internalQuery, query } from './_generated/server';
+import type { Doc, Id } from './_generated/dataModel';
+import {
+  internalMutation,
+  internalQuery,
+  MutationCtx,
+  query,
+} from './_generated/server';
 
 import { scheduleSessionNamer } from './agents/sessionNamer';
 import { scheduleExtraction } from './agents/statements';
 import { authComponent } from './auth';
 import { captionSchema } from './schema';
+import { Caption } from './types';
 
-export const captionValidator = asObjectValidator(captionSchema);
-export type Caption = Infer<typeof captionValidator>;
+type CaptionInput = WithoutSystemFields<Caption>;
+
+async function upsertByUtterance(
+  ctx: MutationCtx,
+  caption: CaptionInput,
+): Promise<Id<'captions'>> {
+  const captionResult = await ctx.db
+    .query('captions')
+    .withIndex('by_utterance', (q) =>
+      q.eq('session', caption.session).eq('utterance', caption.utterance),
+    )
+    .first();
+
+  if (captionResult) {
+    await ctx.db.replace(captionResult._id, caption);
+    return captionResult._id;
+  } else {
+    return await ctx.db.insert('captions', caption);
+  }
+}
 
 export const insert = internalMutation({
   args: {
-    caption: v.object(captionSchema),
+    caption: asObjectValidator(captionSchema),
     upsert: v.optional(v.boolean()),
   },
-  handler: async (ctx, { caption, upsert = false }) => {
-    if (upsert) {
-      const captionResult = await ctx.db
-        .query('captions')
-        .withIndex('by_utterance', (q) =>
-          q.eq('session', caption.session).eq('utterance', caption.utterance),
-        )
-        .first();
+  handler: async (
+    ctx,
+    { caption, upsert = false },
+  ): Promise<Id<'captions'>> => {
+    let captionId: Id<'captions'>;
 
-      if (captionResult) {
-        await ctx.db.replace(captionResult._id, caption);
-      } else {
-        await ctx.db.insert('captions', caption);
-      }
+    if (upsert) {
+      captionId = await upsertByUtterance(ctx, caption);
     } else {
-      await ctx.db.insert('captions', caption);
+      captionId = await ctx.db.insert('captions', caption);
     }
 
     if (caption.final) {
       await scheduleExtraction(ctx, caption.session);
       await scheduleSessionNamer(ctx, caption.session);
     }
+
+    return captionId;
   },
 });
 

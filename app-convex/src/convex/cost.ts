@@ -2,7 +2,10 @@ import { v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
 import { internalQuery, type QueryCtx } from './_generated/server';
 
-import { calculateBillingTime } from './transcribe/utils';
+import {
+  calculateBillingTime,
+  list as listTranscriptions,
+} from './transcribe/utils';
 
 const llmRatesPer1MTokens = {
   ['claude-sonnet-4-5']: {
@@ -44,6 +47,19 @@ interface LlmCostBreakdown {
   cacheRead: number;
   webSearch: number;
   total: number;
+}
+
+async function loadBillingTime(ctx: QueryCtx, sessionId: Id<'sessions'>) {
+  const transcriptions = await listTranscriptions(ctx, sessionId);
+  const { elapsed, runningSince } = await calculateBillingTime(transcriptions);
+
+  if (runningSince) {
+    throw new Error(
+      'Cannot calculate cost for session with running transcription',
+    );
+  }
+
+  return elapsed;
 }
 
 function calculateLlmCost(
@@ -161,13 +177,7 @@ export async function totalGladiaBillingTime(
 export const forSession = internalQuery({
   args: { sessionId: v.id('sessions') },
   handler: async (ctx: QueryCtx, { sessionId }) => {
-    const duration = await calculateBillingTime(ctx, sessionId);
-    if (duration.runningSince) {
-      throw new Error(
-        'Cannot calculate costs for session with running transcriptions',
-      );
-    }
-    const billingTimeSeconds = duration.elapsed;
+    const billingTimeSeconds = await loadBillingTime(ctx, sessionId);
 
     const agentsCosts = await calculateLlmCostsForSession(ctx, sessionId);
 

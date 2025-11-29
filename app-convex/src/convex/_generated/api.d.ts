@@ -21,11 +21,14 @@ import type * as migrations from "../migrations.js";
 import type * as rateLimiter from "../rateLimiter.js";
 import type * as retrier from "../retrier.js";
 import type * as session from "../session.js";
+import type * as session_sessionNameGenerator from "../session/sessionNameGenerator.js";
+import type * as session_view from "../session/view.js";
 import type * as statement from "../statement.js";
 import type * as transcribe_live from "../transcribe/live.js";
 import type * as transcribe_recording from "../transcribe/recording.js";
 import type * as transcribe_update from "../transcribe/update.js";
 import type * as transcribe_utils from "../transcribe/utils.js";
+import type * as types from "../types.js";
 
 import type {
   ApiFromModules,
@@ -47,11 +50,14 @@ declare const fullApi: ApiFromModules<{
   rateLimiter: typeof rateLimiter;
   retrier: typeof retrier;
   session: typeof session;
+  "session/sessionNameGenerator": typeof session_sessionNameGenerator;
+  "session/view": typeof session_view;
   statement: typeof statement;
   "transcribe/live": typeof transcribe_live;
   "transcribe/recording": typeof transcribe_recording;
   "transcribe/update": typeof transcribe_update;
   "transcribe/utils": typeof transcribe_utils;
+  types: typeof types;
 }>;
 
 /**

@@ -1,15 +1,8 @@
-import { MINUTE, RateLimiter, SECOND } from '@convex-dev/rate-limiter';
+import { MINUTE, RateLimiter } from '@convex-dev/rate-limiter';
 import { components } from './_generated/api';
 
 export default new RateLimiter(components.rateLimiter, {
-  // Run at most 1 statement extraction and schedule at most 1 more
-  statementExtraction: {
-    kind: 'token bucket',
-    capacity: 1,
-    maxReserved: 1,
-    rate: 1,
-    period: 5 * SECOND,
-  },
+  // Run fact check at most n times per minute
   factCheck: {
     kind: 'token bucket',
     rate: 4,

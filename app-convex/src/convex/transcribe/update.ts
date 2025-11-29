@@ -6,7 +6,6 @@ import type { Id } from '../_generated/dataModel';
 import {
   internalAction,
   internalMutation,
-  internalQuery,
   type MutationCtx,
 } from '../_generated/server';
 import { transcriptionRuntimeByUser } from '../credit';
@@ -28,13 +27,6 @@ export async function insert(
   return transcriptionId;
 }
 
-export const get = internalQuery({
-  args: { transcriptionId: v.id('transcriptions') },
-  handler: async (ctx, { transcriptionId }) => {
-    return await ctx.db.get(transcriptionId);
-  },
-});
-
 /* Update transcription when started processing */
 export const afterStart = internalMutation({
   args: {
@@ -51,7 +43,7 @@ export const afterStart = internalMutation({
 export const fetchAndUpdate = internalAction({
   args: { transcriptionId: v.id('transcriptions') },
   handler: async (ctx, { transcriptionId }) => {
-    const transcription = await ctx.runQuery(internal.transcribe.update.get, {
+    const transcription = await ctx.runQuery(internal.transcribe.utils.get, {
       transcriptionId,
     });
     if (!transcription) {

@@ -10,8 +10,6 @@ import {
 import { factCheckSchema } from './schema';
 import { scheduleFactCheck } from './agents/check';
 
-export type Statement = Doc<'statements'>;
-
 async function create(
   ctx: MutationCtx,
   session: Id<'sessions'>,
@@ -39,9 +37,11 @@ export const createMany = internalMutation({
     ),
   },
   handler: async (ctx, { session, before, statements }) => {
-    for (const statement of statements) {
-      await create(ctx, session, { ...statement, before });
-    }
+    await Promise.all(
+      statements.map(({ topic, claim }) =>
+        create(ctx, session, { topic, claim, before }),
+      ),
+    );
   },
 });
 

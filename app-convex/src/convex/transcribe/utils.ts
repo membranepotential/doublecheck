@@ -50,6 +50,13 @@ export const currentTranscriptionQuery = internalQuery({
   },
 });
 
+export const get = internalQuery({
+  args: { transcriptionId: v.id('transcriptions') },
+  handler: async (ctx, { transcriptionId }) => {
+    return await ctx.db.get(transcriptionId);
+  },
+});
+
 /* List all transcriptions for a given session */
 export async function list(
   ctx: QueryCtx,
@@ -66,11 +73,8 @@ export async function list(
  * Returns elapsed time and runningSince timestamp (if any transcription is still running)
  */
 export async function calculateBillingTime(
-  ctx: QueryCtx,
-  sessionId: Id<'sessions'>,
+  transcriptions: Doc<'transcriptions'>[],
 ): Promise<{ elapsed: number; runningSince?: number }> {
-  const transcriptions = await list(ctx, sessionId);
-
   const elapsed = transcriptions.reduce((sum, transcription) => {
     if (!transcription.completedAt) {
       // Skip running transcription

@@ -1,5 +1,10 @@
 import { anthropic } from '@ai-sdk/anthropic';
-import { generateObject, type ModelMessage } from 'ai';
+import {
+  generateObject,
+  type AssistantModelMessage,
+  type ModelMessage,
+  type UserModelMessage,
+} from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
 
@@ -67,27 +72,26 @@ function getStatementsAtTime(
   );
 }
 
-function captionsToMessage(captions: Doc<'captions'>[]): ModelMessage {
+function captionsToMessage(captions: Doc<'captions'>[]): UserModelMessage {
+  const transcript = captions.map((c) => c.text).join('\n');
   return {
     role: 'user',
-    content: [{ type: 'text', text: captions.map((c) => c.text).join(' ') }],
+    content: [{ type: 'text', text: transcript }],
   };
 }
 
-function statementsToMessage(statements: Doc<'statements'>[]): ModelMessage {
+function statementsToMessage(
+  statements: Doc<'statements'>[],
+): AssistantModelMessage {
+  const response = schema.parse({
+    statements: statements.map((statement) => ({
+      topic: statement.topic,
+      claim: statement.claim,
+    })),
+  });
   return {
     role: 'assistant',
-    content: [
-      {
-        type: 'text',
-        text: JSON.stringify({
-          statements: statements.map((statement) => ({
-            topic: statement.topic,
-            claim: statement.claim,
-          })),
-        }),
-      },
-    ],
+    content: [{ type: 'text', text: JSON.stringify(response) }],
   };
 }
 
@@ -101,6 +105,7 @@ function reconstructMessages(
   const messages: ModelMessage[] = [];
   let time = 0;
   let nextCaptions: Doc<'captions'>[] = [];
+
   for (const caption of captions) {
     nextCaptions.push(caption);
 
