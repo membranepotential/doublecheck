@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { EnhancedSession } from '$convex/session';
+  import type { SessionView } from '$convex/types';
   import type { PaginatedCollection } from '$lib/pagination.svelte';
 
   interface Props {
-    sessionCollection: PaginatedCollection<EnhancedSession>;
+    sessionCollection: PaginatedCollection<SessionView>;
     onSessionClick: (sessionId: string) => void;
   }
 
@@ -19,7 +19,7 @@
     topics: string[];
   }
 
-  function formatSessionForDisplay(session: EnhancedSession): FormattedSession {
+  function formatSessionForDisplay(session: SessionView): FormattedSession {
     const startTime = new Date(session._creationTime);
     const formattedDate = startTime.toLocaleDateString('en-GB', {
       day: '2-digit',
@@ -33,18 +33,24 @@
     });
 
     // Format actual duration in minutes from session data
-    const durationMinutes = Math.ceil((session.duration || 0) / (1000 * 60));
+    const durationMinutes = Math.ceil(
+      (session.duration.elapsed || 0) / (1000 * 60),
+    );
     const durationText =
       durationMinutes > 0 ? `${durationMinutes} min` : 'Less than 1 min';
 
+    const topics = Array.from(
+      new Set(session.statements.map((stmt) => stmt.topic)),
+    );
+
     return {
       _id: session._id,
-      name: session.displayName || 'Session',
+      name: session.name || 'Session',
       date: formattedDate,
       time: formattedTime,
       duration: durationText,
-      statementCount: session.statementCount,
-      topics: session.topics,
+      statementCount: session.statements.length,
+      topics,
     };
   }
 
