@@ -2,6 +2,7 @@ import { anthropic } from '@ai-sdk/anthropic';
 import { generateText, hasToolCall, tool } from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
+import { runResultValidator, runIdValidator } from '@convex-dev/action-retrier';
 
 import { internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
@@ -9,9 +10,12 @@ import {
   type ActionCtx,
   type MutationCtx,
   internalAction,
+  internalMutation,
 } from '../_generated/server';
 import rateLimiter from '../rateLimiter';
+import retrier from '../retrier';
 import { usage } from './usage';
+import { factCheckSchema } from '../schema';
 
 const system = `
 You are a fact checker.
@@ -63,35 +67,59 @@ const outputTool = tool({
   inputSchema: schema,
 });
 
-export async function generate(
-  ctx: ActionCtx,
-  sessionId: Id<'sessions'>,
-  prompt: string,
-): Promise<z.infer<typeof schema>> {
-  const response = await generateText({
-    model: anthropic.chat('claude-haiku-4-5'),
-    // model: anthropic.chat('claude-sonnet-4-5'),
-    system,
-    tools: {
-      output: outputTool,
-      web_search: anthropic.tools.webSearch_20250305({ maxUses: 1 }),
-    },
-    prompt,
-    stopWhen: hasToolCall('output'),
-    maxOutputTokens: 4000,
-    temperature: 1,
-  });
+export const generate = internalAction({
+  args: {
+    sessionId: v.id('sessions'),
+    statementId: v.id('statements'),
+    prompt: v.string(),
+  },
+  returns: v.object({
+    statementId: v.id('statements'),
+    check: v.object(factCheckSchema),
+  }),
+  handler: async (ctx, { sessionId, statementId, prompt }) => {
+    const response = await generateText({
+      model: anthropic.chat('claude-haiku-4-5'),
+      // model: anthropic.chat('claude-sonnet-4-5'),
+      system,
+      tools: {
+        output: outputTool,
+        web_search: anthropic.tools.webSearch_20250305({ maxUses: 1 }),
+      },
+      prompt,
+      stopWhen: hasToolCall('output'),
+      maxOutputTokens: 4000,
+      temperature: 1,
+    });
 
-  await usage(ctx, sessionId, 'factCheck', 'claude-haiku-4-5', response);
+    await usage(ctx, sessionId, 'factCheck', 'claude-haiku-4-5', response);
 
-  const msg = response.toolCalls.find((msg) => msg.toolName === 'output');
+    const msg = response.toolCalls.find((msg) => msg.toolName === 'output');
 
-  if (!msg) {
-    throw new Error('No output tool call found in the response');
-  }
+    if (!msg) {
+      throw new Error('No output tool call found in the response');
+    }
 
-  return msg.input as z.infer<typeof schema>;
-}
+    const check = schema.parse(msg.input);
+    return { statementId, check };
+  },
+});
+
+export const updateStatement = internalMutation({
+  args: { runId: runIdValidator, result: runResultValidator },
+  handler: async (ctx, { runId, result }) => {
+    if (result.type === 'success') {
+      await ctx.runMutation(internal.statement.updateCheck, result.returnValue);
+    } else if (result.type === 'failed') {
+      console.error(
+        `Fact check definitely failed, Run ID ${runId}, `,
+        result.error,
+      );
+    } else if (result.type === 'canceled') {
+      console.warn(`Fact check was cancelled, Run ID ${runId}`);
+    }
+  },
+});
 
 export const run = internalAction({
   args: {
@@ -100,11 +128,12 @@ export const run = internalAction({
     claim: v.string(),
   },
   handler: async (ctx: ActionCtx, { sessionId, statementId, claim }) => {
-    const check = await generate(ctx, sessionId, claim);
-    await ctx.runMutation(internal.statement.updateCheck, {
-      statementId,
-      check,
-    });
+    await retrier.run(
+      ctx,
+      internal.agents.check.generate,
+      { sessionId, statementId, prompt: claim },
+      { onComplete: internal.agents.check.updateStatement },
+    );
   },
 });
 
@@ -119,15 +148,18 @@ export async function scheduleFactCheck(
     reserve: true,
   });
 
-  if (ok) {
-    return await ctx.scheduler.runAfter(
-      retryAfter ?? 0,
-      internal.agents.check.run,
-      {
-        sessionId,
-        statementId,
-        claim,
-      },
-    );
+  if (!ok) {
+    // This should never happen, since we allow infinite reservations
+    throw new Error('Unexpected rate limit exceeded for factCheck');
   }
+
+  return await ctx.scheduler.runAfter(
+    retryAfter ?? 0,
+    internal.agents.check.run,
+    {
+      sessionId,
+      statementId,
+      claim,
+    },
+  );
 }
