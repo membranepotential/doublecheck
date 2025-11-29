@@ -62,6 +62,7 @@
   "dependencies": {
     "@ai-sdk/anthropic": "^2.0.29",
     "@alexanderolsen/libsamplerate-js": "^2.1.2",
+    "@convex-dev/action-retrier": "^0.3.0",
     "@convex-dev/aggregate": "^0.2.0",
     "@convex-dev/better-auth": "^0.9.7",
     "@convex-dev/migrations": "^0.3.0",

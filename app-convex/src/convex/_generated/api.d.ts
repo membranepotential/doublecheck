@@ -19,6 +19,7 @@ import type * as credit from "../credit.js";
 import type * as http from "../http.js";
 import type * as migrations from "../migrations.js";
 import type * as rateLimiter from "../rateLimiter.js";
+import type * as retrier from "../retrier.js";
 import type * as session from "../session.js";
 import type * as statement from "../statement.js";
 import type * as transcribe_live from "../transcribe/live.js";
@@ -44,6 +45,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   migrations: typeof migrations;
   rateLimiter: typeof rateLimiter;
+  retrier: typeof retrier;
   session: typeof session;
   statement: typeof statement;
   "transcribe/live": typeof transcribe_live;
@@ -1344,6 +1346,53 @@ export declare const components: {
     };
     time: {
       getServerTime: FunctionReference<"mutation", "internal", {}, number>;
+    };
+  };
+  actionRetrier: {
+    public: {
+      cancel: FunctionReference<
+        "mutation",
+        "internal",
+        { runId: string },
+        boolean
+      >;
+      cleanup: FunctionReference<
+        "mutation",
+        "internal",
+        { runId: string },
+        any
+      >;
+      start: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          functionArgs: any;
+          functionHandle: string;
+          options: {
+            base: number;
+            initialBackoffMs: number;
+            logLevel: "DEBUG" | "INFO" | "WARN" | "ERROR";
+            maxFailures: number;
+            onComplete?: string;
+            runAfter?: number;
+            runAt?: number;
+          };
+        },
+        string
+      >;
+      status: FunctionReference<
+        "query",
+        "internal",
+        { runId: string },
+        | { type: "inProgress" }
+        | {
+            result:
+              | { returnValue: any; type: "success" }
+              | { error: string; type: "failed" }
+              | { type: "canceled" };
+            type: "completed";
+          }
+      >;
     };
   };
   migrations: {
