@@ -6,9 +6,8 @@
   import AudioSessionHandler from '$lib/components/session/AudioSessionHandler.svelte';
   import AudioWaveform from '$lib/components/session/AudioWaveform.svelte';
   import CaptionTicker from '$lib/components/session/CaptionTicker.svelte';
-  import ExitSessionButton from '$lib/components/session/ExitSessionButton.svelte';
   import LoadingAnimation from '$lib/components/session/LoadingAnimation.svelte';
-  import SessionRunHeader from '$lib/components/session/SessionRunHeader.svelte';
+  import SessionHeader from '$lib/components/session/SessionHeader.svelte';
   import StatementList from '$lib/components/session/StatementList.svelte';
   import WakeLock from '$lib/components/session/WakeLock.svelte';
   import { modals } from '$lib/modals.svelte';
@@ -88,20 +87,14 @@
 
 <!-- Top Header Bar -->
 <Header fixed={true}>
-  {#if audioSource}
-    <SessionRunHeader
-      {sessionState}
-      bind:waveform
-      enablePause={suspendable}
-      onPause={pause}
-      onResume={resume}
-    />
-  {/if}
-
-  <!-- Right: End Session Button -->
-  <div class="flex items-center ml-auto">
-    <ExitSessionButton />
-  </div>
+  <SessionHeader
+    {sessionState}
+    bind:waveform
+    showControls={Boolean(audioSource)}
+    enablePause={suspendable}
+    onPause={pause}
+    onResume={resume}
+  />
 </Header>
 
 <!-- Components that are active during recording -->

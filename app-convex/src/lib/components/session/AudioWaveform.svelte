@@ -70,7 +70,7 @@
   });
 </script>
 
-<div class="flex items-center h-full gap-1">
+<div class="flex items-center h-2/5 gap-1">
   <svg
     class="h-full text-neutral-400"
     fill="none"
@@ -81,7 +81,7 @@
     <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
   </svg>
 
-  <div class="flex items-center gap-1 h-3/5">
+  <div class="flex items-center gap-1 h-full">
     {#each displayLevels as level, i (i)}
       <div
         class="w-1 bg-neutral-200 rounded-sm transition-all duration-150 ease-out shrink-0"
