@@ -15,7 +15,6 @@
     enablePause?: boolean;
     onPause?: () => void;
     onResume?: () => void;
-    onEndSession: () => void;
   }
 
   let {
@@ -24,7 +23,6 @@
     enablePause = true,
     onPause,
     onResume,
-    onEndSession,
   }: Props = $props();
 
   let disabled = $derived(
@@ -91,22 +89,4 @@
       <AudioWaveform barCount={5} bind:this={waveform} />
     </div>
   {/if}
-</div>
-
-<!-- Right: End Session Button -->
-<div class="flex items-center justify-end">
-  <button
-    onclick={onEndSession}
-    class="h-10 flex items-center gap-2 px-2 text-offwhite hover:text-gray-600 border border-gray-600 hover:border-gray-500 bg-white text-gray-900 rounded-lg transition-colors"
-  >
-    <span class="font-family-outfit text-xs leading-3.5">End Session</span>
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M6 18L18 6M6 6l12 12"
-      ></path>
-    </svg>
-  </button>
 </div>

@@ -53,8 +53,10 @@
       } else {
         error = 'Invalid redemption code';
       }
-    } catch (err: any) {
-      error = err.message || 'Failed to redeem code';
+    } catch (err) {
+      if (err instanceof Error) {
+        error = err?.message || 'Failed to redeem code';
+      }
       console.error('Redeem code error:', err);
     } finally {
       isSubmitting = false;
@@ -86,7 +88,9 @@
     {/if}
 
     {#if successMessage}
-      <div class="text-green-400 text-sm font-family-afacad">{successMessage}</div>
+      <div class="text-green-400 text-sm font-family-afacad">
+        {successMessage}
+      </div>
     {/if}
 
     <div class="flex gap-3 pt-2">

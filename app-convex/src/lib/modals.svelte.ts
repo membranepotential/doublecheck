@@ -40,10 +40,6 @@ export interface RedeemCreditsResult {
   credits: number;
 }
 
-export interface EndSessionResult {
-  confirmed: boolean;
-}
-
 // Map modal types to their return types
 export interface ModalReturnTypeMap {
   auth: AuthResult;
@@ -51,7 +47,6 @@ export interface ModalReturnTypeMap {
   insufficientCredits: InsufficientCreditsResult;
   redeemCredits: RedeemCreditsResult;
   shareDialog: void;
-  endSession: EndSessionResult;
 }
 
 // Map modal types to their input data types
@@ -61,7 +56,6 @@ export interface ModalDataTypeMap {
   insufficientCredits: InsufficientCreditsProps;
   redeemCredits: Record<string, never>;
   shareDialog: ShareDialogProps;
-  endSession: Record<string, never>;
 }
 
 export type ModalType = keyof ModalReturnTypeMap;

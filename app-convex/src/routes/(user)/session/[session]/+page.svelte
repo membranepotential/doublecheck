@@ -1,7 +1,4 @@
 <script lang="ts">
-  import { goto } from '$app/navigation';
-  import { resolve } from '$app/paths';
-
   import { page } from '$app/state';
   import type { Id } from '$convex/_generated/dataModel';
   import { useDoubleCheckClient } from '$lib/client.svelte';
@@ -9,9 +6,9 @@
   import AudioSessionHandler from '$lib/components/session/AudioSessionHandler.svelte';
   import AudioWaveform from '$lib/components/session/AudioWaveform.svelte';
   import CaptionTicker from '$lib/components/session/CaptionTicker.svelte';
+  import ExitSessionButton from '$lib/components/session/ExitSessionButton.svelte';
   import LoadingAnimation from '$lib/components/session/LoadingAnimation.svelte';
   import SessionRunHeader from '$lib/components/session/SessionRunHeader.svelte';
-  import SessionViewHeader from '$lib/components/session/SessionViewHeader.svelte';
   import StatementList from '$lib/components/session/StatementList.svelte';
   import WakeLock from '$lib/components/session/WakeLock.svelte';
   import { modals } from '$lib/modals.svelte';
@@ -77,13 +74,6 @@
     }
   }
 
-  async function handleEndSession() {
-    const result = await modals.open('endSession');
-    if (result?.confirmed) {
-      await goto(resolve('/(user)/dashboard'));
-    }
-  }
-
   async function onInsufficientCredits() {
     // TODO: Pass actual available credits
     const result = await modals.open('insufficientCredits', {
@@ -105,11 +95,13 @@
       enablePause={suspendable}
       onPause={pause}
       onResume={resume}
-      onEndSession={handleEndSession}
     />
-  {:else}
-    <SessionViewHeader onEndSession={handleEndSession} />
   {/if}
+
+  <!-- Right: End Session Button -->
+  <div class="flex items-center ml-auto">
+    <ExitSessionButton />
+  </div>
 </Header>
 
 <!-- Components that are active during recording -->
