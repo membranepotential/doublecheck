@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { Statement } from '$convex/statement';
+  import type { Statement } from '$convex/types';
   import { modals } from '$lib/modals.svelte';
+  import StatusBadge from '../StatusBadge.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import TextFadeIn from './TextFadeIn.svelte';
-  import StatusBadge from '../StatusBadge.svelte';
 
   interface Props {
     statement: Statement | null;

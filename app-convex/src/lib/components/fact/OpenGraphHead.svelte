@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { type Statement } from '$convex/statement';
+  import { type Statement } from '$convex/types';
 
   interface Props {
     statement: Statement;

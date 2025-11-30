@@ -1,5 +1,5 @@
-import { PaginationOptions, type PaginationResult } from 'convex/server';
-import { ConvexError, Infer, v } from 'convex/values';
+import type { PaginationOptions, PaginationResult } from 'convex/server';
+import { ConvexError, type Infer, v } from 'convex/values';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';

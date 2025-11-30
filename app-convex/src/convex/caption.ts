@@ -1,12 +1,12 @@
-import { asObjectValidator, v } from 'convex/values';
 import type { WithoutSystemFields } from 'convex/server';
+import { asObjectValidator, v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import {
   internalMutation,
   internalQuery,
-  MutationCtx,
+  type MutationCtx,
   query,
 } from './_generated/server';
 
@@ -14,7 +14,7 @@ import { scheduleSessionNamer } from './agents/sessionNamer';
 import { scheduleExtraction } from './agents/statements';
 import { authComponent } from './auth';
 import { captionSchema } from './schema';
-import { Caption } from './types';
+import type { Caption } from './types';
 
 type CaptionInput = WithoutSystemFields<Caption>;
 

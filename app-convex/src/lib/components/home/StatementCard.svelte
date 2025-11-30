@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
 
-  import type { Statement } from '$convex/statement';
+  import type { Statement } from '$convex/types';
   import StatusBadge from '../StatusBadge.svelte';
 
   interface Props {
