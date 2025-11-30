@@ -10,7 +10,7 @@
 </script>
 
 <header
-  class="bg-app-bg border-b border-[#202020] h-[67px] w-full"
+  class="bg-app-bg border-b border-darkgray h-[67px] w-full"
   class:fixed
   class:top-0={fixed}
   class:left-0={fixed}

@@ -11,7 +11,7 @@
   import { modals } from '$lib/modals.svelte';
 
   const client = useDoubleCheckClient();
-  const sessionCollection = client.listSessions(20);
+  const sessionCollection = $derived(client.sessions);
 
   // Store and restore scroll position when navigating
   export const snapshot = {

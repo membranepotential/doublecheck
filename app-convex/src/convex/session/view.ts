@@ -1,16 +1,16 @@
 import { PaginationOptions, type PaginationResult } from 'convex/server';
-import { Infer, v } from 'convex/values';
+import { ConvexError, Infer, v } from 'convex/values';
 
 import type { Doc, Id } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 
-import { generateSessionName } from './sessionNameGenerator';
 import { authComponent } from '../auth';
 import { statementSchema, vSourceType } from '../schema';
 import {
   calculateBillingTime,
   list as listTranscriptions,
 } from '../transcribe/utils';
+import { generateSessionName } from './sessionNameGenerator';
 
 export const sessionViewValidator = v.object({
   _id: v.id('sessions'),
@@ -114,7 +114,7 @@ export async function listSessions(
 ): Promise<PaginationResult<SessionView>> {
   const user = await authComponent.safeGetAuthUser(ctx);
   if (!user) {
-    return { page: [], continueCursor: '', isDone: true };
+    throw new ConvexError('Unauthorized');
   }
 
   const results = await ctx.db

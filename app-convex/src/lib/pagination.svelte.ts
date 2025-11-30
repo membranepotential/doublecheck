@@ -1,4 +1,4 @@
-import type { ConvexClient } from 'convex/browser';
+import { useConvexClient } from 'convex-svelte';
 import type {
   FunctionArgs,
   FunctionReference,
@@ -19,22 +19,21 @@ type PaginatedQueryArgs<T> = Omit<
 >;
 
 export class PaginatedCollection<T> {
-  private client: ConvexClient;
+  private client = useConvexClient();
+
   private query: PaginatedQuery<T>;
   private args: PaginatedQueryArgs<T>;
   private itemsPerPage: number;
 
-  private numPages: number = 0;
+  private numPages = $state(0);
   private pages: PaginationResult<T>[] = $state([]);
   private subscriptions: (() => void)[] = [];
 
   constructor(
-    client: ConvexClient,
     query: PaginatedQuery<T>,
     args: PaginatedQueryArgs<T>,
     itemsPerPage: number,
   ) {
-    this.client = client;
     this.query = query;
     this.args = args;
     this.itemsPerPage = itemsPerPage;
@@ -42,6 +41,10 @@ export class PaginatedCollection<T> {
 
   get items(): T[] {
     return this.pages.flatMap(({ page }) => page);
+  }
+
+  get isLoading(): boolean {
+    return this.numPages !== this.pages.length;
   }
 
   get isDone(): boolean {
@@ -52,31 +55,37 @@ export class PaginatedCollection<T> {
     return this.items.length;
   }
 
-  loadMore() {
+  async loadMore(): Promise<PaginationResult<T> | null> {
     if (this.isDone) {
-      return;
+      return null;
     }
 
     const cursor = this.lastPage?.continueCursor || null;
     if (this.numPages > 0 && !cursor) {
-      return;
+      return null;
     }
 
     const idx = this.numPages++;
-    const subscription = this.client.onUpdate(
-      this.query,
-      {
-        ...this.args,
-        paginationOpts: { numItems: this.itemsPerPage, cursor },
-      },
-      (result) => {
-        this.pages[idx] = result;
-      },
-      (error) => {
-        console.error('Error loading sessions:', error);
-      },
-    );
-    this.subscriptions.push(subscription);
+
+    return new Promise<PaginationResult<T>>((resolve, reject) => {
+      const subscription = this.client.onUpdate(
+        this.query,
+        {
+          ...this.args,
+          paginationOpts: { numItems: this.itemsPerPage, cursor },
+        },
+        (result) => {
+          this.pages[idx] = result;
+          resolve(result);
+        },
+        (error) => {
+          console.error('Error loading sessions:', error);
+          this.numPages--;
+          reject(error);
+        },
+      );
+      this.subscriptions.push(subscription);
+    });
   }
 
   unsubscribe() {
@@ -89,7 +98,10 @@ export class PaginatedCollection<T> {
     this.subscriptions = [];
   }
 
-  private get lastPage() {
+  private get lastPage(): PaginationResult<T> | null {
+    if (this.numPages === 0 || this.pages.length < this.numPages) {
+      return null;
+    }
     return this.pages[this.numPages - 1];
   }
 }

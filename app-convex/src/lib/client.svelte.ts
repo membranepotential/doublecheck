@@ -1,12 +1,13 @@
 import { goto, invalidate } from '$app/navigation';
 import { useConvexClient, useQuery } from 'convex-svelte';
+import { useAuth } from '@mmailaender/convex-better-auth-svelte/svelte';
 import { createContext } from 'svelte';
 
 import { resolve } from '$app/paths';
 import { api } from '$convex/_generated/api';
 import type { Id } from '$convex/_generated/dataModel';
 import type { User } from '$convex/auth';
-import type { EnhancedSession } from '$convex/session';
+import type { SessionView } from '$convex/types';
 
 import { ConvexError } from 'convex/values';
 import { authClient } from './auth-client';
@@ -17,21 +18,25 @@ import { PaginatedCollection } from './pagination.svelte';
 class DoubleCheckClient {
   private client = useConvexClient();
 
+  private auth = useAuth();
+  private isAuthenticated = $derived(this.auth.isAuthenticated);
+
   private _currentUser: User | null;
   private _balanceQuery = useQuery(api.credit.balance, {});
 
-  private _sessionCollection: PaginatedCollection<EnhancedSession> | null =
-    null;
+  sessions: PaginatedCollection<SessionView> | null = $state(null);
 
   constructor(currentUser: () => User | null) {
     this._currentUser = $derived.by(currentUser);
 
     $effect(() => {
-      if (!this._currentUser) {
-        if (this._sessionCollection) {
-          this._sessionCollection.unsubscribe();
-          this._sessionCollection = null;
-        }
+      if (this.isAuthenticated) {
+        this.sessions = new PaginatedCollection(api.session.list, {}, 10);
+
+        return () => {
+          this.sessions?.unsubscribe();
+          this.sessions = null;
+        };
       }
     });
   }
@@ -122,21 +127,6 @@ class DoubleCheckClient {
 
   viewSession(sessionId: () => Id<'sessions'>) {
     return useQuery(api.session.view, () => ({ sessionId: sessionId() }));
-  }
-
-  listSessions(itemsPerPage = 10): PaginatedCollection<EnhancedSession> {
-    if (!this._sessionCollection) {
-      this._sessionCollection = new PaginatedCollection(
-        this.client,
-        api.session.list,
-        {},
-        itemsPerPage,
-      );
-
-      // load first page
-      this._sessionCollection.loadMore();
-    }
-    return this._sessionCollection;
   }
 
   latestCaption(sessionId: Id<'sessions'>) {

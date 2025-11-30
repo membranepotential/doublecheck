@@ -14,7 +14,7 @@
   <BalanceDisplay {balance} />
 
   <!-- Vertical Divider (Desktop Only) -->
-  <div class="hidden lg:block w-[1px] h-[20px] bg-[#202020]"></div>
+  <div class="hidden lg:block w-[1px] h-[20px] bg-darkgray"></div>
 
   <!-- Logout Button -->
   <button

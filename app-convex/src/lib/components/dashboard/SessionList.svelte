@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { tick } from 'svelte';
+
   import type { SessionView } from '$convex/types';
   import type { PaginatedCollection } from '$lib/pagination.svelte';
 
+  import Spinner from '$lib/components/Spinner.svelte';
+
   interface Props {
-    sessionCollection: PaginatedCollection<SessionView>;
-    onSessionClick: (sessionId: string) => void;
+    sessionCollection: PaginatedCollection<SessionView> | null;
+    onSessionClick?: (sessionId: string) => void;
   }
 
   let { sessionCollection, onSessionClick }: Props = $props();
@@ -54,7 +58,7 @@
     };
   }
 
-  let sessions = $derived(sessionCollection.items);
+  let sessions = $derived(sessionCollection?.items ?? []);
   let formattedSessions: FormattedSession[] = $derived(
     sessions.map((session) => formatSessionForDisplay(session)),
   );
@@ -62,51 +66,23 @@
   let bottomObserver = $state<HTMLDivElement>();
 
   $effect(() => {
-    if (bottomObserver) {
-      const observer = new IntersectionObserver(([entry]) => {
+    if (bottomObserver && sessionCollection) {
+      const isVisible = () =>
+        (bottomObserver?.getBoundingClientRect().top ?? Infinity) <=
+        window.innerHeight;
+
+      const observer = new IntersectionObserver(async ([entry]) => {
         if (entry.isIntersecting && !sessionCollection.isDone) {
-          sessionCollection.loadMore();
+          while (isVisible() && !sessionCollection.isDone) {
+            await sessionCollection.loadMore();
+            await tick();
+          }
         }
       });
 
       observer.observe(bottomObserver);
       return () => observer.disconnect();
     }
-  });
-
-  // Automatically load more sessions if the bottom observer is visible and there are more items
-  // This ensures the page is filled with content even if initial load doesn't fill the viewport
-  $effect(() => {
-    if (!bottomObserver || sessionCollection.isDone) {
-      return;
-    }
-
-    let timeoutId: ReturnType<typeof setTimeout> | undefined;
-
-    const checkAndLoadMore = () => {
-      if (!bottomObserver || sessionCollection.isDone) {
-        return;
-      }
-
-      const rect = bottomObserver.getBoundingClientRect();
-      const isVisible = rect.top < window.innerHeight && rect.bottom >= 0;
-
-      if (isVisible) {
-        sessionCollection.loadMore();
-        // Schedule next check after a delay to allow DOM updates
-        timeoutId = setTimeout(checkAndLoadMore, 100);
-      }
-    };
-
-    // Initial check
-    checkAndLoadMore();
-
-    // Cleanup function to clear any pending timeout
-    return () => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-    };
   });
 </script>
 
@@ -132,128 +108,138 @@
   </div>
 {/snippet}
 
-<!-- Section Header -->
-<div class="flex ml-[20px] mb-4">
-  <div class="flex flex-1 gap-[8px] items-start">
-    <!-- Pin Icon -->
-    <div class="h-[12.5px] w-[9px]">
-      <svg
-        viewBox="0 0 9 13"
-        style="fill: var(--color-gray);"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path d="M4.5 0.5L8.5 4.5L4.5 12.5L0.5 4.5L4.5 0.5Z" />
-      </svg>
-    </div>
-    <p
-      class="font-family-outfit font-normal text-gray text-[14px] tracking-[2.8px] leading-[14px]"
-    >
-      PAST SESSIONS ({sessions.length})
-    </p>
-  </div>
-</div>
-
-<!-- Mobile: Flat List with Borders -->
-<div class="flex flex-col w-full lg:hidden">
-  {#each formattedSessions as session (session._id)}
-    <button
-      onclick={() => onSessionClick(session._id)}
-      class="flex items-center justify-between w-full px-[20px] pt-[32px] pb-[24px] hover:bg-app-card transition-colors border-t border-app-border cursor-pointer"
-    >
-      <div class="flex flex-col gap-[4px] flex-1">
-        <!-- Session Name -->
-        <p
-          class="font-family-outfit font-semibold text-[20px] text-white leading-[1.2] text-left"
+<div class="w-full lg:w-auto">
+  <!-- Section Header -->
+  <div class="flex ml-[20px] pb-6 pt-8">
+    <div class="flex flex-1 gap-[8px] items-start">
+      <!-- Pin Icon -->
+      <div class="h-[12.5px] w-[9px]">
+        <svg
+          viewBox="0 0 9 13"
+          style="fill: var(--color-gray);"
+          xmlns="http://www.w3.org/2000/svg"
         >
-          {session.name}
-        </p>
-        <!-- Session Details -->
-        <div class="flex gap-[12px] items-center">
+          <path d="M4.5 0.5L8.5 4.5L4.5 12.5L0.5 4.5L4.5 0.5Z" />
+        </svg>
+      </div>
+      <p
+        class="font-family-outfit font-normal text-gray text-[14px] tracking-[2.8px] leading-[14px]"
+      >
+        PAST SESSIONS ({sessions.length})
+      </p>
+    </div>
+  </div>
+
+  <!-- Mobile: Flat List with Borders -->
+  <div class="flex flex-col w-full lg:hidden">
+    {#each formattedSessions as session (session._id)}
+      <button
+        onclick={() => onSessionClick?.(session._id)}
+        class="flex items-center justify-between w-full px-[20px] pt-[32px] pb-[24px] hover:bg-app-card transition-colors border-t border-darkgray cursor-pointer"
+      >
+        <div class="flex flex-col gap-[4px] flex-1">
+          <!-- Session Name -->
           <p
-            class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
+            class="font-family-outfit font-semibold text-[20px] text-white leading-[1.5] text-left line-clamp-2"
           >
-            {session.date} at {session.time}
+            {session.name}
           </p>
-          {@render dot()}
-          <p
-            class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
-          >
-            {session.duration}
-          </p>
-          {#if session.statementCount > 0}
+          <!-- Session Details -->
+          <div class="flex gap-[12px] items-center">
+            <p
+              class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
+            >
+              {session.date} at {session.time}
+            </p>
             {@render dot()}
             <p
               class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
             >
-              {session.statementCount} statement{session.statementCount === 1
-                ? ''
-                : 's'}
+              {session.duration}
             </p>
-          {/if}
-        </div>
-      </div>
-      <!-- Arrow Icon -->
-      {@render arrow()}
-    </button>
-  {/each}
-</div>
-
-<!-- Desktop: Card List -->
-<div class="hidden lg:flex lg:flex-col lg:gap-[10px] lg:items-start lg:w-full">
-  {#each formattedSessions as session (session._id)}
-    <div class="flex gap-[16px] items-center min-w-[250px] w-[762px]">
-      <button
-        onclick={() => onSessionClick(session._id)}
-        class="bg-app-card flex flex-1 gap-[10px] items-start overflow-hidden px-[16px] py-[10px] rounded-[10px] hover:brightness-130 transition duration-200 cursor-pointer"
-      >
-        <div class="flex flex-1 items-center justify-between">
-          <div class="flex flex-col gap-[4px]">
-            <!-- Session Name -->
-            <div class="flex gap-[8px] items-center">
-              <p
-                class="font-family-outfit font-semibold text-[20px] text-white leading-[1.2] text-left"
-              >
-                {session.name}
-              </p>
-            </div>
-            <!-- Session Details -->
-            <div class="flex gap-[12px] items-center">
-              <p
-                class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
-              >
-                {session.date} at {session.time}
-              </p>
+            {#if session.statementCount > 0}
               {@render dot()}
               <p
                 class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
               >
-                {session.duration}
+                {session.statementCount} statement{session.statementCount === 1
+                  ? ''
+                  : 's'}
               </p>
-              {#if session.statementCount > 0}
+            {/if}
+          </div>
+        </div>
+        <!-- Arrow Icon -->
+        {@render arrow()}
+      </button>
+    {/each}
+  </div>
+
+  <!-- Desktop: Card List -->
+  <div
+    class="hidden lg:flex lg:flex-col lg:gap-[10px] lg:items-start min-w-[250px] w-[762px]"
+  >
+    {#each formattedSessions as session (session._id)}
+      <div class="flex gap-[16px] items-center w-full">
+        <button
+          onclick={() => onSessionClick?.(session._id)}
+          class="bg-app-card h-[120px] flex flex-1 items-center overflow-hidden pl-[20px] pr-[8px] rounded-[10px] hover:brightness-130 transition duration-200 cursor-pointer"
+        >
+          <div class="flex flex-1 items-center justify-between gap-[8px]">
+            <div class="flex flex-col gap-[8px]">
+              <!-- Session Name -->
+              <div class="flex gap-[8px] items-center">
+                <p
+                  class="font-family-outfit font-semibold text-[20px] text-white leading-[1.5] text-left line-clamp-2"
+                >
+                  {session.name}
+                </p>
+              </div>
+              <!-- Session Details -->
+              <div class="flex gap-[12px] items-center">
+                <p
+                  class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
+                >
+                  {session.date} at {session.time}
+                </p>
                 {@render dot()}
                 <p
                   class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
                 >
-                  {session.statementCount} statement{session.statementCount ===
-                  1
-                    ? ''
-                    : 's'}
+                  {session.duration}
                 </p>
-              {/if}
+                {#if session.statementCount > 0}
+                  {@render dot()}
+                  <p
+                    class="font-family-outfit font-normal text-[14px] text-lightgray leading-[1.5]"
+                  >
+                    {session.statementCount} statement{session.statementCount ===
+                    1
+                      ? ''
+                      : 's'}
+                  </p>
+                {/if}
+              </div>
+            </div>
+
+            <!-- Arrow Icon -->
+            <div
+              class="flex gap-[2px] items-center justify-center px-[10px] py-[44px] rounded-[20px] w-[36px]"
+            >
+              {@render arrow()}
             </div>
           </div>
+        </button>
+      </div>
+    {/each}
+  </div>
 
-          <!-- Arrow Icon -->
-          <div
-            class="flex gap-[2px] h-[23px] items-center justify-center px-[10px] py-[44px] rounded-[20px] w-[36px]"
-          >
-            {@render arrow()}
-          </div>
-        </div>
-      </button>
-    </div>
-  {/each}
+  <!-- Loading Spinner -->
+  <div class="flex justify-center py-8 h-[48px]">
+    {#if sessionCollection?.isLoading ?? true}
+      <Spinner size={32} stroke={4} />
+    {/if}
+  </div>
+  <!-- Intersection Observer Target -->
+  <div bind:this={bottomObserver} class="h-px w-full"></div>
 </div>
-
-<!-- Intersection Observer Target -->
-<div bind:this={bottomObserver} class="h-px w-full"></div>

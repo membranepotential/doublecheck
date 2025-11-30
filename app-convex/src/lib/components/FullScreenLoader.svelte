@@ -1,6 +1,8 @@
 <script lang="ts">
   import { loader } from '$lib/loader.svelte';
 
+  import Spinner from '$lib/components/Spinner.svelte';
+
   let visible = $derived(loader.visible);
   let message = $derived(loader.message);
 </script>
@@ -15,14 +17,7 @@
       class="relative z-10 flex flex-col items-center justify-center space-y-6"
     >
       <!-- Spinner -->
-      <div class="relative">
-        <div
-          class="w-16 h-16 border-4 border-gray-600 rounded-full animate-pulse"
-        ></div>
-        <div
-          class="absolute top-0 left-0 w-16 h-16 border-4 border-t-app-primary border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin"
-        ></div>
-      </div>
+      <Spinner />
 
       <!-- Loading message -->
       <p class="text-offwhite text-lg font-family-afacad animate-pulse">
@@ -31,15 +26,3 @@
     </div>
   </div>
 {/if}
-
-<style>
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  .animate-spin {
-    animation: spin 1s linear infinite;
-  }
-</style>

@@ -3,7 +3,7 @@
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
-  import type { Statement } from '$convex/statement';
+  import type { Statement } from '$convex/types';
   import ResultRow from '$lib/components/session/ResultRow.svelte';
   import StatementDetailPanel from '$lib/components/session/StatementDetailPanel.svelte';
   import StatementDetailSheet from '$lib/components/session/StatementDetailSheet.svelte';
