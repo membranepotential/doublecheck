@@ -24,7 +24,7 @@ interface ConvexTestContext {
   foreignUser: { id: string; name: string; email: string };
   foreignIdentity: { subject: string };
   session: Id<'sessions'>;
-  statement: Id<'statements'>;
+  statements: Id<'statements'>[];
   transcription: Id<'transcriptions'>;
 }
 
@@ -91,16 +91,23 @@ export const test = baseTest.extend<ConvexTestContext>({
 
     await use(sessionId);
   },
-  statement: async ({ client, session }, use) => {
-    const statementId = await client.run(async (ctx) => {
-      return await ctx.db.insert('statements', {
+  statements: async ({ client, session }, use) => {
+    const statementIds = await client.run(async (ctx) => {
+      const stmt1 = await ctx.db.insert('statements', {
         session,
         before: 10,
         topic: 'Eiffel Tower',
         claim: 'The Eiffel Tower is located in Paris.',
       });
+      const stmt2 = await ctx.db.insert('statements', {
+        session,
+        before: 20,
+        topic: 'Eiffel Tower',
+        claim: 'The Eiffel Tower was completed in 1889.',
+      });
+      return [stmt1, stmt2];
     });
-    await use(statementId);
+    await use(statementIds);
   },
   transcription: async ({ client, session, user }, use) => {
     const transcriptionId = await client.run(async (ctx) => {

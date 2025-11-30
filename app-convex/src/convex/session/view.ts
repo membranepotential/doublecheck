@@ -60,6 +60,7 @@ async function extendSessionView(
   const statements = await ctx.db
     .query('statements')
     .withIndex('by_session', (q) => q.eq('session', session._id))
+    .order('desc')
     .collect();
 
   const transcriptions = await listTranscriptions(ctx, session._id);

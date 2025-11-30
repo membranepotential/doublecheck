@@ -62,12 +62,11 @@ describe('sessions', () => {
   test('view with statement', async ({
     client,
     session,
-    statement: statementId,
     identity,
+    statements: _, // eslint-disable-line @typescript-eslint/no-unused-vars
   }) => {
-    const statement = await client.query(api.statement.get, {
-      statement: statementId,
-    });
+    const statements = await client.query(internal.statement.list, { session });
+    expect(statements.length).toBeGreaterThan(0);
 
     const sessionView = await client
       .withIdentity(identity)
@@ -79,11 +78,11 @@ describe('sessions', () => {
       sourceType: 'live',
       state: 'paused',
       duration: { elapsed: 0 },
-      statements: [statement],
+      statements,
     });
   });
 
-  test('list', async ({ client, session, statement, identity }) => {
+  test('list', async ({ client, session, identity, statements }) => {
     const sessionCollection = await client
       .withIdentity(identity)
       .query(api.session.list, {
@@ -93,7 +92,12 @@ describe('sessions', () => {
     expect(sessionCollection).toMatchObject({
       continueCursor: '_end_cursor',
       isDone: true,
-      page: [{ _id: session, statements: [{ _id: statement }] }],
+      page: [
+        {
+          _id: session,
+          statements: [{ _id: statements[1] }, { _id: statements[0] }],
+        },
+      ],
     });
   });
 });
