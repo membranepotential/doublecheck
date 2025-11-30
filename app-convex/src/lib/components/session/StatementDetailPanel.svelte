@@ -1,7 +1,8 @@
 <script lang="ts">
-  import type { Statement } from '$convex/statement';
+  import type { Statement } from '$convex/types';
+  import StatusBadge from '$lib/components/StatusBadge.svelte';
   import { modals } from '$lib/modals.svelte';
-  import StatusBadge from '../StatusBadge.svelte';
+  import Button from '$lib/components/Button.svelte';
 
   interface Props {
     statement: Statement;
@@ -34,14 +35,7 @@
       >
         Statement Check
       </div>
-      <button
-        onclick={openShareDialog}
-        class="bg-white flex items-center gap-2 py-1 px-4 rounded-full hover:opacity-80 transition-opacity"
-      >
-        <span class="font-family-outfit font-medium text-charcoal text-sm">
-          Share
-        </span>
-      </button>
+      <Button onclick={openShareDialog} class="rounded-full">Share</Button>
     </div>
 
     <!-- Statement Text -->

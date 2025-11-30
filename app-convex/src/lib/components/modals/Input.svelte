@@ -21,7 +21,7 @@
   <input
     bind:this={inputRef}
     bind:value
-    class="w-full bg-stone-800 border border-stone-700 text-offwhite text-sm px-3 py-2 font-family-afacad rounded focus:ring-1 focus:ring-app-primary focus:border-app-primary transition-all"
+    class="w-full bg-offwhite border border-darkgray text-black text-sm px-3 py-2 font-family-afacad rounded focus:bg-white focus:ring-1 focus:ring-app-primary focus:border-app-primary transition-all"
     {...restProps}
   />
 </div>

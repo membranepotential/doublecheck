@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { useDoubleCheckClient } from '$lib/client.svelte';
-  import { modals } from '$lib/modals.svelte';
-  import { authClient } from '$lib/auth-client';
   import logo from '$lib/assets/logo.svg';
-  import Modal from './Modal.svelte';
-  import Button from './Button.svelte';
+  import { authClient } from '$lib/auth-client';
+  import { useDoubleCheckClient } from '$lib/client.svelte';
+  import Button from '$lib/components/Button.svelte';
+  import { modals } from '$lib/modals.svelte';
   import Input from './Input.svelte';
+  import Modal from './Modal.svelte';
 
   const client = useDoubleCheckClient();
 
@@ -152,7 +152,7 @@
           required
         />
 
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting} class="w-full mt-4 h-10">
           {#if isSubmitting}
             <span class="flex items center justify-center gap-2">
               <svg

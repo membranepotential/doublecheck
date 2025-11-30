@@ -1,17 +1,17 @@
 <script lang="ts">
-  import { modals } from '$lib/modals.svelte';
-  import Modal from './Modal.svelte';
   import type {
     AudioSourceSelection,
     SessionConfiguration,
   } from '$lib/audio/sources';
   import {
-    validateAudioFile,
     formatFileSize,
+    validateAudioFile,
     type AudioValidationResult,
   } from '$lib/utils/audioFileValidation';
 
-  import Button from './Button.svelte';
+  import { modals } from '$lib/modals.svelte';
+  import Button from '$lib/components/Button.svelte';
+  import Modal from './Modal.svelte';
 
   // Form state
   let audioSource = $state<AudioSourceSelection>({ type: 'microphone' });
@@ -285,7 +285,12 @@
 
     <!-- Start Session Button -->
     <div class="flex justify-end">
-      <Button type="button" onclick={startSession} disabled={!isFormValid()}>
+      <Button
+        type="button"
+        onclick={startSession}
+        disabled={!isFormValid()}
+        class="h-10"
+      >
         Start Session
       </Button>
     </div>
