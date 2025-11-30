@@ -26,7 +26,7 @@
 <!-- Inline Panel Mode -->
 <div class="h-full flex flex-col bg-app-bg">
   <!-- Content -->
-  <div class="flex-1 overflow-y-auto p-6">
+  <div class="flex-1 overflow-y-auto p-6 custom-scrollbar">
     <!-- Header -->
     <div class="flex items-center justify-between mb-6">
       <div
@@ -76,7 +76,7 @@
           Sources
         </h3>
         <div class="space-y-4">
-          {#each statement.check.sources as source}
+          {#each statement.check.sources as source, idx (idx)}
             <div class="bg-app-card border border-gray-700 rounded-lg p-4">
               <div class="flex items-start justify-between mb-2">
                 <h4

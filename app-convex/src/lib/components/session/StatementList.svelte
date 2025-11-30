@@ -40,7 +40,7 @@
     </div>
 
     <!-- Scrollable content -->
-    <div class="flex-1 overflow-y-auto">
+    <div class="flex-1 overflow-y-auto transition custom-scrollbar">
       <!-- Header visible only on mobile (scrolls with content) -->
       <div class="md:hidden p-4 border-b border-app-border">
         <h2 class="text-lg font-medium text-white font-family-afacad">
