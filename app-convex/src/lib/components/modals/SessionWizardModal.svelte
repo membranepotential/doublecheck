@@ -3,7 +3,6 @@
   import Modal from './Modal.svelte';
   import type {
     AudioSourceSelection,
-    SessionScenario,
     SessionConfiguration,
   } from '$lib/audio/sources';
   import {
@@ -12,45 +11,17 @@
     type AudioValidationResult,
   } from '$lib/utils/audioFileValidation';
 
+  import Button from './Button.svelte';
+
   // Form state
   let audioSource = $state<AudioSourceSelection>({ type: 'microphone' });
-  let selectedScenario = $state<SessionScenario>('free');
   let fileInput = $state<HTMLInputElement>();
   let fileValidation = $state<AudioValidationResult | null>(null);
-
-  // Scenario configuration
-  const scenarios = [
-    {
-      id: 'free' as const,
-      name: 'Free',
-      description: 'Basic fact-checking with standard features',
-      enabled: true,
-    },
-    {
-      id: 'consultation' as const,
-      name: 'Consultation',
-      description: 'Professional consultation with detailed analysis',
-      enabled: false,
-    },
-    {
-      id: 'second-opinion' as const,
-      name: 'Second Opinion',
-      description: 'Expert review and alternative perspectives',
-      enabled: false,
-    },
-    {
-      id: 'exam-prep' as const,
-      name: 'Exam Prep',
-      description: 'Study assistance with focused fact verification',
-      enabled: false,
-    },
-  ];
 
   // Reset state when modal opens
   $effect(() => {
     if (modals.current === 'sessionWizard') {
       audioSource = { type: 'microphone' };
-      selectedScenario = 'free';
       fileValidation = null;
     }
   });
@@ -64,10 +35,7 @@
         audioSource.file !== null &&
         fileValidation?.valid === true);
 
-    // Check scenario validity (only free is enabled)
-    const scenarioValid = selectedScenario === 'free';
-
-    return audioValid && scenarioValid;
+    return audioValid;
   }
 
   // Audio source selection
@@ -99,19 +67,11 @@
     }
   }
 
-  // Scenario selection
-  function selectScenario(scenario: SessionScenario) {
-    if (scenarios.find((s) => s.id === scenario)?.enabled) {
-      selectedScenario = scenario;
-    }
-  }
-
   // Complete session creation
   function startSession() {
     if (isFormValid()) {
       const config: SessionConfiguration = {
         audioSource: { ...audioSource },
-        scenario: selectedScenario,
       };
       modals.close(config);
     }
@@ -123,18 +83,11 @@
   }
 </script>
 
-<Modal
-  title="Create New Session"
-  maxWidth="lg"
-  contentClass="bg-[#030304] border border-[#191919] rounded-lg relative"
-  titleClass="text-xl font-family-outfit font-semibold text-white"
-  backdropClass="bg-black/80"
-  onClose={handleCancel}
->
+<Modal title="Create New Session" maxWidth="lg" onClose={handleCancel}>
   <div class="space-y-6">
     <!-- Audio Source Selection -->
     <div class="space-y-4">
-      <h3 class="text-lg font-family-outfit font-medium text-white">
+      <h3 class="text-lg font-family-outfit font-medium text-offwhite">
         Choose your audio source
       </h3>
 
@@ -142,7 +95,7 @@
         <!-- Microphone Option -->
         <button
           onclick={selectMicrophone}
-          class="p-4 border rounded-lg transition-all duration-200 text-left
+          class="p-4 border rounded-lg transition-all duration-200 text-left cursor-pointer
 					{audioSource.type === 'microphone'
             ? 'border-white bg-app-card'
             : 'border-app-border hover:border-[#555] bg-transparent'}"
@@ -173,7 +126,9 @@
               </svg>
             </div>
             <div class="text-center">
-              <p class="font-family-outfit font-medium text-white">Microphone</p>
+              <p class="font-family-outfit font-medium text-white">
+                Microphone
+              </p>
               <p class="text-sm text-gray-400 font-family-outfit">
                 Record live audio
               </p>
@@ -184,7 +139,7 @@
         <!-- File Upload Option -->
         <button
           onclick={selectFile}
-          class="p-4 border rounded-lg transition-all duration-200 text-left
+          class="p-4 border rounded-lg transition-all duration-200 text-left cursor-pointer
 					{audioSource.type === 'file'
             ? 'border-white bg-app-card'
             : 'border-app-border hover:border-[#555] bg-transparent'}"
@@ -215,7 +170,9 @@
               </svg>
             </div>
             <div class="text-center">
-              <p class="font-family-outfit font-medium text-white">Audio File</p>
+              <p class="font-family-outfit font-medium text-white">
+                Audio File
+              </p>
               <p class="text-sm text-gray-400 font-family-outfit">
                 Upload recorded audio
               </p>
@@ -326,64 +283,11 @@
       {/if}
     </div>
 
-    <!-- Scenario Selection -->
-    <div class="space-y-4">
-      <h3 class="text-lg font-family-outfit font-medium text-white">
-        Choose your session type
-      </h3>
-
-      <div class="grid grid-cols-2 gap-4">
-        {#each scenarios as scenario, index (index)}
-          <button
-            onclick={() => selectScenario(scenario.id)}
-            disabled={!scenario.enabled}
-            class="p-4 border rounded-lg transition-all duration-200 text-left
-						{selectedScenario === scenario.id
-              ? 'border-white bg-app-card'
-              : scenario.enabled
-                ? 'border-app-border hover:border-[#555] bg-transparent'
-                : 'border-app-border bg-[#0a0a0a] opacity-50 cursor-not-allowed'}"
-          >
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <p
-                  class="font-family-outfit font-medium {scenario.enabled
-                    ? 'text-white'
-                    : 'text-gray-500'}"
-                >
-                  {scenario.name}
-                </p>
-                {#if !scenario.enabled}
-                  <span
-                    class="text-xs bg-app-border text-gray-400 px-2 py-1 rounded font-family-outfit"
-                  >
-                    Soon
-                  </span>
-                {/if}
-              </div>
-              <p
-                class="text-sm {scenario.enabled
-                  ? 'text-gray-400'
-                  : 'text-gray-600'} font-family-outfit"
-              >
-                {scenario.description}
-              </p>
-            </div>
-          </button>
-        {/each}
-      </div>
-    </div>
-
     <!-- Start Session Button -->
     <div class="flex justify-end">
-      <button
-        onclick={startSession}
-        disabled={!isFormValid()}
-        class="px-6 py-2 bg-white text-black font-family-outfit font-medium rounded-lg
-					disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 transition-colors"
-      >
+      <Button type="button" onclick={startSession} disabled={!isFormValid()}>
         Start Session
-      </button>
+      </Button>
     </div>
   </div>
 </Modal>
