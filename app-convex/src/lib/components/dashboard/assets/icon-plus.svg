@@ -1,7 +1,7 @@
 <svg viewBox="0 0 75 74" fill="none" xmlns="http://www.w3.org/2000/svg">
   <path
     d="M37.5 23.125V50.875M23.625 37H51.375M37.5 69C55.5541 69 70.5 54.0541 70.5 36C70.5 17.9459 55.5541 3 37.5 3C19.4459 3 4.5 17.9459 4.5 36C4.5 54.0541 19.4459 69 37.5 69Z"
-    stroke="#878787"
+    stroke="#d2d2d2"
     stroke-width="3"
     stroke-linecap="round"
     stroke-linejoin="round"

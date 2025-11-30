@@ -14,44 +14,26 @@
 </script>
 
 <div
-  class="fixed bottom-0 left-0 right-0 z-50 px-[12px] pb-[12px] pt-[16px] border-t border-app-border bg-app-bg"
+  class="fixed bottom-0 left-0 right-0 z-50 h-20 border-t border-darkgray bg-app-bg"
 >
-  <div class="flex items-start justify-between w-full">
-    <!-- Left: Redeem Credits Icon -->
+  <div class="flex items-end justify-around w-full h-full">
     <ToolButton
       label="Redeem"
       icon={CoinsIcon}
       onclick={onRedeemCredits}
-      side="left"
+      side="top"
     />
-
-    <!-- Right: Settings Icon -->
+    <ToolButton
+      label="Start new session"
+      icon={PlusIcon}
+      onclick={onStartSession}
+      side="top"
+    />
     <ToolButton
       label="Settings"
       icon={SettingsIcon}
       onclick={onSettings}
-      side="right"
+      side="top"
     />
-  </div>
-</div>
-
-<!-- Center: Start New Session - Large Circular Button with Label Below -->
-<div class="fixed bottom-0 w-full h-0 flex justify-center items-end z-80">
-  <div
-    class="flex flex-col items-center pb-6 gap-[8px] text-offwhite hover:text-white transition duration-200 cursor-pointer"
-  >
-    <button
-      onclick={onStartSession}
-      class="flex items-center justify-center w-[84px] h-[84px] bg-white rounded-full hover:scale-[1.05] transition duration-200 cursor-pointer"
-      aria-label="Start new session"
-    >
-      <div class="w-[54px] h-[54px]">
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-        {@html PlusIcon}
-      </div>
-    </button>
-    <span class="font-family-afacad font-normal text-[20px] whitespace-nowrap">
-      Start new session
-    </span>
   </div>
 </div>

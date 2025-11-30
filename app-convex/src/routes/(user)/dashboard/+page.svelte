@@ -53,7 +53,7 @@
 
   <!-- Main Content -->
   <div class="flex flex-col flex-1 w-full lg:items-center">
-    <div class="w-full lg:w-auto lg:px-[60px]">
+    <div class="w-full lg:w-auto lg:px-[60px] mb-24 lg:mb-0">
       <SessionList
         {sessionCollection}
         onSessionClick={(sessionId) =>
