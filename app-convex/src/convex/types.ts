@@ -1,5 +1,7 @@
 import type { Doc } from './_generated/dataModel';
 
+export type { User } from './auth';
+
 export type Session = Doc<'sessions'>;
 export type Transcription = Doc<'transcriptions'>;
 export type Caption = Doc<'captions'>;
