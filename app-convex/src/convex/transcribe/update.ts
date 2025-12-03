@@ -44,6 +44,20 @@ export async function update(
   await transcriptionRuntimeByUser.replaceOrInsert(ctx, oldDoc, newDoc!);
 }
 
+export async function delete_(
+  ctx: MutationCtx,
+  transcriptionId: Id<'transcriptions'>,
+) {
+  const old = await ctx.db.get(transcriptionId);
+  if (!old) {
+    throw new Error('Transcription not found');
+  }
+  await ctx.db.delete(transcriptionId);
+
+  // Update aggregate
+  await transcriptionRuntimeByUser.deleteIfExists(ctx, old);
+}
+
 /* Update transcription when started processing */
 export const afterStart = internalMutation({
   args: {

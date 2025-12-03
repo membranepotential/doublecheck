@@ -1,6 +1,7 @@
 import { TableAggregate } from '@convex-dev/aggregate';
 import { v } from 'convex/values';
-import { components } from './_generated/api';
+
+import { components, internal } from './_generated/api';
 import type { DataModel } from './_generated/dataModel';
 import {
   internalMutation,
@@ -8,7 +9,9 @@ import {
   query,
   type QueryCtx,
 } from './_generated/server';
+
 import { authComponent } from './auth';
+import { migrations } from './migrations';
 
 /**
  * Aggregate for tracking total transcription runtime (in minutes) per user.
@@ -25,7 +28,7 @@ export const transcriptionRuntimeByUser = new TableAggregate<{
   DataModel: DataModel;
   TableName: 'transcriptions';
 }>(components.aggregateTranscriptionRuntime, {
-  namespace: (doc) => doc.user,
+  namespace: (doc) => doc.user ?? '__migrating__',
   sortKey: (doc) => doc._creationTime,
   sumValue: (doc) => {
     // Only count completed transcriptions with billingTime
@@ -42,6 +45,18 @@ export const transcriptionRuntimeByUser = new TableAggregate<{
   },
 });
 
+/* Clear and rebuild the transcription runtime aggregate */
+export const resetAggregate = internalMutation({
+  handler: async (ctx) => {
+    await transcriptionRuntimeByUser.clearAll(ctx);
+    await migrations.runOne(
+      ctx,
+      internal.migrations.backfillTranscriptionRuntimeAggregate,
+    );
+  },
+});
+
+/* Generate a credit code */
 export const generate = internalMutation({
   args: { credit: v.number(), user: v.optional(v.string()) },
   handler: async (ctx, { credit, user }) => {
@@ -52,6 +67,7 @@ export const generate = internalMutation({
   },
 });
 
+/* Redeem a credit code */
 export const redeem = mutation({
   args: { code: v.string() },
   handler: async (ctx, { code }) => {
@@ -75,6 +91,7 @@ export const redeem = mutation({
   },
 });
 
+/* Calculate user balance: total credits - total transcription runtime */
 export async function calculateUserBalance(ctx: QueryCtx, user: string) {
   const credits = await ctx.db
     .query('credits')
@@ -85,13 +102,14 @@ export async function calculateUserBalance(ctx: QueryCtx, user: string) {
     0,
   );
 
-  // Use aggregate for O(log(n)) performance instead of O(n*m) nested loops
-  const totalRuntime =
-    (await transcriptionRuntimeByUser.sum(ctx, { namespace: user })) ?? 0;
+  const totalRuntime = await transcriptionRuntimeByUser.sum(ctx, {
+    namespace: user,
+  });
 
-  return totalCredit - totalRuntime;
+  return totalCredit - (totalRuntime ?? 0);
 }
 
+/* Get current user's balance */
 export const balance = query({
   handler: async (ctx): Promise<number | null> => {
     const user = await authComponent.safeGetAuthUser(ctx);

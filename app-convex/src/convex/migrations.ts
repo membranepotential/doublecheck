@@ -2,12 +2,15 @@ import { Migrations } from '@convex-dev/migrations';
 import { components, internal } from './_generated/api.js';
 import { type DataModel } from './_generated/dataModel.js';
 import { transcriptionRuntimeByUser } from './credit';
+import { delete_ as deleteTranscription } from './transcribe/update';
 
 export const migrations = new Migrations<DataModel>(components.migrations);
 export const run = migrations.runner();
 
 export const runAll = migrations.runner([
+  internal.migrations.deleteEmptySessions,
   internal.migrations.addUserToTranscriptions,
+  internal.migrations.deleteTranscriptionsWithoutSession,
   internal.migrations.backfillTranscriptionRuntimeAggregate,
 ]);
 
@@ -48,6 +51,18 @@ export const addUserToTranscriptions = migrations.define({
   },
 });
 
+/* Delete transcriptions whithout a valid session. */
+export const deleteTranscriptionsWithoutSession = migrations.define({
+  table: 'transcriptions',
+  migrateOne: async (ctx, transcription) => {
+    const session = await ctx.db.get(transcription.session);
+    if (!session) {
+      // Delete transcription if session does not exist
+      await deleteTranscription(ctx, transcription._id);
+    }
+  },
+});
+
 /**
  * Backfill transcription runtime aggregate with existing data.
  *
@@ -59,7 +74,6 @@ export const addUserToTranscriptions = migrations.define({
 export const backfillTranscriptionRuntimeAggregate = migrations.define({
   table: 'transcriptions',
   migrateOne: async (ctx, transcription) => {
-    // Insert into aggregate (using migration-safe method)
     await transcriptionRuntimeByUser.insertIfDoesNotExist(ctx, transcription);
   },
 });
