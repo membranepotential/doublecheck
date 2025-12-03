@@ -1,5 +1,4 @@
 import { anthropic } from '@ai-sdk/anthropic';
-import { generateText } from 'ai';
 import { v } from 'convex/values';
 
 import { internal } from '../_generated/api';
@@ -12,7 +11,7 @@ import {
 import rateLimiter from '../rateLimiter';
 import retrier from '../retrier';
 import type { Caption } from '../types';
-import { usage } from './usage';
+import { generateText } from './generate';
 
 const system = `
 You summarize transcripts and give them titles.
@@ -27,15 +26,13 @@ export async function generate(
   sessionId: Id<'sessions'>,
   prompt: string,
 ): Promise<string> {
-  const response = await generateText({
+  const response = await generateText(ctx, 'sessionNamer', sessionId, {
     model: anthropic.chat('claude-haiku-4-5'),
     system,
     prompt,
     maxOutputTokens: 60,
     temperature: 0.2,
   });
-
-  await usage(ctx, sessionId, 'sessionNamer', 'claude-haiku-4-5', response);
 
   const title = response.text;
 

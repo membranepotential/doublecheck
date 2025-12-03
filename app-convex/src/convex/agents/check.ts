@@ -1,8 +1,8 @@
 import { anthropic } from '@ai-sdk/anthropic';
-import { generateText, hasToolCall, tool } from 'ai';
+import { runIdValidator, runResultValidator } from '@convex-dev/action-retrier';
+import { hasToolCall, tool } from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
-import { runResultValidator, runIdValidator } from '@convex-dev/action-retrier';
 
 import { internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
@@ -14,8 +14,8 @@ import {
 } from '../_generated/server';
 import rateLimiter from '../rateLimiter';
 import retrier from '../retrier';
-import { usage } from './usage';
 import { factCheckSchema } from '../schema';
+import { generateText } from './generate';
 
 const system = `
 You are a fact checker.
@@ -78,7 +78,7 @@ export const generate = internalAction({
     check: v.object(factCheckSchema),
   }),
   handler: async (ctx, { sessionId, statementId, prompt }) => {
-    const response = await generateText({
+    const response = await generateText(ctx, 'factCheck', sessionId, {
       model: anthropic.chat('claude-haiku-4-5'),
       // model: anthropic.chat('claude-sonnet-4-5'),
       system,
@@ -91,8 +91,6 @@ export const generate = internalAction({
       maxOutputTokens: 4000,
       temperature: 1,
     });
-
-    await usage(ctx, sessionId, 'factCheck', 'claude-haiku-4-5', response);
 
     const msg = response.toolCalls.find((msg) => msg.toolName === 'output');
 

@@ -1,7 +1,44 @@
+import { FlexibleSchema } from '@ai-sdk/provider-utils';
+import {
+  generateObject as generateObjectBase,
+  generateText as generateTextBase,
+} from 'ai';
+
 import { internal } from '../_generated/api';
-import { type Id } from '../_generated/dataModel';
+import type { Id } from '../_generated/dataModel';
 import { type ActionCtx, internalMutation } from '../_generated/server';
+
 import { usageSchema } from '../schema';
+
+export async function generateText(
+  ctx: ActionCtx,
+  name: string,
+  sessionId: Id<'sessions'>,
+  options: Parameters<typeof generateTextBase>[0],
+) {
+  const response = await generateTextBase(options);
+
+  const modelId =
+    typeof options.model === 'string' ? options.model : options.model.modelId;
+  await usage(ctx, sessionId, name, modelId, response);
+
+  return response;
+}
+
+export async function generateObject<T extends FlexibleSchema<unknown>>(
+  ctx: ActionCtx,
+  name: string,
+  sessionId: Id<'sessions'>,
+  options: Parameters<typeof generateObjectBase<T>>[0],
+) {
+  const response = await generateObjectBase<T>(options);
+
+  const modelId =
+    typeof options.model === 'string' ? options.model : options.model.modelId;
+  await usage(ctx, sessionId, name, modelId, response);
+
+  return response;
+}
 
 interface CacheCreation {
   ephemeral_1h_input_tokens: number;
@@ -31,7 +68,7 @@ export async function usage(
 ) {
   const anthropic = response.providerMetadata!.anthropic!
     .usage as unknown as AnthropicUsage;
-  await ctx.runMutation(internal.agents.usage.record, {
+  await ctx.runMutation(internal.agents.generate.record, {
     session: sessionId,
     label: agentName,
     model,

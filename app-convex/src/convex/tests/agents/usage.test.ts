@@ -20,7 +20,7 @@ async function getUsageRecords(
 describe('usage tracking', () => {
   test('records basic usage data', async ({ client, session }) => {
     // Record usage directly using the mutation
-    await client.mutation(internal.agents.usage.record, {
+    await client.mutation(internal.agents.generate.record, {
       session,
       label: 'testAgent',
       model: 'claude-sonnet-4-5',
@@ -50,7 +50,7 @@ describe('usage tracking', () => {
   });
 
   test('records cache creation data', async ({ client, session }) => {
-    await client.mutation(internal.agents.usage.record, {
+    await client.mutation(internal.agents.generate.record, {
       session,
       label: 'cacheTest',
       model: 'claude-haiku-4-5',
@@ -87,7 +87,7 @@ describe('usage tracking', () => {
   });
 
   test('records cache read data', async ({ client, session }) => {
-    await client.mutation(internal.agents.usage.record, {
+    await client.mutation(internal.agents.generate.record, {
       session,
       label: 'cacheRead',
       model: 'claude-sonnet-4-5',
@@ -106,7 +106,7 @@ describe('usage tracking', () => {
   });
 
   test('records server tool use (web search)', async ({ client, session }) => {
-    await client.mutation(internal.agents.usage.record, {
+    await client.mutation(internal.agents.generate.record, {
       session,
       label: 'webSearch',
       model: 'claude-sonnet-4-5',
@@ -140,7 +140,7 @@ describe('usage tracking', () => {
     ];
 
     for (const agent of agents) {
-      await client.mutation(internal.agents.usage.record, {
+      await client.mutation(internal.agents.generate.record, {
         session,
         label: agent.label,
         model: agent.model,
@@ -174,7 +174,7 @@ describe('usage tracking', () => {
     ];
 
     for (const data of usageData) {
-      await client.mutation(internal.agents.usage.record, {
+      await client.mutation(internal.agents.generate.record, {
         session,
         label: 'tokenTest',
         model: 'claude-haiku-4-5',
@@ -208,7 +208,7 @@ describe('usage tracking', () => {
     session,
   }) => {
     // Test with minimal fields
-    await client.mutation(internal.agents.usage.record, {
+    await client.mutation(internal.agents.generate.record, {
       session,
       model: 'claude-sonnet-4-5',
       usage: {

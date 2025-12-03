@@ -1,6 +1,5 @@
 import { anthropic } from '@ai-sdk/anthropic';
 import {
-  generateObject,
   type AssistantModelMessage,
   type ModelMessage,
   type UserModelMessage,
@@ -15,8 +14,8 @@ import {
   internalMutation,
   type MutationCtx,
 } from '../_generated/server';
-import { usage } from './usage';
-import type { Statement, Caption } from '../types';
+import type { Caption, Statement } from '../types';
+import { generateObject } from './generate';
 
 const system = `
 You extract statements from a transcript.
@@ -146,13 +145,18 @@ export const extract = internalAction({
     if (messages.length > 0) {
       console.debug('Statement extraction', messages);
 
-      const response = await generateObject({
-        model: anthropic.chat('claude-haiku-4-5'),
-        system,
-        schema,
-        messages,
-        temperature: 0,
-      });
+      const response = await generateObject(
+        ctx,
+        'statementExtraction',
+        sessionId,
+        {
+          model: anthropic.chat('claude-haiku-4-5'),
+          system,
+          schema,
+          messages,
+          temperature: 0,
+        },
+      );
       const extracted = response.object?.statements ?? [];
       console.debug('Extracted statements', extracted);
 
@@ -163,14 +167,6 @@ export const extract = internalAction({
           statements: extracted,
         });
       }
-
-      await usage(
-        ctx,
-        sessionId,
-        'statementExtraction',
-        'claude-haiku-4-5',
-        response,
-      );
     }
 
     await ctx.runMutation(internal.agents.statements.loopExtraction, {
