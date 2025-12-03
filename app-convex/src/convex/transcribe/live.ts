@@ -19,15 +19,13 @@ export const create = mutation({
     const current = await getCurrentTranscription(ctx, sessionId);
     if (current && !current.completedAt) {
       // Have an active transcription session already
-      throw new Error(
-        'An active transcription session already exists for this session',
-      );
+      throw new ConvexError('Session has running transcription');
     }
 
     // Check if user has credits available for live transcription
     const balance = await calculateUserBalance(ctx, session.user);
     if (balance <= 0) {
-      throw new ConvexError({ message: 'Insufficient credits' });
+      throw new ConvexError('Insufficient credits');
     }
 
     const transcriptionId = await insert(ctx, {
@@ -99,9 +97,12 @@ export const callback = httpAction(async (ctx, request) => {
       }
       case 'live.end_session': {
         const transcription = await gladia.live.get(payload.session_id);
-        await ctx.runMutation(internal.transcribe.update.metadata, {
+        const completedAt = transcription.completed_at
+          ? new Date(transcription.completed_at)
+          : new Date();
+        await ctx.runMutation(internal.transcribe.update.complete, {
           transcriptionId,
-          completedAt: transcription.completed_at!,
+          completedAt: completedAt.getTime(),
           billingTime: transcription.result?.metadata.billing_time ?? 0,
         });
         break;

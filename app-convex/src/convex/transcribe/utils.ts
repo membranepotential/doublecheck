@@ -1,4 +1,4 @@
-import { v } from 'convex/values';
+import { v, ConvexError } from 'convex/values';
 
 import { internal } from '../_generated/api';
 import type { Doc, Id } from '../_generated/dataModel';
@@ -14,16 +14,16 @@ export async function authorizeSession(
   ctx: MutationCtx,
   sessionId: Id<'sessions'>,
 ): Promise<Doc<'sessions'>> {
-  const user = await authComponent.getAuthUser(ctx);
+  const user = await authComponent.safeGetAuthUser(ctx);
   if (!user) {
-    throw new Error('Unauthorized');
+    throw new ConvexError('Unauthorized');
   }
 
   const session = await ctx.runQuery(internal.session.get, {
     session: sessionId,
   });
   if (!session || session.user !== user._id) {
-    throw new Error('Session not found or access denied');
+    throw new ConvexError('Session not found');
   }
 
   return session;
@@ -57,7 +57,7 @@ export const get = internalQuery({
   },
 });
 
-/* List all transcriptions for a given session */
+/* List all transcriptions for a given session, ordered from late to early */
 export async function list(
   ctx: QueryCtx,
   sessionId: Id<'sessions'>,
@@ -70,19 +70,15 @@ export async function list(
 }
 
 /* Calculate total billing time in seconds for all transcriptions in a session
- * Returns elapsed time and runningSince timestamp (if any transcription is still running)
+ * Returns elapsed time in seconds and runningSince timestamp if a transcription is still running
  */
 export async function calculateBillingTime(
   transcriptions: Doc<'transcriptions'>[],
 ): Promise<{ elapsed: number; runningSince?: number }> {
-  const elapsed = transcriptions.reduce((sum, transcription) => {
-    if (!transcription.completedAt) {
-      // Skip running transcription
-      return sum;
-    }
-    const billingTime = transcription.completedAt - transcription._creationTime;
-    return sum + billingTime / 1000;
-  }, 0);
+  const elapsed = transcriptions.reduce(
+    (sum, { billingTime }) => sum + (billingTime ?? 0),
+    0,
+  );
 
   const running = transcriptions.find((t) => !t.completedAt);
   const runningSince = running ? running._creationTime : undefined;

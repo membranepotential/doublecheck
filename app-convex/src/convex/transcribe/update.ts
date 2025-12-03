@@ -1,14 +1,9 @@
 import { v } from 'convex/values';
 
-import gladia from '../../gladia';
-import { internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import {
-  internalAction,
-  internalMutation,
-  type MutationCtx,
-} from '../_generated/server';
+import { internalMutation, type MutationCtx } from '../_generated/server';
 import { transcriptionRuntimeByUser } from '../credit';
+import { Transcription } from '../types';
 
 export async function insert(
   ctx: MutationCtx,
@@ -27,69 +22,52 @@ export async function insert(
   return transcriptionId;
 }
 
+export async function update(
+  ctx: MutationCtx,
+  transcriptionId: Id<'transcriptions'>,
+  updates: Partial<
+    Pick<
+      Transcription,
+      'gladiaId' | 'url' | 'completedAt' | 'billingTime' | 'audioDuration'
+    >
+  >,
+) {
+  const oldDoc = await ctx.db.get(transcriptionId);
+  if (!oldDoc) {
+    throw new Error('Transcription not found');
+  }
+
+  await ctx.db.patch(transcriptionId, updates);
+
+  // Update aggregate
+  const newDoc = await ctx.db.get(transcriptionId);
+  await transcriptionRuntimeByUser.replaceOrInsert(ctx, oldDoc, newDoc!);
+}
+
 /* Update transcription when started processing */
 export const afterStart = internalMutation({
   args: {
     transcriptionId: v.id('transcriptions'),
     gladiaId: v.string(),
-    url: v.optional(v.string()),
+    url: v.string(),
   },
   handler: async (ctx, { transcriptionId, gladiaId, url }) => {
-    await ctx.db.patch(transcriptionId, { gladiaId, url });
-  },
-});
-
-/* Fetch transcription from gladia and update */
-export const fetchAndUpdate = internalAction({
-  args: { transcriptionId: v.id('transcriptions') },
-  handler: async (ctx, { transcriptionId }) => {
-    const transcription = await ctx.runQuery(internal.transcribe.utils.get, {
-      transcriptionId,
-    });
-    if (!transcription) {
-      throw new Error('Transcription not found');
-    }
-
-    if (!transcription.gladiaId) {
-      await ctx.runMutation(internal.transcribe.update.delete_, {
-        transcriptionId,
-      });
-      return;
-    }
-
-    if (!transcription.billingTime || !transcription.completedAt) {
-      const response = await gladia.live.get(transcription.gladiaId);
-      await ctx.runMutation(internal.transcribe.update.metadata, {
-        transcriptionId,
-        completedAt: response?.completed_at ?? undefined,
-        billingTime: response?.result?.metadata.billing_time ?? undefined,
-      });
-    }
+    await update(ctx, transcriptionId, { gladiaId, url });
   },
 });
 
 /* Update transcription when completed */
-export const metadata = internalMutation({
+export const complete = internalMutation({
   args: {
     transcriptionId: v.id('transcriptions'),
-    completedAt: v.optional(v.string()),
-    billingTime: v.optional(v.number()),
+    completedAt: v.number(),
+    billingTime: v.number(),
   },
   handler: async (ctx, { transcriptionId, completedAt, billingTime }) => {
-    const completedAtDate = completedAt
-      ? new Date(completedAt).getTime()
-      : undefined;
-    await ctx.db.patch(transcriptionId, {
-      completedAt: completedAtDate,
+    await update(ctx, transcriptionId, {
+      completedAt,
       billingTime,
       url: undefined,
     });
-  },
-});
-
-export const delete_ = internalMutation({
-  args: { transcriptionId: v.id('transcriptions') },
-  handler: async (ctx, { transcriptionId }) => {
-    await ctx.db.delete(transcriptionId);
   },
 });

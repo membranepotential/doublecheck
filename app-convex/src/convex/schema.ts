@@ -82,7 +82,7 @@ export const statementSchema = {
 
 export const transcriptionSchema = {
   session: v.id('sessions'),
-  user: v.optional(v.string()),
+  user: v.string(),
   gladiaId: v.optional(v.string()),
   url: v.optional(v.string()),
   completedAt: v.optional(v.number()),
