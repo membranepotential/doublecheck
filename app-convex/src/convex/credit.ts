@@ -28,7 +28,7 @@ export const transcriptionRuntimeByUser = new TableAggregate<{
   DataModel: DataModel;
   TableName: 'transcriptions';
 }>(components.aggregateTranscriptionRuntime, {
-  namespace: (doc) => doc.user ?? '__migrating__',
+  namespace: (doc) => doc.user,
   sortKey: (doc) => doc._creationTime,
   sumValue: (doc) => {
     // Only count completed transcriptions with billingTime
