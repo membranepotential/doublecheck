@@ -52,6 +52,7 @@ export const resetAggregate = internalMutation({
     await migrations.runOne(
       ctx,
       internal.migrations.backfillTranscriptionRuntimeAggregate,
+      { cursor: null },
     );
   },
 });
