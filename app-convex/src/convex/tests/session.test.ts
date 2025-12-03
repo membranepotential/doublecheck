@@ -63,7 +63,7 @@ describe('sessions', () => {
     client,
     session,
     identity,
-    statements: _, // eslint-disable-line @typescript-eslint/no-unused-vars
+    statements: _,
   }) => {
     const statements = await client.query(internal.statement.list, { session });
     expect(statements.length).toBeGreaterThan(0);

@@ -142,12 +142,13 @@
   // Connect to WebSocket
   $effect(() => {
     if (websocket) {
-      return untrack(() => {
+      untrack(() => {
         connect(websocket);
-        return () => {
-          closeSocket();
-        };
       });
+
+      return () => {
+        closeSocket();
+      };
     }
   });
 

@@ -1,4 +1,4 @@
-import { describe, expect } from 'vitest';
+import { describe, expect, vi } from 'vitest';
 import { test } from './convex.setup';
 
 import { api, internal } from '../_generated/api';
@@ -53,7 +53,7 @@ describe('credit', () => {
     const { success } = await client
       .withIdentity(identity)
       .mutation(api.credit.redeem, {
-        code: credit as string,
+        code: credit,
       });
 
     expect(success).toBe(false);
@@ -77,7 +77,7 @@ describe('credit', () => {
 
   test('redeem:unauthorized', async ({ client, credit }) => {
     const { success } = await client.mutation(api.credit.redeem, {
-      code: credit as string,
+      code: credit,
     });
 
     expect(success).toBe(false);
@@ -89,7 +89,9 @@ describe('credit', () => {
     transcription: transcriptionId,
     credit,
   }) => {
-    // Redeem credit
+    vi.useFakeTimers();
+
+    // Redeem 10 credits
     await client.withIdentity(identity).mutation(api.credit.redeem, {
       code: credit,
     });
@@ -114,5 +116,81 @@ describe('credit', () => {
       .query(api.credit.balance);
 
     expect(balance).toBeCloseTo(7.5); // 10 credits - 2.5 billingTime
+
+    vi.useRealTimers();
+  });
+
+  test('checkRemainingCredits:sufficient', async ({
+    client,
+    identity,
+    user,
+    transcription: transcriptionId,
+    credit,
+  }) => {
+    const getTranscription = async () =>
+      (await client.query(internal.transcribe.utils.get, { transcriptionId }))!;
+
+    vi.useFakeTimers();
+
+    // Redeem 10 credits
+    await client
+      .withIdentity(identity)
+      .mutation(api.credit.redeem, { code: credit });
+
+    // Simulate 9 minutes of running transcription
+    let transcription = await getTranscription();
+    vi.setSystemTime(transcription._creationTime + 9 * 60 * 1000); // 9 minutes later
+
+    // Check remaining credits
+    const result = await client.mutation(
+      internal.credit.watchRemainingCredits,
+      { user: user.id },
+    );
+    expect(result).toBeDefined();
+    expect(result!.runtime).toBeCloseTo(9);
+    expect(result!.balance).toBeCloseTo(10);
+
+    // Transcription should still be running
+    transcription = await getTranscription();
+    expect(transcription.url).toBeDefined();
+
+    vi.useRealTimers();
+  });
+
+  test('checkRemainingCredits:insufficient', async ({
+    client,
+    identity,
+    user,
+    transcription: transcriptionId,
+    credit,
+  }) => {
+    const getTranscription = async () =>
+      (await client.query(internal.transcribe.utils.get, { transcriptionId }))!;
+
+    vi.useFakeTimers();
+
+    // Redeem 10 credits
+    await client
+      .withIdentity(identity)
+      .mutation(api.credit.redeem, { code: credit });
+
+    // After 10 minutes and 1 second, transcription should be stopped
+    let transcription = await getTranscription();
+    vi.setSystemTime(transcription!._creationTime + (10 * 60 + 1) * 1000); // 10:01 later
+
+    // Check remaining credits
+    const result = await client.mutation(
+      internal.credit.watchRemainingCredits,
+      { user: user.id },
+    );
+    expect(result).toBeDefined();
+    expect(result!.runtime).toBeCloseTo(10 + 1 / 60);
+    expect(result!.balance).toBeCloseTo(10);
+
+    // Transcription should be stopped
+    transcription = await getTranscription();
+    expect(transcription.url).not.toBeDefined();
+
+    vi.useRealTimers();
   });
 });

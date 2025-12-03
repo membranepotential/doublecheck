@@ -1,4 +1,4 @@
-import { v, ConvexError } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 
 import { internal } from '../_generated/api';
 import type { Doc, Id } from '../_generated/dataModel';
@@ -8,6 +8,8 @@ import {
   type QueryCtx,
 } from '../_generated/server';
 import { authComponent } from '../auth';
+
+import { update } from './update';
 
 /* Authorize session access */
 export async function authorizeSession(
@@ -57,6 +59,14 @@ export const get = internalQuery({
   },
 });
 
+/* Stop transcription session */
+export async function stop(
+  ctx: MutationCtx,
+  transcriptionId: Id<'transcriptions'>,
+) {
+  await update(ctx, transcriptionId, { url: undefined });
+}
+
 /* List all transcriptions for a given session, ordered from late to early */
 export async function list(
   ctx: QueryCtx,
@@ -66,6 +76,15 @@ export async function list(
     .query('transcriptions')
     .withIndex('by_session', (q) => q.eq('session', sessionId))
     .order('desc')
+    .collect();
+}
+
+/* List running transcriptions for a user */
+export async function listRunning(ctx: QueryCtx, user: string) {
+  return await ctx.db
+    .query('transcriptions')
+    .withIndex('by_user', (q) => q.eq('user', user))
+    .filter((q) => q.eq(q.field('completedAt'), undefined))
     .collect();
 }
 

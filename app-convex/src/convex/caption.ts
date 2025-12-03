@@ -1,5 +1,5 @@
 import type { WithoutSystemFields } from 'convex/server';
-import { asObjectValidator, v } from 'convex/values';
+import { asObjectValidator, ConvexError, v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
@@ -45,17 +45,29 @@ export const insert = internalMutation({
     ctx,
     { caption, upsert = false },
   ): Promise<Id<'captions'>> => {
-    let captionId: Id<'captions'>;
+    // Get session
+    const session = await ctx.db.get(caption.session);
+    if (!session) {
+      throw new ConvexError('Session not found');
+    }
 
+    // Insert or upsert caption
+    let captionId: Id<'captions'>;
     if (upsert) {
       captionId = await upsertByUtterance(ctx, caption);
     } else {
       captionId = await ctx.db.insert('captions', caption);
     }
 
+    // If final caption, schedule statement extraction
     if (caption.final) {
-      await scheduleExtraction(ctx, caption.session);
+      await scheduleExtraction(ctx, session._id);
     }
+
+    // Stop transcriptions if user out of credits
+    await ctx.scheduler.runAfter(0, internal.credit.watchRemainingCredits, {
+      user: session.user,
+    });
 
     return captionId;
   },

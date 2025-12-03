@@ -4,6 +4,7 @@ import { test, type ConvexTestClient } from './convex.setup';
 import { api, internal } from '../_generated/api';
 import type { Id, Doc } from '../_generated/dataModel';
 import gladia from '../../gladia';
+import { listRunning } from '../transcribe/utils';
 
 async function expectTranscriptionToMatch(
   client: ConvexTestClient,
@@ -203,6 +204,36 @@ describe('transcription', () => {
           billingTime: 123,
         },
       ]);
+    });
+  });
+
+  test('listRunning', async ({
+    client,
+    session,
+    transcription: transcriptionId,
+    user,
+  }) => {
+    const transcription = await client.query(internal.transcribe.utils.get, {
+      transcriptionId,
+    });
+
+    await client.run(async (ctx) => {
+      // Insert another transcription in 'completed' state
+      const completedAt = new Date(transcription!._creationTime + 190000);
+      await ctx.db.insert('transcriptions', {
+        session,
+        user: user.id,
+        completedAt: completedAt.getTime(),
+      });
+
+      // List all transcriptions
+      const all = await ctx.db.query('transcriptions').collect();
+      expect(all).toHaveLength(2);
+
+      // List running transcriptions
+      const running = await listRunning(ctx, user.id);
+      expect(running).toHaveLength(1);
+      expect(running[0].completedAt).not.toBeDefined();
     });
   });
 });

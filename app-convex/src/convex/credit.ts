@@ -5,13 +5,20 @@ import { components, internal } from './_generated/api';
 import type { DataModel } from './_generated/dataModel';
 import {
   internalMutation,
+  internalQuery,
   mutation,
   query,
+  type MutationCtx,
   type QueryCtx,
 } from './_generated/server';
 
 import { authComponent } from './auth';
 import { migrations } from './migrations';
+import {
+  listRunning as listRunningTranscriptions,
+  stop as stopTranscription,
+} from './transcribe/utils';
+import rateLimiter from './rateLimiter';
 
 /**
  * Aggregate for tracking total transcription runtime (in minutes) per user.
@@ -92,22 +99,28 @@ export const redeem = mutation({
   },
 });
 
-/* Calculate user balance: total credits - total transcription runtime */
-export async function calculateUserBalance(ctx: QueryCtx, user: string) {
-  const credits = await ctx.db
-    .query('credits')
-    .withIndex('by_user', (q) => q.eq('user', user))
-    .collect();
-  const totalCredit = credits.reduce(
-    (sum, record) => sum + Number(record.credit),
-    0,
-  );
+/* Get total credit for a user */
+export const totalCredit = internalQuery({
+  args: { user: v.string() },
+  handler: async (ctx, { user }): Promise<bigint> => {
+    const credits = await ctx.db
+      .query('credits')
+      .withIndex('by_user', (q) => q.eq('user', user))
+      .collect();
+    return credits.reduce((sum, record) => sum + record.credit, 0n);
+  },
+});
 
+/* Calculate the static credit balance in minutes from the completed transcriptions of user */
+export async function calculateUserBalance(
+  ctx: QueryCtx,
+  user: string,
+): Promise<number> {
+  const totalCredit = await ctx.runQuery(internal.credit.totalCredit, { user });
   const totalRuntime = await transcriptionRuntimeByUser.sum(ctx, {
     namespace: user,
   });
-
-  return totalCredit - (totalRuntime ?? 0);
+  return Number(totalCredit) - (totalRuntime ?? 0);
 }
 
 /* Get current user's balance */
@@ -118,5 +131,46 @@ export const balance = query({
       return null;
     }
     return await calculateUserBalance(ctx, user._id);
+  },
+});
+
+/* Check remaining credits including running transcriptions.
+ * If user is out of credits, stop all running transcriptions.
+ */
+export async function checkRemainingCredits(ctx: MutationCtx, user: string) {
+  const running = await listRunningTranscriptions(ctx, user);
+
+  // Calculate total runtime of running transcriptions in minutes
+  const now = Date.now();
+  const runtime =
+    running.reduce((sum, { _creationTime }) => sum + (now - _creationTime), 0) /
+    60000;
+
+  const balance = await calculateUserBalance(ctx, user);
+  return { runtime, balance };
+}
+
+export const watchRemainingCredits = internalMutation({
+  args: { user: v.string() },
+  handler: async (ctx, { user }) => {
+    // limit to once per minute per user
+    const { ok } = await rateLimiter.limit(ctx, 'balanceCheck', { key: user });
+    if (!ok) {
+      return;
+    }
+
+    const { runtime, balance } = await checkRemainingCredits(ctx, user);
+
+    if (runtime >= balance) {
+      // Stop running transcriptions
+      const running = await listRunningTranscriptions(ctx, user);
+      await Promise.all(
+        running.map((transcription) =>
+          stopTranscription(ctx, transcription._id),
+        ),
+      );
+    }
+
+    return { runtime, balance };
   },
 });

@@ -103,7 +103,7 @@ export default defineSchema({
     .index('by_utterance', ['session', 'utterance']),
   credits: defineTable(creditSchema).index('by_user', ['user']),
   usage: defineTable(usageSchema).index('by_session', ['session']),
-  transcriptions: defineTable(transcriptionSchema).index('by_session', [
-    'session',
-  ]),
+  transcriptions: defineTable(transcriptionSchema)
+    .index('by_session', ['session'])
+    .index('by_user', ['user']),
 });
