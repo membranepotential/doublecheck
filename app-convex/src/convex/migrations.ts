@@ -11,6 +11,7 @@ export const runAll = migrations.runner([
   internal.migrations.deleteEmptySessions,
   internal.migrations.addUserToTranscriptions,
   internal.migrations.deleteTranscriptionsWithoutSession,
+  internal.migrations.clearUrlFromCompletedTranscriptions,
   internal.migrations.backfillTranscriptionRuntimeAggregate,
 ]);
 
@@ -59,6 +60,16 @@ export const deleteTranscriptionsWithoutSession = migrations.define({
     if (!session) {
       // Delete transcription if session does not exist
       await deleteTranscription(ctx, transcription._id);
+    }
+  },
+});
+
+/* Clear url from completed transcriptions */
+export const clearUrlFromCompletedTranscriptions = migrations.define({
+  table: 'transcriptions',
+  migrateOne: async (_ctx, transcription) => {
+    if (transcription.completedAt && transcription.url) {
+      return { url: undefined };
     }
   },
 });
