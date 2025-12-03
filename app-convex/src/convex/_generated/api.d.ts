@@ -25,7 +25,6 @@ import type * as session_sessionNameGenerator from "../session/sessionNameGenera
 import type * as session_view from "../session/view.js";
 import type * as statement from "../statement.js";
 import type * as transcribe_live from "../transcribe/live.js";
-import type * as transcribe_recording from "../transcribe/recording.js";
 import type * as transcribe_update from "../transcribe/update.js";
 import type * as transcribe_utils from "../transcribe/utils.js";
 import type * as types from "../types.js";
@@ -54,7 +53,6 @@ declare const fullApi: ApiFromModules<{
   "session/view": typeof session_view;
   statement: typeof statement;
   "transcribe/live": typeof transcribe_live;
-  "transcribe/recording": typeof transcribe_recording;
   "transcribe/update": typeof transcribe_update;
   "transcribe/utils": typeof transcribe_utils;
   types: typeof types;
