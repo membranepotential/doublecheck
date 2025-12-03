@@ -9,13 +9,14 @@ import { v } from 'convex/values';
 import { z } from 'zod';
 
 import { internal } from '../_generated/api';
-import type { Doc, Id } from '../_generated/dataModel';
+import type { Id } from '../_generated/dataModel';
 import {
   internalAction,
   internalMutation,
   type MutationCtx,
 } from '../_generated/server';
 import { usage } from './usage';
+import type { Statement, Caption } from '../types';
 
 const system = `
 You extract statements from a transcript.
@@ -61,7 +62,7 @@ const schema = z.object({
 });
 
 function getStatementsAtTime(
-  statements: Doc<'statements'>[],
+  statements: Statement[],
   start: number,
   end: number,
 ) {
@@ -72,7 +73,7 @@ function getStatementsAtTime(
   );
 }
 
-function captionsToMessage(captions: Doc<'captions'>[]): UserModelMessage {
+function captionsToMessage(captions: Caption[]): UserModelMessage {
   const transcript = captions.map((c) => c.text).join('\n');
   return {
     role: 'user',
@@ -80,9 +81,7 @@ function captionsToMessage(captions: Doc<'captions'>[]): UserModelMessage {
   };
 }
 
-function statementsToMessage(
-  statements: Doc<'statements'>[],
-): AssistantModelMessage {
+function statementsToMessage(statements: Statement[]): AssistantModelMessage {
   const response = schema.parse({
     statements: statements.map((statement) => ({
       topic: statement.topic,
@@ -95,16 +94,13 @@ function statementsToMessage(
   };
 }
 
-function reconstructMessages(
-  captions: Doc<'captions'>[],
-  statements: Doc<'statements'>[],
-) {
+function reconstructMessages(captions: Caption[], statements: Statement[]) {
   // Sort captions by start time
   captions.sort((a, b) => a.start - b.start);
 
   const messages: ModelMessage[] = [];
   let time = 0;
-  let nextCaptions: Doc<'captions'>[] = [];
+  let nextCaptions: Caption[] = [];
 
   for (const caption of captions) {
     nextCaptions.push(caption);

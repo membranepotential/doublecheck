@@ -2,8 +2,10 @@ import { v } from 'convex/values';
 
 import type { Id } from '../_generated/dataModel';
 import { internalMutation, type MutationCtx } from '../_generated/server';
+
+import { scheduleSessionNamer } from '../agents/sessionNamer';
 import { transcriptionRuntimeByUser } from '../credit';
-import { Transcription } from '../types';
+import type { Transcription } from '../types';
 
 export async function insert(
   ctx: MutationCtx,
@@ -31,7 +33,7 @@ export async function update(
       'gladiaId' | 'url' | 'completedAt' | 'billingTime' | 'audioDuration'
     >
   >,
-) {
+): Promise<Transcription> {
   const oldDoc = await ctx.db.get(transcriptionId);
   if (!oldDoc) {
     throw new Error('Transcription not found');
@@ -40,8 +42,10 @@ export async function update(
   await ctx.db.patch(transcriptionId, updates);
 
   // Update aggregate
-  const newDoc = await ctx.db.get(transcriptionId);
-  await transcriptionRuntimeByUser.replaceOrInsert(ctx, oldDoc, newDoc!);
+  const newDoc = (await ctx.db.get(transcriptionId))!;
+  await transcriptionRuntimeByUser.replaceOrInsert(ctx, oldDoc, newDoc);
+
+  return newDoc;
 }
 
 export async function delete_(
@@ -78,10 +82,22 @@ export const complete = internalMutation({
     billingTime: v.number(),
   },
   handler: async (ctx, { transcriptionId, completedAt, billingTime }) => {
-    await update(ctx, transcriptionId, {
+    if (billingTime == 0) {
+      // Delete empty transcription
+      await delete_(ctx, transcriptionId);
+      return;
+    }
+
+    // Save metadata
+    const transcription = await update(ctx, transcriptionId, {
       completedAt,
       billingTime,
       url: undefined,
     });
+
+    // If transcription has minimum duration, update the session name
+    if (billingTime > 10) {
+      await scheduleSessionNamer(ctx, transcription.session);
+    }
   },
 });

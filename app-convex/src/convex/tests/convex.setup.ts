@@ -4,6 +4,7 @@ import { convexTest } from 'convex-test';
 import { test as baseTest } from 'vitest';
 import { register as registerAggregate } from '@convex-dev/aggregate/test';
 import { register as registerRateLimiter } from '@convex-dev/rate-limiter/test';
+import { register as registerRetrier } from '@convex-dev/action-retrier/test';
 
 import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
@@ -40,6 +41,7 @@ export const test = baseTest.extend<ConvexTestContext>({
       import.meta.glob('../betterAuth/**/!(*.*.*)*.*s'),
     );
     registerRateLimiter(client, 'rateLimiter');
+    registerRetrier(client, 'actionRetrier');
     registerAggregate(client, 'aggregateTranscriptionRuntime');
 
     await use(client);

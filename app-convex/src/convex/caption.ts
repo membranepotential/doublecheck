@@ -10,7 +10,6 @@ import {
   query,
 } from './_generated/server';
 
-import { scheduleSessionNamer } from './agents/sessionNamer';
 import { scheduleExtraction } from './agents/statements';
 import { authComponent } from './auth';
 import { captionSchema } from './schema';
@@ -56,7 +55,6 @@ export const insert = internalMutation({
 
     if (caption.final) {
       await scheduleExtraction(ctx, caption.session);
-      await scheduleSessionNamer(ctx, caption.session);
     }
 
     return captionId;

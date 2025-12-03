@@ -10,6 +10,8 @@ import {
   type MutationCtx,
 } from '../_generated/server';
 import rateLimiter from '../rateLimiter';
+import retrier from '../retrier';
+import type { Caption } from '../types';
 import { usage } from './usage';
 
 const system = `
@@ -48,39 +50,32 @@ export async function generate(
   return title.trim();
 }
 
+export function joinTranscript(captions: Caption[]): string {
+  const sorted = captions.sort((a, b) => a.start - b.start);
+  return sorted.map((c) => c.text).join('\n');
+}
+
 export const updateSessionName = internalAction({
   args: { sessionId: v.id('sessions') },
   handler: async (ctx, { sessionId }): Promise<void> => {
+    // Fetch transcript
     const captions = await ctx.runQuery(internal.caption.list, {
       session: sessionId,
-      order: 'asc',
+      order: 'desc',
+      limit: 100,
     });
-
-    const transcript = captions.map((c) => c.text).join('\n');
+    const transcript = joinTranscript(captions);
 
     if (transcript.length < 100) {
-      // Dont generate title if the transcript is still short
+      // Dont generate title if the transcript is too short
       return;
     }
 
-    try {
-      const name = await generate(ctx, sessionId, transcript);
-      await ctx.runMutation(internal.session.updateName, {
-        sessionId,
-        name,
-      });
-    } catch (e) {
-      console.error('Failed to generate session name', e);
-
-      // If generation fails, make sure another attempt is made later
-      const { ok } = await rateLimiter.check(ctx, 'sessionNamer', {
-        key: sessionId,
-      });
-      if (ok) {
-        // No session namer scheduled
-        await scheduleSessionNamer(ctx, sessionId);
-      }
-    }
+    const name = await generate(ctx, sessionId, transcript);
+    await ctx.runMutation(internal.session.updateName, {
+      sessionId,
+      name,
+    });
   },
 });
 
@@ -88,16 +83,13 @@ export async function scheduleSessionNamer(
   ctx: ActionCtx | MutationCtx,
   sessionId: Id<'sessions'>,
 ) {
-  const { ok, retryAfter } = await rateLimiter.limit(ctx, 'sessionNamer', {
+  const { ok } = await rateLimiter.limit(ctx, 'sessionNamer', {
     key: sessionId,
-    reserve: true,
   });
 
   if (ok) {
-    await ctx.scheduler.runAfter(
-      retryAfter ?? 0,
-      internal.agents.sessionNamer.updateSessionName,
-      { sessionId },
-    );
+    await retrier.run(ctx, internal.agents.sessionNamer.updateSessionName, {
+      sessionId,
+    });
   }
 }
