@@ -19,6 +19,7 @@ export type ConvexTestClient = ReturnType<typeof convexTest>;
 
 interface ConvexTestContext {
   client: ConvexTestClient;
+  credit: Id<'credits'>;
   user: { id: string; name: string; email: string };
   identity: { subject: string };
   foreignUser: { id: string; name: string; email: string };
@@ -43,6 +44,12 @@ export const test = baseTest.extend<ConvexTestContext>({
 
     await use(client);
   },
+  credit: async ({ client }, use) => {
+    const creditId = await client.mutation(internal.credit.generate, {
+      credit: 10,
+    });
+    await use(creditId);
+  },
   user: async ({ client }, use) => {
     const user = await client.run(async (ctx) => {
       const auth = createAuth(ctx);
@@ -51,13 +58,6 @@ export const test = baseTest.extend<ConvexTestContext>({
       });
       return user;
     });
-
-    // Give the user some credits
-    await client.mutation(internal.credit.generate, {
-      credit: 100,
-      user: user.id,
-    });
-
     await use(user);
   },
   identity: async ({ user }, use) => {

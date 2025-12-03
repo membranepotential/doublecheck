@@ -2,20 +2,11 @@ import { afterAll, beforeAll, describe, expect, vi } from 'vitest';
 import { test as baseTest } from './convex.setup';
 
 import { api, internal } from '../_generated/api';
-import type { Id } from '../_generated/dataModel';
+import type { Caption } from '../types';
 
-type Caption = {
-  session: Id<'sessions'>;
-  transcription: Id<'transcriptions'>;
-  utterance: string;
-  final: boolean;
-  start: number;
-  end: number;
-  language: string;
-  text: string;
-};
+type CaptionData = Omit<Caption, '_id' | '_creationTime'>;
 
-const test = baseTest.extend<{ captionData: Caption[] }>({
+const test = baseTest.extend<{ captionData: CaptionData[] }>({
   captionData: async ({ session, transcription }, use) => {
     const captionData = [
       {

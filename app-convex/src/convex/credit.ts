@@ -17,23 +17,27 @@ import { authComponent } from './auth';
  * replacing the O(n*m) nested loop that iterated through all sessions and transcriptions.
  *
  * Namespace: user ID (string)
- * Key: null (simple sum, no ordering needed)
  * SumValue: billing time in minutes
  */
 export const transcriptionRuntimeByUser = new TableAggregate<{
   Namespace: string;
-  Key: null;
+  Key: number;
   DataModel: DataModel;
   TableName: 'transcriptions';
 }>(components.aggregateTranscriptionRuntime, {
-  namespace: (doc) => doc.user ?? '__migrating__',
-  sortKey: () => null,
+  namespace: (doc) => doc.user,
+  sortKey: (doc) => doc._creationTime,
   sumValue: (doc) => {
-    // Only count completed transcriptions with gladiaId, billingTime, and user
-    if (!doc.user || !doc.gladiaId || !doc.billingTime || !doc.completedAt) {
+    // Only count completed transcriptions with billingTime
+    if (!doc.completedAt || !doc.billingTime) {
       return 0;
     }
-    // Convert seconds to minutes to match existing calculation
+
+    // TODO: We dont want to rely on Gladia to give us a good billingTime.
+    // At the same time, if we transcribe with higher speed, the gladia billing time will exceed the transcription duration.
+    // For live transcription, we can use transcription duration.
+    // For file transcription, we should multiply the transcription duration by the playback speed.
+    // We cannot use audioDuration, as the user might abort the transcription
     return doc.billingTime / 60;
   },
 });
@@ -51,7 +55,10 @@ export const generate = internalMutation({
 export const redeem = mutation({
   args: { code: v.string() },
   handler: async (ctx, { code }) => {
-    const user = await authComponent.getAuthUser(ctx);
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      return { success: false };
+    }
 
     const id = ctx.db.normalizeId('credits', code);
     if (!id) {

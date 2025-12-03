@@ -33,7 +33,13 @@ describe('transcription', () => {
     vi.restoreAllMocks();
   });
 
-  test('create live', async ({ client, session, identity }) => {
+  test('create', async ({ client, credit, session, identity }) => {
+    // Give user some credits
+    await client
+      .withIdentity(identity)
+      .mutation(api.credit.redeem, { code: credit as string });
+
+    // Create transcription
     const _id = await client
       .withIdentity(identity)
       .mutation(api.transcribe.live.create, { sessionId: session });
@@ -52,11 +58,60 @@ describe('transcription', () => {
     });
   });
 
-  test('callback - live.transcript', async ({
+  test('create:unauthorized', async ({ client, session }) => {
+    await expect(async () => {
+      await client.mutation(api.transcribe.live.create, {
+        sessionId: session,
+      });
+    }).rejects.toThrowError(
+      expect.objectContaining({ message: 'Unauthorized' }),
+    );
+  });
+
+  test('create:bad session', async ({ client, session, foreignIdentity }) => {
+    await expect(async () => {
+      await client
+        .withIdentity(foreignIdentity)
+        .mutation(api.transcribe.live.create, {
+          sessionId: session,
+        });
+    }).rejects.toThrowError(
+      expect.objectContaining({
+        message: 'Session not found',
+      }),
+    );
+  });
+
+  test('create:transcription running', async ({
     client,
     session,
-    transcription,
+    transcription: _transcription,
+    identity,
   }) => {
+    await expect(async () => {
+      await client.withIdentity(identity).mutation(api.transcribe.live.create, {
+        sessionId: session,
+      });
+    }).rejects.toThrowError(
+      expect.objectContaining({
+        message: 'Session has running transcription',
+      }),
+    );
+  });
+
+  test('create:insufficient credits', async ({ client, session, identity }) => {
+    await expect(async () => {
+      await client.withIdentity(identity).mutation(api.transcribe.live.create, {
+        sessionId: session,
+      });
+    }).rejects.toThrowError(
+      expect.objectContaining({
+        message: 'Insufficient credits',
+      }),
+    );
+  });
+
+  test('callback:transcript', async ({ client, session, transcription }) => {
     // Simulate Gladia callback
     const callbackUrl = `/transcription/live?session=${session}&transcription=${transcription}`;
     const callbackPayload = {
@@ -100,11 +155,7 @@ describe('transcription', () => {
     });
   });
 
-  test('callback - live.end_session', async ({
-    client,
-    session,
-    transcription,
-  }) => {
+  test('callback:end_session', async ({ client, session, transcription }) => {
     // Mock the gladia.get response
     vi.mocked(gladia.live.get).mockResolvedValue({
       id: 'abc-123',
