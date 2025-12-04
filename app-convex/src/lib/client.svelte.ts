@@ -9,7 +9,6 @@ import type { Id } from '$convex/_generated/dataModel';
 import type { User } from '$convex/auth';
 import type { SessionView } from '$convex/types';
 
-import { ConvexError } from 'convex/values';
 import { authClient } from './auth-client';
 import { loader } from './loader.svelte';
 import { modals } from './modals.svelte';
@@ -105,22 +104,10 @@ class DoubleCheckClient {
   }
 
   async startTranscription(sessionId: Id<'sessions'>, playbackSpeed?: number) {
-    try {
-      await this.client.mutation(api.transcribe.live.create, {
-        sessionId,
-        playbackSpeed,
-      });
-    } catch (error: unknown) {
-      console.error('Error starting transcription:', error);
-
-      // Check if error is a ConvexError about insufficient credits
-      if (error instanceof ConvexError) {
-        if (error?.data === 'Insufficient credits') {
-          await goto(resolve('/(user)/dashboard'));
-          await modals.open('insufficientCredits');
-        }
-      }
-    }
+    await this.client.mutation(api.transcribe.live.create, {
+      sessionId,
+      playbackSpeed,
+    });
   }
 
   async redeem(code: string) {

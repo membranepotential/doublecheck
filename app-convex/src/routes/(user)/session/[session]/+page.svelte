@@ -1,5 +1,8 @@
 <script lang="ts">
+  import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import { page } from '$app/state';
+
   import type { Id } from '$convex/_generated/dataModel';
   import { useDoubleCheckClient } from '$lib/client.svelte';
   import Header from '$lib/components/Header.svelte';
@@ -22,18 +25,54 @@
   const sessionId = $derived(params.session as Id<'sessions'>);
   const sessionQuery = client.viewSession(() => sessionId);
   const session = $derived(sessionQuery?.data);
+  const websocket = $derived(session?.websocket);
 
   const config = $derived(page.state?.config);
   const audioSource = $derived(config?.audioSource);
 
+  async function startTranscription({
+    leaveOnError = false,
+  }: {
+    leaveOnError?: boolean;
+  } = {}) {
+    if (!audioSource) {
+      console.error('No audio source available to start transcription');
+      return;
+    }
+
+    try {
+      await client.startTranscription(sessionId, audioSource.playbackSpeed);
+    } catch (error) {
+      console.error('Failed to start transcription:', error);
+
+      if (leaveOnError) {
+        await goto(resolve('/(user)/dashboard'));
+      }
+
+      // Check if error is a ConvexError about insufficient credits
+      if (
+        error instanceof ConvexError &&
+        error.data === 'Insufficient credits'
+      ) {
+        await modals.open('insufficientCredits');
+      }
+    }
+  }
+
   // If config is set, start transcription
   $effect(() => {
     if (audioSource) {
-      client
-        .startTranscription(sessionId, audioSource.playbackSpeed)
-        .catch((error) => {
-          console.error('Failed to start transcription on load:', error);
-        });
+      startTranscription({ leaveOnError: true });
+    }
+  });
+
+  // If config is set but websocket url blank,
+  // check balance and show insufficient credits modal if appropriate
+  $effect(() => {
+    if (audioSource && !websocket) {
+      if (client.balance <= 0) {
+        modals.open('insufficientCredits');
+      }
     }
   });
 
@@ -59,22 +98,11 @@
 
     try {
       sessionState = 'resuming';
-      await client.startTranscription(sessionId, audioSource.playbackSpeed);
+      await startTranscription();
     } catch (error) {
       console.error('Failed to resume session:', error);
       sessionState = 'paused';
-
-      // Check if error is a ConvexError about insufficient credits
-      if (error instanceof ConvexError) {
-        if (error.data?.message === 'Insufficient credits') {
-          onInsufficientCredits?.();
-        }
-      }
     }
-  }
-
-  function onInsufficientCredits() {
-    modals.open('insufficientCredits');
   }
 </script>
 
@@ -95,7 +123,7 @@
   <WakeLock enabled={sessionState == 'running'} />
   <AudioSessionHandler
     {audioSource}
-    websocket={session?.websocket}
+    {websocket}
     {waveform}
     bind:suspendable
     bind:this={audioSessionHandler}

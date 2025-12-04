@@ -147,6 +147,7 @@
       });
 
       return () => {
+        console.debug('Websocket url has reset, closing socket');
         closeSocket();
       };
     }
