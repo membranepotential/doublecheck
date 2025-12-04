@@ -29,7 +29,7 @@
       case 'confirms':
         return {
           bgColor: 'bg-confirmed',
-          icon: '/assets/check-green.svg',
+          icon: '/assets/check-white.svg',
         };
       case 'refutes':
         return {
@@ -39,7 +39,7 @@
       case 'uncertain':
         return {
           bgColor: 'bg-uncertain',
-          icon: '?',
+          icon: '/assets/question-mark.svg',
         };
       default:
         return {
