@@ -1,5 +1,13 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+
   import { modals } from '$lib/modals.svelte';
+
+  interface Props {
+    children: Snippet;
+  }
+
+  let { children }: Props = $props();
 
   import AuthModal from './AuthModal.svelte';
   import InsufficientCreditsModal from './InsufficientCreditsModal.svelte';
@@ -9,6 +17,10 @@
 
   const state = $derived(modals.state);
 </script>
+
+<div inert={state.type !== null}>
+  {@render children?.()}
+</div>
 
 {#if state.type === 'auth'}
   <AuthModal {...state.data} />

@@ -21,6 +21,7 @@
 </svelte:head>
 
 <FullScreenLoader />
-<ModalManager />
 
-{@render children?.()}
+<ModalManager>
+  {@render children?.()}
+</ModalManager>

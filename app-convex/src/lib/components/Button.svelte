@@ -3,17 +3,25 @@
   import type { ClassValue, HTMLButtonAttributes } from 'svelte/elements';
 
   type Props = {
+    secondary?: boolean;
     class?: ClassValue;
     children: Snippet<[]>;
   } & HTMLButtonAttributes;
 
-  let { class: classNames = '', children, ...restProps }: Props = $props();
+  let {
+    secondary = false,
+    class: classNames = '',
+    children,
+    ...restProps
+  }: Props = $props();
 </script>
 
 <button
   class={[
-    'bg-white text-charcoal font-family-afacad font-medium text-lg px-4 rounded',
-    'transition-all duration-200 hover:bg-offwhite cursor-pointer',
+    secondary
+      ? 'bg-darkgray text-offwhite hover:brightness-110'
+      : 'bg-white text-charcoal hover:brightness-90',
+    'h-10 font-family-afacad font-medium text-lg px-4 rounded transition-all duration-200 cursor-pointer',
     'disabled:brightness-50 disabled:cursor-not-allowed disabled:hover:scale-100',
     classNames,
   ]}

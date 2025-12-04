@@ -47,6 +47,15 @@
     lg: 'max-w-lg',
     xl: 'max-w-xl',
   };
+
+  let container: HTMLDivElement;
+
+  $effect(() => {
+    if (container) {
+      const element = container.querySelector('.focus-first') as HTMLElement;
+      element?.focus?.();
+    }
+  });
 </script>
 
 <div
@@ -54,13 +63,15 @@
   onclick={handleBackdropClick}
   onkeydown={handleKeydown}
   role="button"
-  tabindex="0"
+  tabindex="-1"
 >
   <div
     class="{contentClass} {padding} w-full {maxWidthClasses[maxWidth]}"
+    bind:this={container}
     onclick={(e) => e.stopPropagation()}
     onkeydown={(e) => e.stopPropagation()}
     role="dialog"
+    aria-modal="true"
     tabindex="-1"
   >
     {#if showHeader && (title || showCloseButton)}

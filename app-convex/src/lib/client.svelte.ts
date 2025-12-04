@@ -99,30 +99,32 @@ class DoubleCheckClient {
       await goto(path, { state: { config } });
     } catch (error: unknown) {
       console.error('Error starting session:', error);
-
-      // Check if error is a ConvexError about insufficient credits
-      if (error instanceof ConvexError) {
-        if (error?.data?.message === 'Insufficient credits') {
-          // TODO: Fetch balance in modal
-          const result = await modals.open('insufficientCredits', {
-            availableCredits: 0,
-          });
-
-          if (result?.action === 'redeem') {
-            await modals.open('redeemCredits');
-          }
-        }
-      }
     } finally {
       loader.hide();
     }
   }
 
   async startTranscription(sessionId: Id<'sessions'>, playbackSpeed?: number) {
-    await this.client.mutation(api.transcribe.live.create, {
-      sessionId,
-      playbackSpeed,
-    });
+    try {
+      await this.client.mutation(api.transcribe.live.create, {
+        sessionId,
+        playbackSpeed,
+      });
+    } catch (error: unknown) {
+      console.error('Error starting transcription:', error);
+
+      // Check if error is a ConvexError about insufficient credits
+      if (error instanceof ConvexError) {
+        if (error?.data === 'Insufficient credits') {
+          await goto(resolve('/(user)/dashboard'));
+          await modals.open('insufficientCredits');
+        }
+      }
+    }
+  }
+
+  async redeem(code: string) {
+    return await this.client.mutation(api.credit.redeem, { code });
   }
 
   viewSession(sessionId: () => Id<'sessions'>) {

@@ -23,16 +23,11 @@
 
 import type { SessionConfiguration } from './audio/sources';
 import type { Props as AuthProps } from '$lib/components/modals/AuthModal.svelte';
-import type { Props as InsufficientCreditsProps } from '$lib/components/modals/InsufficientCreditsModal.svelte';
 import type { Props as ShareDialogProps } from '$lib/components/modals/ShareDialog.svelte';
 
 // Define return types for each modal
 export interface AuthResult {
   success: boolean;
-}
-
-export interface InsufficientCreditsResult {
-  action: 'redeem';
 }
 
 export interface RedeemCreditsResult {
@@ -44,7 +39,7 @@ export interface RedeemCreditsResult {
 export interface ModalReturnTypeMap {
   auth: AuthResult;
   sessionWizard: SessionConfiguration;
-  insufficientCredits: InsufficientCreditsResult;
+  insufficientCredits: void;
   redeemCredits: RedeemCreditsResult;
   shareDialog: void;
 }
@@ -53,7 +48,7 @@ export interface ModalReturnTypeMap {
 export interface ModalDataTypeMap {
   auth: AuthProps;
   sessionWizard: Record<string, never>;
-  insufficientCredits: InsufficientCreditsProps;
+  insufficientCredits: Record<string, never>;
   redeemCredits: Record<string, never>;
   shareDialog: ShareDialogProps;
 }

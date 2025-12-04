@@ -73,15 +73,8 @@
     }
   }
 
-  async function onInsufficientCredits() {
-    // TODO: Pass actual available credits
-    const result = await modals.open('insufficientCredits', {
-      availableCredits: 0,
-    });
-
-    if (result?.action === 'redeem') {
-      await modals.open('redeemCredits');
-    }
+  function onInsufficientCredits() {
+    modals.open('insufficientCredits');
   }
 </script>
 

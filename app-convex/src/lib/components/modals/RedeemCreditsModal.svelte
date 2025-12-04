@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { useDoubleCheckClient } from '$lib/client.svelte';
   import { modals } from '$lib/modals.svelte';
-  import { useConvexClient } from 'convex-svelte';
-  import { api } from '$convex/_generated/api.js';
+  import Button from '../Button.svelte';
+  import Input from './Input.svelte';
   import Modal from './Modal.svelte';
 
   let redemptionCode = $state('');
@@ -9,7 +10,7 @@
   let isSubmitting = $state(false);
   let successMessage = $state('');
 
-  const client = useConvexClient();
+  const client = useDoubleCheckClient();
 
   // Reset form when modal opens
   $effect(() => {
@@ -38,9 +39,7 @@
     isSubmitting = true;
 
     try {
-      const result = await client.mutation(api.credit.redeem, {
-        code: redemptionCode.trim(),
-      });
+      const result = await client.redeem(redemptionCode.trim());
 
       if (result?.success) {
         successMessage = `Successfully redeemed ${result.credits} credits!`;
@@ -66,22 +65,16 @@
 
 <Modal title="Redeem Credits" onClose={handleCancel}>
   <form onsubmit={handleSubmit} class="space-y-4">
-    <div>
-      <label
-        for="redemption-code"
-        class="block text-sm font-family-afacad text-stone-300 mb-1"
-      >
-        Redemption Code
-      </label>
-      <input
-        id="redemption-code"
-        type="text"
-        bind:value={redemptionCode}
-        placeholder="Enter your code"
-        class="w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded text-white font-family-afacad placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-600"
-        disabled={isSubmitting}
-      />
-    </div>
+    <Input
+      id="redemption-code"
+      type="text"
+      bind:value={redemptionCode}
+      label="Redemption Code"
+      placeholder="Enter your code"
+      disabled={isSubmitting}
+      tabindex={0}
+      class="focus-first"
+    />
 
     {#if error}
       <div class="text-red-400 text-sm font-family-afacad">{error}</div>
@@ -94,21 +87,18 @@
     {/if}
 
     <div class="flex gap-3 pt-2">
-      <button
+      <Button
         type="button"
+        secondary
         onclick={handleCancel}
-        class="flex-1 px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-family-afacad rounded transition-colors"
         disabled={isSubmitting}
+        class="w-1/2"
       >
         Cancel
-      </button>
-      <button
-        type="submit"
-        class="flex-1 px-4 py-2 bg-white hover:bg-gray-100 text-black font-family-afacad font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        disabled={isSubmitting}
-      >
+      </Button>
+      <Button type="submit" disabled={isSubmitting} class="w-1/2">
         {isSubmitting ? 'Redeeming...' : 'Redeem'}
-      </button>
+      </Button>
     </div>
   </form>
 </Modal>

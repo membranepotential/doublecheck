@@ -95,7 +95,7 @@
         <!-- Microphone Option -->
         <button
           onclick={selectMicrophone}
-          class="p-4 border rounded-lg transition-all duration-200 text-left cursor-pointer
+          class="focus-first p-4 border rounded-lg transition-all duration-200 text-left cursor-pointer
 					{audioSource.type === 'microphone'
             ? 'border-white bg-app-card'
             : 'border-app-border hover:border-[#555] bg-transparent'}"
@@ -285,12 +285,7 @@
 
     <!-- Start Session Button -->
     <div class="flex justify-end">
-      <Button
-        type="button"
-        onclick={startSession}
-        disabled={!isFormValid()}
-        class="h-10"
-      >
+      <Button type="button" onclick={startSession} disabled={!isFormValid()}>
         Start Session
       </Button>
     </div>
