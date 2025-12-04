@@ -31,7 +31,7 @@
           { email, password },
           {
             onSuccess: () => {
-              modals.close({ success: true });
+              modals.close({ success: true, action: 'signIn' });
             },
             onError: (ctx) => {
               alert(ctx.error.message);
@@ -43,7 +43,7 @@
           { name, email, password },
           {
             onSuccess: () => {
-              modals.close({ success: true });
+              modals.close({ success: true, action: 'signUp' });
             },
             onError: (ctx) => {
               alert(ctx.error.message);
@@ -69,7 +69,7 @@
 
   // Handle cancel
   function handleCancel() {
-    modals.close();
+    modals.close({ success: false });
   }
 </script>
 

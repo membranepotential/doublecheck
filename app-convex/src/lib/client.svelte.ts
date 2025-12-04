@@ -11,7 +11,7 @@ import type { SessionView } from '$convex/types';
 
 import { authClient } from './auth-client';
 import { loader } from './loader.svelte';
-import { modals } from './modals.svelte';
+import { modals, type AuthResult } from './modals.svelte';
 import { PaginatedCollection } from './pagination.svelte';
 
 class DoubleCheckClient {
@@ -48,14 +48,12 @@ class DoubleCheckClient {
     return this._balanceQuery.data ?? 0;
   }
 
-  async login(page: 'sign-in' | 'sign-up' = 'sign-in') {
-    const result = await modals.open('auth', { page });
-    if (!result?.success) {
-      return false;
+  async login(mode: 'sign-in' | 'sign-up' = 'sign-in'): Promise<AuthResult> {
+    const result = await modals.open('auth', { page: mode });
+    if (result?.success) {
+      await invalidate('auth:token');
     }
-
-    await invalidate('auth:token');
-    return true;
+    return result;
   }
 
   async logout() {
@@ -71,7 +69,7 @@ class DoubleCheckClient {
   async startSession() {
     // TODO: if not signed in, first show session wizard then ask to sign in
     if (!this.currentUser) {
-      const loginSuccess = await this.login('sign-up');
+      const { success: loginSuccess } = await this.login('sign-up');
 
       if (!loginSuccess) {
         return;

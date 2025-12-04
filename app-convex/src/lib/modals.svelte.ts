@@ -28,6 +28,7 @@ import type { Props as ShareDialogProps } from '$lib/components/modals/ShareDial
 // Define return types for each modal
 export interface AuthResult {
   success: boolean;
+  action?: 'signIn' | 'signUp';
 }
 
 export interface RedeemCreditsResult {
@@ -39,9 +40,7 @@ export interface RedeemCreditsResult {
 export interface ModalReturnTypeMap {
   auth: AuthResult;
   sessionWizard: SessionConfiguration;
-  insufficientCredits: void;
   redeemCredits: RedeemCreditsResult;
-  shareDialog: void;
 }
 
 // Map modal types to their input data types
@@ -53,7 +52,10 @@ export interface ModalDataTypeMap {
   shareDialog: ShareDialogProps;
 }
 
-export type ModalType = keyof ModalReturnTypeMap;
+export type ModalType = keyof ModalDataTypeMap;
+type ModalReturnType<T = ModalType> = T extends keyof ModalReturnTypeMap
+  ? ModalReturnTypeMap[T]
+  : undefined;
 
 type ModalState =
   | {
@@ -65,7 +67,7 @@ type ModalState =
       [T in ModalType]: {
         type: T;
         data: ModalDataTypeMap[T];
-        resolve?: (value: ModalReturnTypeMap[T] | null) => void;
+        resolve?: (value?: ModalReturnType<T>) => void;
       };
     }[ModalType];
 
@@ -110,7 +112,7 @@ export const modals = {
     ...args: ModalDataTypeMap[T] extends Record<string, never>
       ? []
       : [data: ModalDataTypeMap[T]]
-  ): Promise<ModalReturnTypeMap[T] | null> {
+  ): Promise<ModalReturnType<T>> {
     return new Promise((resolve) => {
       Object.assign(modalState, { type, data: args[0], resolve });
     });
@@ -120,11 +122,11 @@ export const modals = {
    * Close the current modal with an optional result
    * Type should match the return type of the current modal
    */
-  close<T extends ModalType>(result?: ModalReturnTypeMap[T]) {
+  close<T extends ModalType>(result?: ModalReturnType<T>) {
     const resolve = modalState.resolve as
-      | ((value: ModalReturnTypeMap[T] | null) => void)
+      | ((value?: ModalReturnType<T>) => void)
       | undefined;
-    resolve?.(result ?? null);
+    resolve?.(result);
 
     Object.assign(modalState, { type: null });
   },

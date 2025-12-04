@@ -1,24 +1,32 @@
 <script lang="ts">
+  import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
   import { useDoubleCheckClient } from '$lib/client.svelte';
 
   import Header from '$lib/components/Header.svelte';
-  import HomeHeaderActions from '$lib/components/home/HomeHeaderActions.svelte';
   import HeroSection from '$lib/components/home/HeroSection.svelte';
+  import HomeHeaderActions from '$lib/components/home/HomeHeaderActions.svelte';
   import HowItWorks from '$lib/components/home/HowItWorks.svelte';
   import RecentChecks from '$lib/components/home/RecentChecks.svelte';
   import TopicsSlider from '$lib/components/home/TopicsSlider.svelte';
+  import type { PageProps } from './$types';
 
   const client = useDoubleCheckClient();
 
-  // async function onInsufficientCredits() {
-  //   const result = await modals.open('insufficientCredits', {
-  //     availableCredits: balance ?? 0,
-  //   });
-  //
-  //   if (result?.action === 'redeem') {
-  //     await modals.open('redeemCredits');
-  //   }
-  // }
+  const { data }: PageProps = $props();
+
+  async function login(mode: 'sign-in' | 'sign-up') {
+    const { success, action } = await client.login(mode);
+
+    if (success) {
+      if (action === 'signUp' && data.promoCode) {
+        // Redeem promo code after sign-up
+        await client.redeem(data.promoCode);
+      }
+
+      await goto(resolve('/(user)/dashboard'));
+    }
+  }
 </script>
 
 <div class="bg-app-bg min-h-dvh flex flex-col transition-opacity duration-500">
@@ -26,8 +34,8 @@
   <Header>
     <HomeHeaderActions
       currentUser={client.currentUser}
-      onLoginClick={() => client.login('sign-in')}
-      onSignupClick={() => client.login('sign-up')}
+      onLoginClick={() => login('sign-in')}
+      onSignupClick={() => login('sign-up')}
       onStartSession={() => client.startSession()}
     />
   </Header>
