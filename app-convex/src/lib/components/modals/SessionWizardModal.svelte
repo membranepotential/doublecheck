@@ -44,7 +44,7 @@
   }
 
   function selectFile() {
-    audioSource = { type: 'file', file: null, playbackSpeed: 2.0 };
+    audioSource = { type: 'file', file: null, playbackSpeed: 5.0 };
     fileValidation = null;
 
     // Trigger file input

@@ -101,10 +101,9 @@ class DoubleCheckClient {
     }
   }
 
-  async startTranscription(sessionId: Id<'sessions'>, playbackSpeed?: number) {
+  async startTranscription(sessionId: Id<'sessions'>) {
     await this.client.mutation(api.transcribe.live.create, {
       sessionId,
-      playbackSpeed,
     });
   }
 

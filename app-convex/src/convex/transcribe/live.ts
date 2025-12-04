@@ -13,7 +13,7 @@ import {
 
 export const create = mutation({
   args: { sessionId: v.id('sessions'), playbackSpeed: v.optional(v.number()) },
-  handler: async (ctx, { sessionId, playbackSpeed }) => {
+  handler: async (ctx, { sessionId }) => {
     const session = await authorizeSession(ctx, sessionId);
 
     const current = await getCurrentTranscription(ctx, sessionId);
@@ -36,7 +36,6 @@ export const create = mutation({
     await ctx.scheduler.runAfter(0, internal.transcribe.live.init, {
       sessionId,
       transcriptionId,
-      playbackSpeed,
     });
 
     return transcriptionId;
@@ -49,17 +48,21 @@ export const init = internalAction({
     transcriptionId: v.id('transcriptions'),
     playbackSpeed: v.optional(v.number()),
   },
-  handler: async (ctx, { sessionId, transcriptionId, playbackSpeed }) => {
-    const { id: gladiaId, url } = await gladia.live.initiate(
-      sessionId,
-      transcriptionId,
-      playbackSpeed,
-    );
-    await ctx.runMutation(internal.transcribe.update.afterStart, {
-      transcriptionId,
-      gladiaId,
-      url,
-    });
+  handler: async (ctx, { sessionId, transcriptionId }) => {
+    try {
+      const { id: gladiaId, url } = await gladia.live.initiate(
+        sessionId,
+        transcriptionId,
+      );
+
+      await ctx.runMutation(internal.transcribe.update.afterStart, {
+        transcriptionId,
+        gladiaId,
+        url,
+      });
+    } catch (error) {
+      console.error('Error initiating Gladia live transcription:', error);
+    }
   },
 });
 

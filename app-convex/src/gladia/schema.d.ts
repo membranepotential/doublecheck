@@ -16,16 +16,53 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/audio/text/audio-transcription': {
+  '/v2/pre-recorded': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** Get pre recorded jobs based on query parameters */
+    get: operations['PreRecordedController_getPreRecordedJobs_v2'];
     put?: never;
-    post: operations['AudioToTextController_audioTranscription'];
+    /** Initiate a new pre recorded job */
+    post: operations['PreRecordedController_initPreRecordedJob_v2'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v2/pre-recorded/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get the pre recorded job's metadata */
+    get: operations['PreRecordedController_getPreRecordedJob_v2'];
+    put?: never;
+    post?: never;
+    /** Delete the pre recorded job */
+    delete: operations['PreRecordedController_deletePreRecordedJob_v2'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v2/pre-recorded/{id}/file': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Download the audio file used for this pre recorded job */
+    get: operations['PreRecordedController_getAudio_v2'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -85,6 +122,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/audio/text/audio-transcription': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AudioToTextController_audioTranscription'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/video/text/video-transcription': {
     parameters: {
       query?: never;
@@ -110,59 +163,6 @@ export interface paths {
     };
     /** Get the history of all your jobs */
     get: operations['HistoryController_getList_v1'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/v2/pre-recorded': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get pre recorded jobs based on query parameters */
-    get: operations['PreRecordedController_getPreRecordedJobs_v2'];
-    put?: never;
-    /** Initiate a new pre recorded job */
-    post: operations['PreRecordedController_initPreRecordedJob_v2'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/v2/pre-recorded/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get the pre recorded job's metadata */
-    get: operations['PreRecordedController_getPreRecordedJob_v2'];
-    put?: never;
-    post?: never;
-    /** Delete the pre recorded job */
-    delete: operations['PreRecordedController_deletePreRecordedJob_v2'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/v2/pre-recorded/{id}/file': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Download the audio file used for this pre recorded job */
-    get: operations['PreRecordedController_getAudio_v2'];
     put?: never;
     post?: never;
     delete?: never;
@@ -204,7 +204,8 @@ export interface paths {
     delete: operations['StreamingController_deleteStreamingJob_v2'];
     options?: never;
     head?: never;
-    patch?: never;
+    /** For debugging purposes, send post session metadata in the request params of the job */
+    patch: operations['StreamingController_patchRequestParams_v2'];
     trace?: never;
   };
   '/v2/live/{id}/file': {
@@ -490,29 +491,26 @@ export interface components {
       /** @description Uploaded audio file detected metadata */
       audio_metadata: components['schemas']['AudioUploadMetadataDTO'];
     };
-    TranscriptionMetadataDTO: {
+    PreRecordedEventPayload: {
       /**
-       * @description Duration of the transcribed audio file
-       * @example 3600
+       * Format: uuid
+       * @description Id of the job
+       * @example 45463597-20b7-4af7-b3b3-f5fb778203ab
        */
-      audio_duration: number;
-      /**
-       * @description Number of distinct channels in the transcribed audio file
-       * @example 1
-       */
-      number_of_distinct_channels: number;
-      /**
-       * @description Billed duration in seconds (audio_duration * number_of_distinct_channels)
-       * @example 3600
-       */
-      billing_time: number;
-      /**
-       * @description Duration of the transcription in seconds
-       * @example 20
-       */
-      transcription_time: number;
+      id: string;
     };
-    /** @enum {string} */
+    LiveEventPayload: {
+      /**
+       * Format: uuid
+       * @description Id of the job
+       * @example 45463597-20b7-4af7-b3b3-f5fb778203ab
+       */
+      id: string;
+    };
+    /**
+     * @description Specify the language in which it will be pronounced when sound comparison occurs. Default to transcription language.
+     * @enum {string}
+     */
     TranscriptionLanguageCodeEnum:
       | 'af'
       | 'am'
@@ -613,89 +611,135 @@ export interface components {
       | 'yi'
       | 'yo'
       | 'zh';
-    AddonErrorDTO: {
+    CustomVocabularyEntryDTO: {
       /**
-       * @description Status code of the addon error
-       * @example 500
+       * @description The text used to replace in the transcription.
+       * @example Gladia
        */
-      status_code: number;
-      /** @description Reason of the addon error */
-      exception: string;
-      /** @description Detailed message of the addon error */
-      message: string;
-    };
-    SentencesDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `sentences` has been enabled, transcription as sentences. */
-      results: string[] | null;
-    };
-    /** @enum {string} */
-    SubtitlesFormatEnum: 'srt' | 'vtt';
-    SubtitleDTO: {
+      value: string;
       /**
-       * @description Format of the current subtitle
-       * @example srt
+       * @description The global intensity of the feature.
+       * @example 0.5
        */
-      format: components['schemas']['SubtitlesFormatEnum'];
-      /** @description Transcription on the asked subtitle format */
-      subtitles: string;
-    };
-    WordDTO: {
-      /** @description Spoken word */
-      word: string;
-      /** @description Start timestamps in seconds of the spoken word */
-      start: number;
-      /** @description End timestamps in seconds of the spoken word */
-      end: number;
-      /** @description Confidence on the transcribed word (1 = 100% confident) */
-      confidence: number;
-    };
-    UtteranceDTO: {
-      /** @description Start timestamp in seconds of this utterance */
-      start: number;
-      /** @description End timestamp in seconds of this utterance */
-      end: number;
-      /** @description Confidence on the transcribed utterance (1 = 100% confident) */
-      confidence: number;
-      /** @description Audio channel of where this utterance has been transcribed from */
-      channel: number;
-      /** @description If `diarization` enabled, speaker identification number */
-      speaker?: number;
-      /** @description List of words of the utterance, split by timestamp */
-      words: components['schemas']['WordDTO'][];
-      /** @description Transcription for this utterance */
-      text: string;
+      intensity?: number;
+      /** @description The pronunciations used in the transcription. */
+      pronunciations?: string[];
       /**
-       * @description Spoken language in this utterance
+       * @description Specify the language in which it will be pronounced when sound comparison occurs. Default to transcription language.
        * @example en
        */
-      language: components['schemas']['TranscriptionLanguageCodeEnum'];
+      language?: components['schemas']['TranscriptionLanguageCodeEnum'];
     };
-    TranscriptionDTO: {
-      /** @description All transcription on text format without any other information */
-      full_transcript: string;
+    CustomVocabularyConfigDTO: {
       /**
-       * @description All the detected languages in the audio sorted from the most detected to the less detected
+       * @description Specific vocabulary list to feed the transcription model with. Each item can be a string or an object with the following properties: value, intensity, pronunciations, language.
        * @example [
-       *       "en"
+       *       "Westeros",
+       *       {
+       *         "value": "Stark"
+       *       },
+       *       {
+       *         "value": "Night's Watch",
+       *         "pronunciations": [
+       *           "Nightz Watch"
+       *         ],
+       *         "intensity": 0.4,
+       *         "language": "en"
+       *       }
        *     ]
        */
-      languages: components['schemas']['TranscriptionLanguageCodeEnum'][];
-      /** @description If `sentences` has been enabled, sentences results */
-      sentences?: components['schemas']['SentencesDTO'][];
-      /** @description If `subtitles` has been enabled, subtitles results */
-      subtitles?: components['schemas']['SubtitleDTO'][];
-      /** @description Transcribed speech utterances present in the audio */
-      utterances: components['schemas']['UtteranceDTO'][];
+      vocabulary: (
+        | components['schemas']['CustomVocabularyEntryDTO']
+        | string
+      )[];
+      /**
+       * @description Default intensity for the custom vocabulary
+       * @example 0.5
+       */
+      default_intensity?: number;
     };
-    /** @enum {string} */
+    CodeSwitchingConfigDTO: {
+      /**
+       * @description Specify the languages you want to use when detecting multiple languages
+       * @default []
+       */
+      languages?: components['schemas']['TranscriptionLanguageCodeEnum'][];
+    };
+    /**
+     * @description The HTTP method to be used. Allowed values are `POST` or `PUT` (default: `POST`)
+     * @enum {string}
+     */
+    CallbackMethodEnum: 'POST' | 'PUT';
+    CallbackConfigDto: {
+      /**
+       * Format: uri
+       * @description The URL to be called with the result of the transcription
+       * @example http://callback.example
+       */
+      url: string;
+      /**
+       * @description The HTTP method to be used. Allowed values are `POST` or `PUT` (default: `POST`)
+       * @default POST
+       * @example POST
+       */
+      method?: components['schemas']['CallbackMethodEnum'];
+    };
+    /**
+     * @description Subtitles formats you want your transcription to be formatted to
+     * @enum {string}
+     */
+    SubtitlesFormatEnum: 'srt' | 'vtt';
+    /**
+     * @description Style of the subtitles. Compliance mode refers to : https://loc.gov/preservation/digital/formats//fdd/fdd000569.shtml#:~:text=SRT%20files%20are%20basic%20text,alongside%2C%20example%3A%20%22MyVideo123
+     * @enum {string}
+     */
+    SubtitlesStyleEnum: 'default' | 'compliance';
+    SubtitlesConfigDTO: {
+      /**
+       * @description Subtitles formats you want your transcription to be formatted to
+       * @default [
+       *       "srt"
+       *     ]
+       * @example [
+       *       "srt"
+       *     ]
+       */
+      formats?: components['schemas']['SubtitlesFormatEnum'][];
+      /** @description Minimum duration of a subtitle in seconds */
+      minimum_duration?: number;
+      /** @description Maximum duration of a subtitle in seconds */
+      maximum_duration?: number;
+      /** @description Maximum number of characters per row in a subtitle */
+      maximum_characters_per_row?: number;
+      /** @description Maximum number of rows per caption */
+      maximum_rows_per_caption?: number;
+      /**
+       * @description Style of the subtitles. Compliance mode refers to : https://loc.gov/preservation/digital/formats//fdd/fdd000569.shtml#:~:text=SRT%20files%20are%20basic%20text,alongside%2C%20example%3A%20%22MyVideo123
+       * @default default
+       */
+      style?: components['schemas']['SubtitlesStyleEnum'];
+    };
+    DiarizationConfigDTO: {
+      /**
+       * @description Exact number of speakers in the audio
+       * @example 3
+       */
+      number_of_speakers?: number;
+      /**
+       * @description Minimum number of speakers in the audio
+       * @example 1
+       */
+      min_speakers?: number;
+      /**
+       * @description Maximum number of speakers in the audio
+       * @example 2
+       */
+      max_speakers?: number;
+    };
+    /**
+     * @description Target language in `iso639-1` format you want the transcription translated to
+     * @enum {string}
+     */
     TranslationLanguageCodeEnum:
       | 'af'
       | 'am'
@@ -797,403 +841,10 @@ export interface components {
       | 'yi'
       | 'yo'
       | 'zh';
-    TranslationResultDTO: {
-      /** @description Contains the error details of the failed addon */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description All transcription on text format without any other information */
-      full_transcript: string;
-      /**
-       * @description All the detected languages in the audio sorted from the most detected to the less detected
-       * @example [
-       *       "en"
-       *     ]
-       */
-      languages: components['schemas']['TranslationLanguageCodeEnum'][];
-      /** @description If `sentences` has been enabled, sentences results for this translation */
-      sentences?: components['schemas']['SentencesDTO'][];
-      /** @description If `subtitles` has been enabled, subtitles results for this translation */
-      subtitles?: components['schemas']['SubtitleDTO'][];
-      /** @description Transcribed speech utterances present in the audio */
-      utterances: components['schemas']['UtteranceDTO'][];
-    };
-    TranslationDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description List of translated transcriptions, one for each `target_languages` */
-      results: components['schemas']['TranslationResultDTO'][] | null;
-    };
-    SummarizationDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `summarization` has been enabled, summary of the transcription */
-      results: string | null;
-    };
-    ModerationDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `moderation` has been enabled, moderated transcription */
-      results: string | null;
-    };
-    NamedEntityRecognitionDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `named_entity_recognition` has been enabled, the detected entities. */
-      entity: string;
-    };
-    NamesConsistencyDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `name_consistency` has been enabled, Gladia will improve the consistency of the names across the transcription */
-      results: string;
-    };
-    SpeakerReidentificationDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `speaker_reidentification` has been enabled, results of the AI speaker reidentification. */
-      results: string;
-    };
-    StructuredDataExtractionDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `structured_data_extraction` has been enabled, results of the AI structured data extraction for the defined classes. */
-      results: string;
-    };
-    SentimentAnalysisDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `sentiment_analysis` has been enabled, Gladia will analyze the sentiments and emotions of the audio */
-      results: string;
-    };
-    AudioToLlmResultDTO: {
-      /** @description The prompt used */
-      prompt: string | null;
-      /** @description The result of the AI analysis */
-      response: string | null;
-    };
-    AudioToLlmDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description The result from a specific prompt */
-      results: components['schemas']['AudioToLlmResultDTO'] | null;
-    };
-    AudioToLlmListDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `audio_to_llm` has been enabled, results of the AI custom analysis */
-      results: components['schemas']['AudioToLlmDTO'][] | null;
-    };
-    DisplayModeDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `display_mode` has been enabled, proposes an alternative display output. */
-      results: string[] | null;
-    };
-    ChapterizationDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description If `chapterization` has been enabled, will generate chapters name for different parts of the given audio. */
-      results: {
-        [key: string]: unknown;
-      };
-    };
-    DiarizationDTO: {
-      /** @description The audio intelligence model succeeded to get a valid output */
-      success: boolean;
-      /** @description The audio intelligence model returned an empty value */
-      is_empty: boolean;
-      /** @description Time audio intelligence model took to complete the task */
-      exec_time: number;
-      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
-      error: components['schemas']['AddonErrorDTO'] | null;
-      /** @description [Deprecated] If `diarization` has been enabled, the diarization result will appear here */
-      results: components['schemas']['UtteranceDTO'][];
-    };
-    TranscriptionResultDTO: {
-      /** @description Metadata for the given transcription & audio file */
-      metadata: components['schemas']['TranscriptionMetadataDTO'];
-      /** @description Transcription of the audio speech */
-      transcription?: components['schemas']['TranscriptionDTO'];
-      /** @description If `translation` has been enabled, translation of the audio speech transcription */
-      translation?: components['schemas']['TranslationDTO'];
-      /** @description If `summarization` has been enabled, summarization of the audio speech transcription */
-      summarization?: components['schemas']['SummarizationDTO'];
-      /** @description If `moderation` has been enabled, moderation of the audio speech transcription */
-      moderation?: components['schemas']['ModerationDTO'];
-      /** @description If `named_entity_recognition` has been enabled, the detected entities */
-      named_entity_recognition?: components['schemas']['NamedEntityRecognitionDTO'];
-      /** @description If `name_consistency` has been enabled, Gladia will improve consistency of the names accross the transcription */
-      name_consistency?: components['schemas']['NamesConsistencyDTO'];
-      /** @description If `speaker_reidentification` has been enabled, results of the AI speaker reidentification. */
-      speaker_reidentification?: components['schemas']['SpeakerReidentificationDTO'];
-      /** @description If `structured_data_extraction` has been enabled, structured data extraction results */
-      structured_data_extraction?: components['schemas']['StructuredDataExtractionDTO'];
-      /** @description If `sentiment_analysis` has been enabled, sentiment analysis of the audio speech transcription */
-      sentiment_analysis?: components['schemas']['SentimentAnalysisDTO'];
-      /** @description If `audio_to_llm` has been enabled, audio to llm results of the audio speech transcription */
-      audio_to_llm?: components['schemas']['AudioToLlmListDTO'];
-      /**
-       * @deprecated
-       * @description If `sentences` has been enabled, sentences of the audio speech transcription. Deprecated: content will move to the `transcription` object.
-       */
-      sentences?: components['schemas']['SentencesDTO'];
-      /** @description If `display_mode` has been enabled, the output will be reordered, creating new utterances when speakers overlapped */
-      display_mode?: components['schemas']['DisplayModeDTO'];
-      /** @description If `chapterization` has been enabled, will generate chapters name for different parts of the given audio. */
-      chapterization?: components['schemas']['ChapterizationDTO'];
-      /** @description If `diarization` has been requested and an error has occurred, the result will appear here */
-      diarization?: components['schemas']['DiarizationDTO'];
-    };
-    CallbackTranscriptionSuccessPayload: {
-      /**
-       * Format: uuid
-       * @description Id of the job
-       * @example 45463597-20b7-4af7-b3b3-f5fb778203ab
-       */
-      id: string;
-      /**
-       * @description Type of event
-       * @default transcription.success
-       * @example transcription.success
-       * @enum {string}
-       */
-      event?: 'transcription.success';
-      /** @description Result of the transcription */
-      payload: components['schemas']['TranscriptionResultDTO'];
-      /**
-       * @description Custom metadata given in the initial request
-       * @example {
-       *       "user": "John Doe"
-       *     }
-       */
-      custom_metadata?: {
-        [key: string]: unknown;
-      } | null;
-    };
-    ErrorDTO: {
-      /**
-       * @description Error code
-       * @example 400
-       */
-      code: number;
-      /**
-       * @description Error message
-       * @example Bad Request
-       */
-      message: string;
-    };
-    CallbackTranscriptionErrorPayload: {
-      /**
-       * Format: uuid
-       * @description Id of the job
-       * @example 45463597-20b7-4af7-b3b3-f5fb778203ab
-       */
-      id: string;
-      /**
-       * @description Type of event
-       * @default transcription.error
-       * @example transcription.error
-       * @enum {string}
-       */
-      event?: 'transcription.error';
-      /** @description The error that occurred during the transcription */
-      error: components['schemas']['ErrorDTO'];
-      /**
-       * @description Custom metadata given in the initial request
-       * @example {
-       *       "user": "John Doe"
-       *     }
-       */
-      custom_metadata?: {
-        [key: string]: unknown;
-      } | null;
-    };
-    CustomVocabularyEntryDTO: {
-      /**
-       * @description The text used to replace in the transcription.
-       * @example Gladia
-       */
-      value: string;
-      /**
-       * @description The global intensity of the feature.
-       * @example 0.5
-       */
-      intensity?: number;
-      /** @description The pronunciations used in the transcription. */
-      pronunciations?: string[];
-      /**
-       * @description Specify the language in which it will be pronounced when sound comparison occurs. Default to transcription language.
-       * @example en
-       */
-      language?: components['schemas']['TranscriptionLanguageCodeEnum'];
-    };
-    CustomVocabularyConfigDTO: {
-      /**
-       * @description Specific vocabulary list to feed the transcription model with. Each item can be a string or an object with the following properties: value, intensity, pronunciations, language.
-       * @example [
-       *       "Westeros",
-       *       {
-       *         "value": "Stark"
-       *       },
-       *       {
-       *         "value": "Night's Watch",
-       *         "pronunciations": [
-       *           "Nightz Watch"
-       *         ],
-       *         "intensity": 0.4,
-       *         "language": "en"
-       *       }
-       *     ]
-       */
-      vocabulary: (
-        | components['schemas']['CustomVocabularyEntryDTO']
-        | string
-      )[];
-      /**
-       * @description Default intensity for the custom vocabulary
-       * @example 0.5
-       */
-      default_intensity?: number;
-    };
-    CodeSwitchingConfigDTO: {
-      /**
-       * @description Specify the languages you want to use when detecting multiple languages
-       * @default []
-       */
-      languages?: components['schemas']['TranscriptionLanguageCodeEnum'][];
-    };
-    /** @enum {string} */
-    CallbackMethodEnum: 'POST' | 'PUT';
-    CallbackConfigDto: {
-      /**
-       * Format: uri
-       * @description The URL to be called with the result of the transcription
-       * @example http://callback.example
-       */
-      url: string;
-      /**
-       * @description The HTTP method to be used. Allowed values are `POST` or `PUT` (default: `POST`)
-       * @default POST
-       * @example POST
-       */
-      method?: components['schemas']['CallbackMethodEnum'];
-    };
-    /** @enum {string} */
-    SubtitlesStyleEnum: 'default' | 'compliance';
-    SubtitlesConfigDTO: {
-      /**
-       * @description Subtitles formats you want your transcription to be formatted to
-       * @default [
-       *       "srt"
-       *     ]
-       * @example [
-       *       "srt"
-       *     ]
-       */
-      formats?: components['schemas']['SubtitlesFormatEnum'][];
-      /** @description Minimum duration of a subtitle in seconds */
-      minimum_duration?: number;
-      /** @description Maximum duration of a subtitle in seconds */
-      maximum_duration?: number;
-      /** @description Maximum number of characters per row in a subtitle */
-      maximum_characters_per_row?: number;
-      /** @description Maximum number of rows per caption */
-      maximum_rows_per_caption?: number;
-      /**
-       * @description Style of the subtitles. Compliance mode refers to : https://loc.gov/preservation/digital/formats//fdd/fdd000569.shtml#:~:text=SRT%20files%20are%20basic%20text,alongside%2C%20example%3A%20%22MyVideo123
-       * @default default
-       */
-      style?: components['schemas']['SubtitlesStyleEnum'];
-    };
-    DiarizationConfigDTO: {
-      /**
-       * @description Exact number of speakers in the audio
-       * @example 3
-       */
-      number_of_speakers?: number;
-      /**
-       * @description Minimum number of speakers in the audio
-       * @example 1
-       */
-      min_speakers?: number;
-      /**
-       * @description Maximum number of speakers in the audio
-       * @example 2
-       */
-      max_speakers?: number;
-    };
-    /** @enum {string} */
+    /**
+     * @description Model you want the translation model to use to translate
+     * @enum {string}
+     */
     TranslationModelEnum: 'base' | 'enhanced';
     TranslationConfigDTO: {
       /**
@@ -1231,7 +882,10 @@ export interface components {
        */
       informal?: boolean;
     };
-    /** @enum {string} */
+    /**
+     * @description The type of summarization to apply
+     * @enum {string}
+     */
     SummaryTypesEnum: 'general' | 'bullet_points' | 'concise';
     SummarizationConfigDTO: {
       /**
@@ -1565,13 +1219,698 @@ export interface components {
        */
       number_of_channels: number | null;
     };
-    /** @enum {string} */
+    PreRecordedRequestParamsResponse: {
+      /**
+       * @deprecated
+       * @description **[Deprecated]** Context to feed the transcription model with for possible better accuracy
+       */
+      context_prompt?: string;
+      /**
+       * @description **[Beta]** Can be either boolean to enable custom_vocabulary for this audio or an array with specific vocabulary list to feed the transcription model with
+       * @default false
+       */
+      custom_vocabulary?: boolean;
+      /** @description **[Beta]** Custom vocabulary configuration, if `custom_vocabulary` is enabled */
+      custom_vocabulary_config?: components['schemas']['CustomVocabularyConfigDTO'];
+      /**
+       * @deprecated
+       * @description **[Deprecated]** Use `language_config` instead. Detect the language from the given audio
+       * @default true
+       */
+      detect_language?: boolean;
+      /**
+       * @deprecated
+       * @description **[Deprecated]** Use `language_config` instead.Detect multiple languages in the given audio
+       * @default false
+       */
+      enable_code_switching?: boolean;
+      /**
+       * @deprecated
+       * @description **[Deprecated]** Use `language_config` instead. Specify the configuration for code switching
+       */
+      code_switching_config?: components['schemas']['CodeSwitchingConfigDTO'];
+      /**
+       * @deprecated
+       * @description **[Deprecated]** Use `language_config` instead. Set the spoken language for the given audio (ISO 639 standard)
+       * @example en
+       */
+      language?: components['schemas']['TranscriptionLanguageCodeEnum'];
+      /**
+       * Format: uri
+       * @deprecated
+       * @description **[Deprecated]** Use `callback`/`callback_config` instead. Callback URL we will do a `POST` request to with the result of the transcription
+       * @example http://callback.example
+       */
+      callback_url?: string;
+      /**
+       * @description Enable callback for this transcription. If true, the `callback_config` property will be used to customize the callback behaviour
+       * @default false
+       */
+      callback?: boolean;
+      /** @description Customize the callback behaviour (url and http method) */
+      callback_config?: components['schemas']['CallbackConfigDto'];
+      /**
+       * @description Enable subtitles generation for this transcription
+       * @default false
+       */
+      subtitles?: boolean;
+      /** @description Configuration for subtitles generation if `subtitles` is enabled */
+      subtitles_config?: components['schemas']['SubtitlesConfigDTO'];
+      /**
+       * @description Enable speaker recognition (diarization) for this audio
+       * @default false
+       */
+      diarization?: boolean;
+      /** @description Speaker recognition configuration, if `diarization` is enabled */
+      diarization_config?: components['schemas']['DiarizationConfigDTO'];
+      /**
+       * @description **[Beta]** Enable translation for this audio
+       * @default false
+       */
+      translation?: boolean;
+      /** @description **[Beta]** Translation configuration, if `translation` is enabled */
+      translation_config?: components['schemas']['TranslationConfigDTO'];
+      /**
+       * @description **[Beta]** Enable summarization for this audio
+       * @default false
+       */
+      summarization?: boolean;
+      /** @description **[Beta]** Summarization configuration, if `summarization` is enabled */
+      summarization_config?: components['schemas']['SummarizationConfigDTO'];
+      /**
+       * @description **[Alpha]** Enable moderation for this audio
+       * @default false
+       */
+      moderation?: boolean;
+      /**
+       * @description **[Alpha]** Enable named entity recognition for this audio
+       * @default false
+       */
+      named_entity_recognition?: boolean;
+      /**
+       * @description **[Alpha]** Enable chapterization for this audio
+       * @default false
+       */
+      chapterization?: boolean;
+      /**
+       * @description **[Alpha]** Enable names consistency for this audio
+       * @default false
+       */
+      name_consistency?: boolean;
+      /**
+       * @description **[Alpha]** Enable custom spelling for this audio
+       * @default false
+       */
+      custom_spelling?: boolean;
+      /** @description **[Alpha]** Custom spelling configuration, if `custom_spelling` is enabled */
+      custom_spelling_config?: components['schemas']['CustomSpellingConfigDTO'];
+      /**
+       * @description **[Alpha]** Enable structured data extraction for this audio
+       * @default false
+       */
+      structured_data_extraction?: boolean;
+      /** @description **[Alpha]** Structured data extraction configuration, if `structured_data_extraction` is enabled */
+      structured_data_extraction_config?: components['schemas']['StructuredDataExtractionConfigDTO'];
+      /**
+       * @description Enable sentiment analysis for this audio
+       * @default false
+       */
+      sentiment_analysis?: boolean;
+      /**
+       * @description **[Alpha]** Enable audio to llm processing for this audio
+       * @default false
+       */
+      audio_to_llm?: boolean;
+      /** @description **[Alpha]** Audio to llm configuration, if `audio_to_llm` is enabled */
+      audio_to_llm_config?: components['schemas']['AudioToLlmListConfigDTO'];
+      /**
+       * @description Enable sentences for this audio
+       * @default false
+       */
+      sentences?: boolean;
+      /**
+       * @description **[Alpha]** Allows to change the output display_mode for this audio. The output will be reordered, creating new utterances when speakers overlapped
+       * @default false
+       */
+      display_mode?: boolean;
+      /**
+       * @description **[Alpha]** Use enhanced punctuation for this audio
+       * @default false
+       */
+      punctuation_enhanced?: boolean;
+      /** @description Specify the language configuration */
+      language_config?: components['schemas']['LanguageConfig'];
+      /** Format: uri */
+      audio_url: string | null;
+    };
+    TranscriptionMetadataDTO: {
+      /**
+       * @description Duration of the transcribed audio file
+       * @example 3600
+       */
+      audio_duration: number;
+      /**
+       * @description Number of distinct channels in the transcribed audio file
+       * @example 1
+       */
+      number_of_distinct_channels: number;
+      /**
+       * @description Billed duration in seconds (audio_duration * number_of_distinct_channels)
+       * @example 3600
+       */
+      billing_time: number;
+      /**
+       * @description Duration of the transcription in seconds
+       * @example 20
+       */
+      transcription_time: number;
+    };
+    AddonErrorDTO: {
+      /**
+       * @description Status code of the addon error
+       * @example 500
+       */
+      status_code: number;
+      /** @description Reason of the addon error */
+      exception: string;
+      /** @description Detailed message of the addon error */
+      message: string;
+    };
+    SentencesDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `sentences` has been enabled, transcription as sentences. */
+      results: string[] | null;
+    };
+    SubtitleDTO: {
+      /**
+       * @description Format of the current subtitle
+       * @example srt
+       */
+      format: components['schemas']['SubtitlesFormatEnum'];
+      /** @description Transcription on the asked subtitle format */
+      subtitles: string;
+    };
+    WordDTO: {
+      /** @description Spoken word */
+      word: string;
+      /** @description Start timestamps in seconds of the spoken word */
+      start: number;
+      /** @description End timestamps in seconds of the spoken word */
+      end: number;
+      /** @description Confidence on the transcribed word (1 = 100% confident) */
+      confidence: number;
+    };
+    UtteranceDTO: {
+      /** @description Start timestamp in seconds of this utterance */
+      start: number;
+      /** @description End timestamp in seconds of this utterance */
+      end: number;
+      /** @description Confidence on the transcribed utterance (1 = 100% confident) */
+      confidence: number;
+      /** @description Audio channel of where this utterance has been transcribed from */
+      channel: number;
+      /** @description If `diarization` enabled, speaker identification number */
+      speaker?: number;
+      /** @description List of words of the utterance, split by timestamp */
+      words: components['schemas']['WordDTO'][];
+      /** @description Transcription for this utterance */
+      text: string;
+      /**
+       * @description Spoken language in this utterance
+       * @example en
+       */
+      language: components['schemas']['TranscriptionLanguageCodeEnum'];
+    };
+    TranscriptionDTO: {
+      /** @description All transcription on text format without any other information */
+      full_transcript: string;
+      /**
+       * @description All the detected languages in the audio sorted from the most detected to the less detected
+       * @example [
+       *       "en"
+       *     ]
+       */
+      languages: components['schemas']['TranscriptionLanguageCodeEnum'][];
+      /** @description If `sentences` has been enabled, sentences results */
+      sentences?: components['schemas']['SentencesDTO'][];
+      /** @description If `subtitles` has been enabled, subtitles results */
+      subtitles?: components['schemas']['SubtitleDTO'][];
+      /** @description Transcribed speech utterances present in the audio */
+      utterances: components['schemas']['UtteranceDTO'][];
+    };
+    TranslationResultDTO: {
+      /** @description Contains the error details of the failed addon */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description All transcription on text format without any other information */
+      full_transcript: string;
+      /**
+       * @description All the detected languages in the audio sorted from the most detected to the less detected
+       * @example [
+       *       "en"
+       *     ]
+       */
+      languages: components['schemas']['TranslationLanguageCodeEnum'][];
+      /** @description If `sentences` has been enabled, sentences results for this translation */
+      sentences?: components['schemas']['SentencesDTO'][];
+      /** @description If `subtitles` has been enabled, subtitles results for this translation */
+      subtitles?: components['schemas']['SubtitleDTO'][];
+      /** @description Transcribed speech utterances present in the audio */
+      utterances: components['schemas']['UtteranceDTO'][];
+    };
+    TranslationDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description List of translated transcriptions, one for each `target_languages` */
+      results: components['schemas']['TranslationResultDTO'][] | null;
+    };
+    SummarizationDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `summarization` has been enabled, summary of the transcription */
+      results: string | null;
+    };
+    ModerationDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `moderation` has been enabled, moderated transcription */
+      results: string | null;
+    };
+    NamedEntityRecognitionDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `named_entity_recognition` has been enabled, the detected entities. */
+      entity: string;
+    };
+    NamesConsistencyDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `name_consistency` has been enabled, Gladia will improve the consistency of the names across the transcription */
+      results: string;
+    };
+    SpeakerReidentificationDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `speaker_reidentification` has been enabled, results of the AI speaker reidentification. */
+      results: string;
+    };
+    StructuredDataExtractionDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `structured_data_extraction` has been enabled, results of the AI structured data extraction for the defined classes. */
+      results: string;
+    };
+    SentimentAnalysisDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `sentiment_analysis` has been enabled, Gladia will analyze the sentiments and emotions of the audio */
+      results: string;
+    };
+    AudioToLlmResultDTO: {
+      /** @description The prompt used */
+      prompt: string | null;
+      /** @description The result of the AI analysis */
+      response: string | null;
+    };
+    AudioToLlmDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description The result from a specific prompt */
+      results: components['schemas']['AudioToLlmResultDTO'] | null;
+    };
+    AudioToLlmListDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `audio_to_llm` has been enabled, results of the AI custom analysis */
+      results: components['schemas']['AudioToLlmDTO'][] | null;
+    };
+    DisplayModeDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `display_mode` has been enabled, proposes an alternative display output. */
+      results: string[] | null;
+    };
+    ChapterizationDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description If `chapterization` has been enabled, will generate chapters name for different parts of the given audio. */
+      results: {
+        [key: string]: unknown;
+      };
+    };
+    DiarizationDTO: {
+      /** @description The audio intelligence model succeeded to get a valid output */
+      success: boolean;
+      /** @description The audio intelligence model returned an empty value */
+      is_empty: boolean;
+      /** @description Time audio intelligence model took to complete the task */
+      exec_time: number;
+      /** @description `null` if `success` is `true`. Contains the error details of the failed model */
+      error: components['schemas']['AddonErrorDTO'] | null;
+      /** @description [Deprecated] If `diarization` has been enabled, the diarization result will appear here */
+      results: components['schemas']['UtteranceDTO'][];
+    };
+    TranscriptionResultDTO: {
+      /** @description Metadata for the given transcription & audio file */
+      metadata: components['schemas']['TranscriptionMetadataDTO'];
+      /** @description Transcription of the audio speech */
+      transcription?: components['schemas']['TranscriptionDTO'];
+      /** @description If `translation` has been enabled, translation of the audio speech transcription */
+      translation?: components['schemas']['TranslationDTO'];
+      /** @description If `summarization` has been enabled, summarization of the audio speech transcription */
+      summarization?: components['schemas']['SummarizationDTO'];
+      /** @description If `moderation` has been enabled, moderation of the audio speech transcription */
+      moderation?: components['schemas']['ModerationDTO'];
+      /** @description If `named_entity_recognition` has been enabled, the detected entities */
+      named_entity_recognition?: components['schemas']['NamedEntityRecognitionDTO'];
+      /** @description If `name_consistency` has been enabled, Gladia will improve consistency of the names accross the transcription */
+      name_consistency?: components['schemas']['NamesConsistencyDTO'];
+      /** @description If `speaker_reidentification` has been enabled, results of the AI speaker reidentification. */
+      speaker_reidentification?: components['schemas']['SpeakerReidentificationDTO'];
+      /** @description If `structured_data_extraction` has been enabled, structured data extraction results */
+      structured_data_extraction?: components['schemas']['StructuredDataExtractionDTO'];
+      /** @description If `sentiment_analysis` has been enabled, sentiment analysis of the audio speech transcription */
+      sentiment_analysis?: components['schemas']['SentimentAnalysisDTO'];
+      /** @description If `audio_to_llm` has been enabled, audio to llm results of the audio speech transcription */
+      audio_to_llm?: components['schemas']['AudioToLlmListDTO'];
+      /**
+       * @deprecated
+       * @description If `sentences` has been enabled, sentences of the audio speech transcription. Deprecated: content will move to the `transcription` object.
+       */
+      sentences?: components['schemas']['SentencesDTO'];
+      /** @description If `display_mode` has been enabled, the output will be reordered, creating new utterances when speakers overlapped */
+      display_mode?: components['schemas']['DisplayModeDTO'];
+      /** @description If `chapterization` has been enabled, will generate chapters name for different parts of the given audio. */
+      chapterization?: components['schemas']['ChapterizationDTO'];
+      /** @description If `diarization` has been requested and an error has occurred, the result will appear here */
+      diarization?: components['schemas']['DiarizationDTO'];
+    };
+    PreRecordedResponse: {
+      /**
+       * Format: uuid
+       * @description Id of the job
+       * @example 45463597-20b7-4af7-b3b3-f5fb778203ab
+       */
+      id: string;
+      /**
+       * @description Debug id
+       * @example G-45463597
+       */
+      request_id: string;
+      /**
+       * @description API version
+       * @example 2
+       */
+      version: number;
+      /**
+       * @description "queued": the job has been queued. "processing": the job is being processed. "done": the job has been processed and the result is available. "error": an error occurred during the job's processing.
+       * @enum {string}
+       */
+      status: 'queued' | 'processing' | 'done' | 'error';
+      /**
+       * Format: date-time
+       * @description Creation date
+       * @example 2023-12-28T09:04:17.210Z
+       */
+      created_at: string;
+      /**
+       * Format: date-time
+       * @description Completion date when status is "done" or "error"
+       * @example 2023-12-28T09:04:37.210Z
+       */
+      completed_at?: string | null;
+      /**
+       * @description Custom metadata given in the initial request
+       * @example {
+       *       "user": "John Doe"
+       *     }
+       */
+      custom_metadata?: {
+        [key: string]: unknown;
+      };
+      /**
+       * @description HTTP status code of the error if status is "error"
+       * @example 500
+       */
+      error_code?: number | null;
+      /** @description For debugging purposes, send data that could help to identify issues */
+      post_session_metadata: Record<string, never>;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: 'pre-recorded';
+      /** @description The file data you uploaded. Can be null if status is "error" */
+      file?: components['schemas']['FileResponse'] | null;
+      /** @description Parameters used for this pre-recorded transcription. Can be null if status is "error" */
+      request_params?:
+        | components['schemas']['PreRecordedRequestParamsResponse']
+        | null;
+      /** @description Pre-recorded transcription's result when status is "done" */
+      result?: components['schemas']['TranscriptionResultDTO'] | null;
+    };
+    NotFoundErrorResponse: {
+      /**
+       * @description Date of when the error occurred
+       * @example 2023-12-28T09:04:17.210Z
+       */
+      timestamp: string;
+      /**
+       * @description Path to the API endpoint
+       * @example /v2/transcription/45463597-20b7-4af7-b3b3-f5fb778203ab
+       */
+      path: string;
+      /**
+       * @description Debug id
+       * @example G-821fe9df
+       */
+      request_id: string;
+      /**
+       * @description HTTP status code of the error
+       * @example 404
+       */
+      statusCode: number;
+      /**
+       * @description Error message
+       * @example Not found
+       */
+      message: string;
+    };
+    ListPreRecordedResponse: {
+      /**
+       * Format: uri
+       * @description URL to fetch the first page
+       * @example https://api.gladia.io/v2/transcription?status=done&offset=0&limit=20
+       */
+      first: string;
+      /**
+       * Format: uri
+       * @description URL to fetch the current page
+       * @example https://api.gladia.io/v2/transcription?status=done&offset=0&limit=20
+       */
+      current: string;
+      /**
+       * Format: uri
+       * @description URL to fetch the next page
+       * @example https://api.gladia.io/v2/transcription?status=done&offset=20&limit=20
+       */
+      next: string | null;
+      /** @description List of pre-recorded transcriptions */
+      items: components['schemas']['PreRecordedResponse'][];
+    };
+    ForbiddenErrorResponse: {
+      /**
+       * @description Date of when the error occurred
+       * @example 2023-12-28T09:04:17.210Z
+       */
+      timestamp: string;
+      /**
+       * @description Path to the API endpoint
+       * @example /v2/transcription/45463597-20b7-4af7-b3b3-f5fb778203ab
+       */
+      path: string;
+      /**
+       * @description Debug id
+       * @example G-821fe9df
+       */
+      request_id: string;
+      /**
+       * @description HTTP status code of the error
+       * @example 403
+       */
+      statusCode: number;
+      /**
+       * @description Forbidden request
+       * @example Invalid parameter
+       */
+      message: string;
+    };
+    CallbackTranscriptionSuccessPayload: {
+      /**
+       * Format: uuid
+       * @description Id of the job
+       * @example 45463597-20b7-4af7-b3b3-f5fb778203ab
+       */
+      id: string;
+      /**
+       * @description Type of event
+       * @default transcription.success
+       * @example transcription.success
+       * @enum {string}
+       */
+      event?: 'transcription.success';
+      /** @description Result of the transcription */
+      payload: components['schemas']['TranscriptionResultDTO'];
+      /**
+       * @description Custom metadata given in the initial request
+       * @example {
+       *       "user": "John Doe"
+       *     }
+       */
+      custom_metadata?: {
+        [key: string]: unknown;
+      } | null;
+    };
+    ErrorDTO: {
+      /**
+       * @description Error code
+       * @example 400
+       */
+      code: number;
+      /**
+       * @description Error message
+       * @example Bad Request
+       */
+      message: string;
+    };
+    CallbackTranscriptionErrorPayload: {
+      /**
+       * Format: uuid
+       * @description Id of the job
+       * @example 45463597-20b7-4af7-b3b3-f5fb778203ab
+       */
+      id: string;
+      /**
+       * @description Type of event
+       * @default transcription.error
+       * @example transcription.error
+       * @enum {string}
+       */
+      event?: 'transcription.error';
+      /** @description The error that occurred during the transcription */
+      error: components['schemas']['ErrorDTO'];
+      /**
+       * @description Custom metadata given in the initial request
+       * @example {
+       *       "user": "John Doe"
+       *     }
+       */
+      custom_metadata?: {
+        [key: string]: unknown;
+      } | null;
+    };
+    /**
+     * @description The encoding format of the audio stream. Supported formats:
+     *     - PCM: 8, 16, 24, and 32 bits
+     *     - A-law: 8 bits
+     *     - μ-law: 8 bits
+     *
+     *     Note: No need to add WAV headers to raw audio as the API supports both formats.
+     * @enum {string}
+     */
     StreamingSupportedEncodingEnum: 'wav/pcm' | 'wav/alaw' | 'wav/ulaw';
-    /** @enum {number} */
+    /**
+     * @description The bit depth of the audio stream
+     * @enum {number}
+     */
     StreamingSupportedBitDepthEnum: 8 | 16 | 24 | 32;
-    /** @enum {number} */
+    /**
+     * @description The sample rate of the audio stream
+     * @enum {number}
+     */
     StreamingSupportedSampleRateEnum: 8000 | 16000 | 32000 | 44100 | 48000;
-    /** @enum {string} */
+    /**
+     * @description The model used to process the audio. "solaria-1" is used by default.
+     * @enum {string}
+     */
     StreamingSupportedModels: 'solaria-1';
     PreProcessingConfig: {
       /**
@@ -1857,6 +2196,8 @@ export interface components {
        * @example 500
        */
       error_code?: number | null;
+      /** @description For debugging purposes, send data that could help to identify issues */
+      post_session_metadata: Record<string, never>;
       /**
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
@@ -1872,239 +2213,6 @@ export interface components {
       result?:
         | components['schemas']['StreamingTranscriptionResultWithMessagesDTO']
         | null;
-    };
-    PreRecordedRequestParamsResponse: {
-      /**
-       * @deprecated
-       * @description **[Deprecated]** Context to feed the transcription model with for possible better accuracy
-       */
-      context_prompt?: string;
-      /**
-       * @description **[Beta]** Can be either boolean to enable custom_vocabulary for this audio or an array with specific vocabulary list to feed the transcription model with
-       * @default false
-       */
-      custom_vocabulary?: boolean;
-      /** @description **[Beta]** Custom vocabulary configuration, if `custom_vocabulary` is enabled */
-      custom_vocabulary_config?: components['schemas']['CustomVocabularyConfigDTO'];
-      /**
-       * @deprecated
-       * @description **[Deprecated]** Use `language_config` instead. Detect the language from the given audio
-       * @default true
-       */
-      detect_language?: boolean;
-      /**
-       * @deprecated
-       * @description **[Deprecated]** Use `language_config` instead.Detect multiple languages in the given audio
-       * @default false
-       */
-      enable_code_switching?: boolean;
-      /**
-       * @deprecated
-       * @description **[Deprecated]** Use `language_config` instead. Specify the configuration for code switching
-       */
-      code_switching_config?: components['schemas']['CodeSwitchingConfigDTO'];
-      /**
-       * @deprecated
-       * @description **[Deprecated]** Use `language_config` instead. Set the spoken language for the given audio (ISO 639 standard)
-       * @example en
-       */
-      language?: components['schemas']['TranscriptionLanguageCodeEnum'];
-      /**
-       * Format: uri
-       * @deprecated
-       * @description **[Deprecated]** Use `callback`/`callback_config` instead. Callback URL we will do a `POST` request to with the result of the transcription
-       * @example http://callback.example
-       */
-      callback_url?: string;
-      /**
-       * @description Enable callback for this transcription. If true, the `callback_config` property will be used to customize the callback behaviour
-       * @default false
-       */
-      callback?: boolean;
-      /** @description Customize the callback behaviour (url and http method) */
-      callback_config?: components['schemas']['CallbackConfigDto'];
-      /**
-       * @description Enable subtitles generation for this transcription
-       * @default false
-       */
-      subtitles?: boolean;
-      /** @description Configuration for subtitles generation if `subtitles` is enabled */
-      subtitles_config?: components['schemas']['SubtitlesConfigDTO'];
-      /**
-       * @description Enable speaker recognition (diarization) for this audio
-       * @default false
-       */
-      diarization?: boolean;
-      /** @description Speaker recognition configuration, if `diarization` is enabled */
-      diarization_config?: components['schemas']['DiarizationConfigDTO'];
-      /**
-       * @description **[Beta]** Enable translation for this audio
-       * @default false
-       */
-      translation?: boolean;
-      /** @description **[Beta]** Translation configuration, if `translation` is enabled */
-      translation_config?: components['schemas']['TranslationConfigDTO'];
-      /**
-       * @description **[Beta]** Enable summarization for this audio
-       * @default false
-       */
-      summarization?: boolean;
-      /** @description **[Beta]** Summarization configuration, if `summarization` is enabled */
-      summarization_config?: components['schemas']['SummarizationConfigDTO'];
-      /**
-       * @description **[Alpha]** Enable moderation for this audio
-       * @default false
-       */
-      moderation?: boolean;
-      /**
-       * @description **[Alpha]** Enable named entity recognition for this audio
-       * @default false
-       */
-      named_entity_recognition?: boolean;
-      /**
-       * @description **[Alpha]** Enable chapterization for this audio
-       * @default false
-       */
-      chapterization?: boolean;
-      /**
-       * @description **[Alpha]** Enable names consistency for this audio
-       * @default false
-       */
-      name_consistency?: boolean;
-      /**
-       * @description **[Alpha]** Enable custom spelling for this audio
-       * @default false
-       */
-      custom_spelling?: boolean;
-      /** @description **[Alpha]** Custom spelling configuration, if `custom_spelling` is enabled */
-      custom_spelling_config?: components['schemas']['CustomSpellingConfigDTO'];
-      /**
-       * @description **[Alpha]** Enable structured data extraction for this audio
-       * @default false
-       */
-      structured_data_extraction?: boolean;
-      /** @description **[Alpha]** Structured data extraction configuration, if `structured_data_extraction` is enabled */
-      structured_data_extraction_config?: components['schemas']['StructuredDataExtractionConfigDTO'];
-      /**
-       * @description Enable sentiment analysis for this audio
-       * @default false
-       */
-      sentiment_analysis?: boolean;
-      /**
-       * @description **[Alpha]** Enable audio to llm processing for this audio
-       * @default false
-       */
-      audio_to_llm?: boolean;
-      /** @description **[Alpha]** Audio to llm configuration, if `audio_to_llm` is enabled */
-      audio_to_llm_config?: components['schemas']['AudioToLlmListConfigDTO'];
-      /**
-       * @description Enable sentences for this audio
-       * @default false
-       */
-      sentences?: boolean;
-      /**
-       * @description **[Alpha]** Allows to change the output display_mode for this audio. The output will be reordered, creating new utterances when speakers overlapped
-       * @default false
-       */
-      display_mode?: boolean;
-      /**
-       * @description **[Alpha]** Use enhanced punctuation for this audio
-       * @default false
-       */
-      punctuation_enhanced?: boolean;
-      /** @description Specify the language configuration */
-      language_config?: components['schemas']['LanguageConfig'];
-      /** Format: uri */
-      audio_url: string | null;
-    };
-    PreRecordedResponse: {
-      /**
-       * Format: uuid
-       * @description Id of the job
-       * @example 45463597-20b7-4af7-b3b3-f5fb778203ab
-       */
-      id: string;
-      /**
-       * @description Debug id
-       * @example G-45463597
-       */
-      request_id: string;
-      /**
-       * @description API version
-       * @example 2
-       */
-      version: number;
-      /**
-       * @description "queued": the job has been queued. "processing": the job is being processed. "done": the job has been processed and the result is available. "error": an error occurred during the job's processing.
-       * @enum {string}
-       */
-      status: 'queued' | 'processing' | 'done' | 'error';
-      /**
-       * Format: date-time
-       * @description Creation date
-       * @example 2023-12-28T09:04:17.210Z
-       */
-      created_at: string;
-      /**
-       * Format: date-time
-       * @description Completion date when status is "done" or "error"
-       * @example 2023-12-28T09:04:37.210Z
-       */
-      completed_at?: string | null;
-      /**
-       * @description Custom metadata given in the initial request
-       * @example {
-       *       "user": "John Doe"
-       *     }
-       */
-      custom_metadata?: {
-        [key: string]: unknown;
-      };
-      /**
-       * @description HTTP status code of the error if status is "error"
-       * @example 500
-       */
-      error_code?: number | null;
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      kind: 'pre-recorded';
-      /** @description The file data you uploaded. Can be null if status is "error" */
-      file?: components['schemas']['FileResponse'] | null;
-      /** @description Parameters used for this pre-recorded transcription. Can be null if status is "error" */
-      request_params?:
-        | components['schemas']['PreRecordedRequestParamsResponse']
-        | null;
-      /** @description Pre-recorded transcription's result when status is "done" */
-      result?: components['schemas']['TranscriptionResultDTO'] | null;
-    };
-    NotFoundErrorResponse: {
-      /**
-       * @description Date of when the error occurred
-       * @example 2023-12-28T09:04:17.210Z
-       */
-      timestamp: string;
-      /**
-       * @description Path to the API endpoint
-       * @example /v2/transcription/45463597-20b7-4af7-b3b3-f5fb778203ab
-       */
-      path: string;
-      /**
-       * @description Debug id
-       * @example G-821fe9df
-       */
-      request_id: string;
-      /**
-       * @description HTTP status code of the error
-       * @example 404
-       */
-      statusCode: number;
-      /**
-       * @description Error message
-       * @example Not found
-       */
-      message: string;
     };
     ListTranscriptionResponse: {
       /**
@@ -2131,49 +2239,6 @@ export interface components {
         | components['schemas']['StreamingResponse']
       )[];
     };
-    ForbiddenErrorResponse: {
-      /**
-       * @description Date of when the error occurred
-       * @example 2023-12-28T09:04:17.210Z
-       */
-      timestamp: string;
-      /**
-       * @description Path to the API endpoint
-       * @example /v2/transcription/45463597-20b7-4af7-b3b3-f5fb778203ab
-       */
-      path: string;
-      /**
-       * @description Debug id
-       * @example G-821fe9df
-       */
-      request_id: string;
-      /**
-       * @description HTTP status code of the error
-       * @example 403
-       */
-      statusCode: number;
-      /**
-       * @description Forbidden request
-       * @example Invalid parameter
-       */
-      message: string;
-    };
-    PreRecordedEventPayload: {
-      /**
-       * Format: uuid
-       * @description Id of the job
-       * @example 45463597-20b7-4af7-b3b3-f5fb778203ab
-       */
-      id: string;
-    };
-    LiveEventPayload: {
-      /**
-       * Format: uuid
-       * @description Id of the job
-       * @example 45463597-20b7-4af7-b3b3-f5fb778203ab
-       */
-      id: string;
-    };
     ListHistoryResponse: {
       /**
        * Format: uri
@@ -2198,28 +2263,6 @@ export interface components {
         | components['schemas']['PreRecordedResponse']
         | components['schemas']['StreamingResponse']
       )[];
-    };
-    ListPreRecordedResponse: {
-      /**
-       * Format: uri
-       * @description URL to fetch the first page
-       * @example https://api.gladia.io/v2/transcription?status=done&offset=0&limit=20
-       */
-      first: string;
-      /**
-       * Format: uri
-       * @description URL to fetch the current page
-       * @example https://api.gladia.io/v2/transcription?status=done&offset=0&limit=20
-       */
-      current: string;
-      /**
-       * Format: uri
-       * @description URL to fetch the next page
-       * @example https://api.gladia.io/v2/transcription?status=done&offset=20&limit=20
-       */
-      next: string | null;
-      /** @description List of pre-recorded transcriptions */
-      items: components['schemas']['PreRecordedResponse'][];
     };
     AudioChunkActionData: {
       /**
@@ -3133,6 +3176,34 @@ export interface components {
       /** @description List of live transcriptions */
       items: components['schemas']['StreamingResponse'][];
     };
+    PatchRequestParamsDTO: Record<string, never>;
+    PayloadTooLargeErrorResponse: {
+      /**
+       * @description Date of when the error occurred
+       * @example 2023-12-28T09:04:17.210Z
+       */
+      timestamp: string;
+      /**
+       * @description Path to the API endpoint
+       * @example /v2/transcription/45463597-20b7-4af7-b3b3-f5fb778203ab
+       */
+      path: string;
+      /**
+       * @description Debug id
+       * @example G-821fe9df
+       */
+      request_id: string;
+      /**
+       * @description HTTP status code of the error
+       * @example 413
+       */
+      statusCode: number;
+      /**
+       * @description Payload too large
+       * @example payload too large
+       */
+      message: string;
+    };
     WebhookTranscriptionCreatedPayload: {
       /**
        * @default transcription.created
@@ -3234,6 +3305,462 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AudioUploadResponse'];
+        };
+      };
+    };
+  };
+  PreRecordedController_getPreRecordedJobs_v2: {
+    parameters: {
+      query?: {
+        /** @description The starting point for pagination. A value of 0 starts from the first item. */
+        offset?: number;
+        /** @description The maximum number of items to return. Useful for pagination and controlling data payload size. */
+        limit?: number;
+        /** @description Filter items relevant to a specific date in ISO format (YYYY-MM-DD). */
+        date?: string;
+        /** @description Include items that occurred before the specified date in ISO format. */
+        before_date?: string;
+        /** @description Filter for items after the specified date. Use with `before_date` for a range. Date in ISO format. */
+        after_date?: string;
+        /** @description Filter the list based on item status. Accepts multiple values from the predefined list. */
+        status?: ('queued' | 'processing' | 'done' | 'error')[];
+        custom_metadata?: {
+          [key: string]: unknown;
+        };
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description A list of pre recorded jobs matching the parameters. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListPreRecordedResponse'];
+        };
+      };
+      /** @description You don't have the permissions to access pre recorded jobs */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+    };
+  };
+  PreRecordedController_initPreRecordedJob_v2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InitTranscriptionRequest'];
+      };
+    };
+    responses: {
+      /** @description The pre recorded job has been initiated */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InitPreRecordedTranscriptionResponse'];
+        };
+      };
+      /** @description Something is wrong with the request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BadRequestErrorResponse'];
+        };
+      };
+      /** @description You don't have the permissions to initiate a new pre recorded job */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+      /** @description The parameters you gave are incorrect */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnprocessableEntityErrorResponse'];
+        };
+      };
+    };
+  };
+  PreRecordedController_getPreRecordedJob_v2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id of the pre recorded job */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The pre recorded job's metadata */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PreRecordedResponse'];
+        };
+      };
+      /** @description You don't have the permissions to access the pre recorded job */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+      /** @description The pre recorded job doesn't exist or has been deleted */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotFoundErrorResponse'];
+        };
+      };
+    };
+  };
+  PreRecordedController_deletePreRecordedJob_v2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id of the pre recorded job */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The pre recorded job has been successfully deleted */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description You don't have the permissions to delete this pre recorded job */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+      /** @description The pre recorded job is not in a deletable state */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ForbiddenErrorResponse'];
+        };
+      };
+      /** @description The pre recorded job doesn't exist or has been deleted */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotFoundErrorResponse'];
+        };
+      };
+    };
+  };
+  PreRecordedController_getAudio_v2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id of the pre recorded job */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The audio file used for this pre recorded job */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/octet-stream': File;
+        };
+      };
+      /** @description You don't have the permissions to access this pre recorded job or its audio file */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+      /** @description The pre recorded job or its audio file doesn't exist or has been deleted */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotFoundErrorResponse'];
+        };
+      };
+    };
+  };
+  TranscriptionController_list_v2: {
+    parameters: {
+      query?: {
+        /** @description The starting point for pagination. A value of 0 starts from the first item. */
+        offset?: number;
+        /** @description The maximum number of items to return. Useful for pagination and controlling data payload size. */
+        limit?: number;
+        /** @description Filter items relevant to a specific date in ISO format (YYYY-MM-DD). */
+        date?: string;
+        /** @description Include items that occurred before the specified date in ISO format. */
+        before_date?: string;
+        /** @description Filter for items after the specified date. Use with `before_date` for a range. Date in ISO format. */
+        after_date?: string;
+        /** @description Filter the list based on item status. Accepts multiple values from the predefined list. */
+        status?: ('queued' | 'processing' | 'done' | 'error')[];
+        custom_metadata?: {
+          [key: string]: unknown;
+        };
+        /** @description Filter the list based on the item type. Supports multiple values from the predefined list. */
+        kind?: ('pre-recorded' | 'live')[];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description A list of transcription jobs matching the parameters. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListTranscriptionResponse'];
+        };
+      };
+      /** @description You don't have the permissions to access transcription jobs */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+    };
+  };
+  TranscriptionController_initPreRecordedJob_v2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InitTranscriptionRequest'];
+      };
+    };
+    responses: {
+      /** @description The transcription job has been initiated */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InitPreRecordedTranscriptionResponse'];
+        };
+      };
+      /** @description Something is wrong with the request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BadRequestErrorResponse'];
+        };
+      };
+      /** @description You don't have the permissions to initiate a new transcription job */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+      /** @description The parameters you gave are incorrect */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnprocessableEntityErrorResponse'];
+        };
+      };
+    };
+  };
+  TranscriptionController_getTranscript_v2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id of the transcription job */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The transcription job's metadata */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json':
+            | components['schemas']['PreRecordedResponse']
+            | components['schemas']['StreamingResponse'];
+        };
+      };
+      /** @description You don't have the permissions to access the transcription job */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+      /** @description The transcription job doesn't exist or has been deleted */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotFoundErrorResponse'];
+        };
+      };
+    };
+  };
+  TranscriptionController_deleteTranscript_v2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id of the transcription job */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The transcription job has been successfully deleted */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description You don't have the permissions to delete this transcription job */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+      /** @description The transcription job is not in a deletable state */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ForbiddenErrorResponse'];
+        };
+      };
+      /** @description The transcription job doesn't exist or has been deleted */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotFoundErrorResponse'];
+        };
+      };
+    };
+  };
+  TranscriptionController_getAudio_v2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id of the transcription job */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The audio file used for this transcription job */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/octet-stream': File;
+        };
+      };
+      /** @description You don't have the permissions to access this transcription job or its audio file */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+      /** @description The transcription job or its audio file doesn't exist or has been deleted */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotFoundErrorResponse'];
         };
       };
     };
@@ -3490,236 +4017,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
-      };
-    };
-  };
-  TranscriptionController_list_v2: {
-    parameters: {
-      query?: {
-        /** @description The starting point for pagination. A value of 0 starts from the first item. */
-        offset?: number;
-        /** @description The maximum number of items to return. Useful for pagination and controlling data payload size. */
-        limit?: number;
-        /** @description Filter items relevant to a specific date in ISO format (YYYY-MM-DD). */
-        date?: string;
-        /** @description Include items that occurred before the specified date in ISO format. */
-        before_date?: string;
-        /** @description Filter for items after the specified date. Use with `before_date` for a range. Date in ISO format. */
-        after_date?: string;
-        /** @description Filter the list based on item status. Accepts multiple values from the predefined list. */
-        status?: ('queued' | 'processing' | 'done' | 'error')[];
-        custom_metadata?: {
-          [key: string]: unknown;
-        };
-        /** @description Filter the list based on the item type. Supports multiple values from the predefined list. */
-        kind?: ('pre-recorded' | 'live')[];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description A list of transcription jobs matching the parameters. */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ListTranscriptionResponse'];
-        };
-      };
-      /** @description You don't have the permissions to access transcription jobs */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnauthorizedErrorResponse'];
-        };
-      };
-    };
-  };
-  TranscriptionController_initPreRecordedJob_v2: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['InitTranscriptionRequest'];
-      };
-    };
-    responses: {
-      /** @description The transcription job has been initiated */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['InitPreRecordedTranscriptionResponse'];
-        };
-      };
-      /** @description Something is wrong with the request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BadRequestErrorResponse'];
-        };
-      };
-      /** @description You don't have the permissions to initiate a new transcription job */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnauthorizedErrorResponse'];
-        };
-      };
-      /** @description The parameters you gave are incorrect */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnprocessableEntityErrorResponse'];
-        };
-      };
-    };
-  };
-  TranscriptionController_getTranscript_v2: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Id of the transcription job */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The transcription job's metadata */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json':
-            | components['schemas']['PreRecordedResponse']
-            | components['schemas']['StreamingResponse'];
-        };
-      };
-      /** @description You don't have the permissions to access the transcription job */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnauthorizedErrorResponse'];
-        };
-      };
-      /** @description The transcription job doesn't exist or has been deleted */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['NotFoundErrorResponse'];
-        };
-      };
-    };
-  };
-  TranscriptionController_deleteTranscript_v2: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Id of the transcription job */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The transcription job has been successfully deleted */
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description You don't have the permissions to delete this transcription job */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnauthorizedErrorResponse'];
-        };
-      };
-      /** @description The transcription job is not in a deletable state */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ForbiddenErrorResponse'];
-        };
-      };
-      /** @description The transcription job doesn't exist or has been deleted */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['NotFoundErrorResponse'];
-        };
-      };
-    };
-  };
-  TranscriptionController_getAudio_v2: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Id of the transcription job */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The audio file used for this transcription job */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/octet-stream': File;
-        };
-      };
-      /** @description You don't have the permissions to access this transcription job or its audio file */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnauthorizedErrorResponse'];
-        };
-      };
-      /** @description The transcription job or its audio file doesn't exist or has been deleted */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['NotFoundErrorResponse'];
-        };
       };
     };
   };
@@ -4016,232 +4313,6 @@ export interface operations {
       };
     };
   };
-  PreRecordedController_getPreRecordedJobs_v2: {
-    parameters: {
-      query?: {
-        /** @description The starting point for pagination. A value of 0 starts from the first item. */
-        offset?: number;
-        /** @description The maximum number of items to return. Useful for pagination and controlling data payload size. */
-        limit?: number;
-        /** @description Filter items relevant to a specific date in ISO format (YYYY-MM-DD). */
-        date?: string;
-        /** @description Include items that occurred before the specified date in ISO format. */
-        before_date?: string;
-        /** @description Filter for items after the specified date. Use with `before_date` for a range. Date in ISO format. */
-        after_date?: string;
-        /** @description Filter the list based on item status. Accepts multiple values from the predefined list. */
-        status?: ('queued' | 'processing' | 'done' | 'error')[];
-        custom_metadata?: {
-          [key: string]: unknown;
-        };
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description A list of pre recorded jobs matching the parameters. */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ListPreRecordedResponse'];
-        };
-      };
-      /** @description You don't have the permissions to access pre recorded jobs */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnauthorizedErrorResponse'];
-        };
-      };
-    };
-  };
-  PreRecordedController_initPreRecordedJob_v2: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['InitTranscriptionRequest'];
-      };
-    };
-    responses: {
-      /** @description The pre recorded job has been initiated */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['InitPreRecordedTranscriptionResponse'];
-        };
-      };
-      /** @description Something is wrong with the request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BadRequestErrorResponse'];
-        };
-      };
-      /** @description You don't have the permissions to initiate a new pre recorded job */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnauthorizedErrorResponse'];
-        };
-      };
-      /** @description The parameters you gave are incorrect */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnprocessableEntityErrorResponse'];
-        };
-      };
-    };
-  };
-  PreRecordedController_getPreRecordedJob_v2: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Id of the pre recorded job */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The pre recorded job's metadata */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PreRecordedResponse'];
-        };
-      };
-      /** @description You don't have the permissions to access the pre recorded job */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnauthorizedErrorResponse'];
-        };
-      };
-      /** @description The pre recorded job doesn't exist or has been deleted */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['NotFoundErrorResponse'];
-        };
-      };
-    };
-  };
-  PreRecordedController_deletePreRecordedJob_v2: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Id of the pre recorded job */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The pre recorded job has been successfully deleted */
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description You don't have the permissions to delete this pre recorded job */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnauthorizedErrorResponse'];
-        };
-      };
-      /** @description The pre recorded job is not in a deletable state */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ForbiddenErrorResponse'];
-        };
-      };
-      /** @description The pre recorded job doesn't exist or has been deleted */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['NotFoundErrorResponse'];
-        };
-      };
-    };
-  };
-  PreRecordedController_getAudio_v2: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Id of the pre recorded job */
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The audio file used for this pre recorded job */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/octet-stream': File;
-        };
-      };
-      /** @description You don't have the permissions to access this pre recorded job or its audio file */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['UnauthorizedErrorResponse'];
-        };
-      };
-      /** @description The pre recorded job or its audio file doesn't exist or has been deleted */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['NotFoundErrorResponse'];
-        };
-      };
-    };
-  };
   StreamingController_getStreamingJobs_v2: {
     parameters: {
       query?: {
@@ -4426,6 +4497,67 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['NotFoundErrorResponse'];
+        };
+      };
+    };
+  };
+  StreamingController_patchRequestParams_v2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Id of the live job */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PatchRequestParamsDTO'];
+      };
+    };
+    responses: {
+      /** @description Successfully patched the job */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Something is wrong with the request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BadRequestErrorResponse'];
+        };
+      };
+      /** @description You don't have the permissions to update the job */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnauthorizedErrorResponse'];
+        };
+      };
+      /** @description The live job doesn't exist or has been deleted */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotFoundErrorResponse'];
+        };
+      };
+      /** @description The post_request_metadata parameter must be a json object no longer that 100kb */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PayloadTooLargeErrorResponse'];
         };
       };
     };

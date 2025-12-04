@@ -41,7 +41,7 @@
     }
 
     try {
-      await client.startTranscription(sessionId, audioSource.playbackSpeed);
+      await client.startTranscription(sessionId);
     } catch (error) {
       console.error('Failed to start transcription:', error);
 
