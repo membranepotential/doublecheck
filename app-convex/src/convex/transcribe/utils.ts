@@ -84,7 +84,12 @@ export async function listRunning(ctx: QueryCtx, user: string) {
   return await ctx.db
     .query('transcriptions')
     .withIndex('by_user', (q) => q.eq('user', user))
-    .filter((q) => q.eq(q.field('completedAt'), undefined))
+    .filter((q) =>
+      q.and(
+        q.eq(q.field('completedAt'), undefined),
+        q.neq(q.field('gladiaId'), undefined),
+      ),
+    )
     .collect();
 }
 

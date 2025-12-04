@@ -163,6 +163,9 @@ export const watchRemainingCredits = internalMutation({
 
     if (runtime >= balance) {
       // Stop running transcriptions
+      console.debug(
+        `Runtime ${runtime.toFixed(3)} >= balance ${balance.toFixed(3)}, stopping transcriptions`,
+      );
       const running = await listRunningTranscriptions(ctx, user);
       await Promise.all(
         running.map((transcription) =>
