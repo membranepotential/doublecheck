@@ -17,10 +17,12 @@
   let email = $state('');
   let password = $state('');
   let isSubmitting = $state(false);
+  let error = $state('');
 
   // Handle form submission
   async function handlePasswordSubmit(event: Event) {
     event.preventDefault();
+    error = '';
 
     if (isSubmitting) return;
     isSubmitting = true;
@@ -34,7 +36,7 @@
               modals.close({ success: true, action: 'signIn' });
             },
             onError: (ctx) => {
-              alert(ctx.error.message);
+              error = ctx.error.message;
             },
           },
         );
@@ -46,13 +48,14 @@
               modals.close({ success: true, action: 'signUp' });
             },
             onError: (ctx) => {
-              alert(ctx.error.message);
+              error = ctx.error.message;
             },
           },
         );
       }
-    } catch (error) {
-      console.error('Authentication error:', error);
+    } catch (err) {
+      error = 'An unexpected error occurred';
+      console.error('Authentication error:', err);
     } finally {
       isSubmitting = false;
     }
@@ -65,6 +68,7 @@
     name = '';
     email = '';
     password = '';
+    error = '';
   }
 
   // Handle cancel
@@ -75,7 +79,11 @@
 
 <Modal title={showSignIn ? 'Sign In' : 'Sign Up'} onClose={handleCancel}>
   <div>
-    <form onsubmit={handlePasswordSubmit} class="space-y-4" autocomplete="on">
+    <form
+      onsubmit={handlePasswordSubmit}
+      class="flex flex-col gap-4"
+      autocomplete="on"
+    >
       {#if !showSignIn}
         <Input
           bind:value={name}
@@ -113,7 +121,17 @@
         required
       />
 
-      <Button type="submit" disabled={isSubmitting} class="w-full mt-4">
+      <div
+        class="w-full text-red-400 text-sm font-family-afacad overflow-hidden transition-all duration-300 ease-in-out"
+        class:max-h-0={error === ''}
+        class:opacity-0={error === ''}
+        class:max-h-20={error !== ''}
+        class:opacity-100={error !== ''}
+      >
+        {error}
+      </div>
+
+      <Button type="submit" disabled={isSubmitting} class="w-full">
         {#if isSubmitting}
           <span class="flex items center justify-center gap-2">
             <svg

@@ -29,9 +29,8 @@
     await modals.open('redeemCredits');
   }
 
-  function handleSettings() {
-    // TODO: Open settings modal/page
-    console.log('Settings clicked');
+  async function handleSettings() {
+    await modals.open('settingsModal');
   }
 </script>
 

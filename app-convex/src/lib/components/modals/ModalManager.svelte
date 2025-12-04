@@ -13,6 +13,7 @@
   import InsufficientCreditsModal from './InsufficientCreditsModal.svelte';
   import RedeemCreditsModal from './RedeemCreditsModal.svelte';
   import SessionWizardModal from './SessionWizardModal.svelte';
+  import SettingsModal from './SettingsModal.svelte';
   import ShareDialog from './ShareDialog.svelte';
 
   const state = $derived(modals.state);
@@ -30,6 +31,8 @@
   <InsufficientCreditsModal {...state.data} />
 {:else if state.type === 'redeemCredits'}
   <RedeemCreditsModal {...state.data} />
+{:else if state.type === 'settingsModal'}
+  <SettingsModal {...state.data} />
 {:else if state.type === 'shareDialog'}
   <ShareDialog {...state.data} />
 {/if}

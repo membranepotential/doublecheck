@@ -1,8 +1,10 @@
 <script lang="ts">
   import { authClient } from '$lib/auth-client';
+  import Button from '$lib/components/Button.svelte';
+  import { modals } from '$lib/modals.svelte';
+  import Input from './Input.svelte';
   import Modal from './Modal.svelte';
 
-  let isOpen = $state(false);
   let currentPassword = $state('');
   let newPassword = $state('');
   let confirmPassword = $state('');
@@ -10,17 +12,9 @@
   let isSubmitting = $state(false);
   let successMessage = $state('');
 
-  export function open() {
-    isOpen = true;
-  }
-
-  export function close() {
+  function close() {
     resetForm();
-    isOpen = false;
-  }
-
-  export function toggle() {
-    isOpen = !isOpen;
+    modals.close();
   }
 
   function resetForm() {
@@ -77,82 +71,93 @@
   }
 </script>
 
-{#if isOpen}
-  <Modal title="Settings" onClose={close}>
-    <form onsubmit={handleSubmit} class="space-y-4">
-      <div>
-        <label
-          for="current-password"
-          class="block text-sm font-family-afacad text-stone-300 mb-1"
-        >
-          Current Password
-        </label>
-        <input
-          id="current-password"
-          type="password"
-          bind:value={currentPassword}
-          class="w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded text-white font-family-afacad focus:outline-none focus:ring-2 focus:ring-stone-600"
-          disabled={isSubmitting}
-        />
+<Modal title="Settings" onClose={close}>
+  <div>
+    <form onsubmit={handleSubmit} class="flex flex-col gap-4" autocomplete="on">
+      <Input
+        bind:value={currentPassword}
+        id="current-password"
+        name="current-password"
+        type="password"
+        label="Current Password"
+        placeholder="Enter your current password"
+        autocomplete="current-password"
+        required
+        disabled={isSubmitting}
+        class="focus-first"
+      />
+
+      <Input
+        bind:value={newPassword}
+        id="new-password"
+        name="new-password"
+        type="password"
+        label="New Password"
+        placeholder="Enter your new password"
+        autocomplete="new-password"
+        required
+        disabled={isSubmitting}
+      />
+
+      <Input
+        bind:value={confirmPassword}
+        id="confirm-password"
+        name="confirm-password"
+        type="password"
+        label="Confirm New Password"
+        placeholder="Confirm your new password"
+        autocomplete="new-password"
+        required
+        disabled={isSubmitting}
+      />
+
+      <div
+        class="w-full text-red-400 text-sm font-family-afacad overflow-hidden transition-all duration-300 ease-in-out"
+        class:max-h-0={error === '' && successMessage === ''}
+        class:opacity-0={error === '' && successMessage === ''}
+        class:max-h-20={error !== '' || successMessage !== ''}
+        class:opacity-100={error !== '' || successMessage !== ''}
+      >
+        {#if error !== ''}
+          <span class="text-red-400">{error}</span>
+        {:else if successMessage !== ''}
+          <span class="text-green-400">{successMessage}</span>
+        {/if}
       </div>
 
-      <div>
-        <label
-          for="new-password"
-          class="block text-sm font-family-afacad text-stone-300 mb-1"
-        >
-          New Password
-        </label>
-        <input
-          id="new-password"
-          type="password"
-          bind:value={newPassword}
-          class="w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded text-white font-family-afacad focus:outline-none focus:ring-2 focus:ring-stone-600"
-          disabled={isSubmitting}
-        />
-      </div>
-
-      <div>
-        <label
-          for="confirm-password"
-          class="block text-sm font-family-afacad text-stone-300 mb-1"
-        >
-          Confirm New Password
-        </label>
-        <input
-          id="confirm-password"
-          type="password"
-          bind:value={confirmPassword}
-          class="w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded text-white font-family-afacad focus:outline-none focus:ring-2 focus:ring-stone-600"
-          disabled={isSubmitting}
-        />
-      </div>
-
-      {#if error}
-        <div class="text-red-400 text-sm font-family-afacad">{error}</div>
-      {/if}
-
-      {#if successMessage}
-        <div class="text-green-400 text-sm font-family-afacad">{successMessage}</div>
-      {/if}
-
-      <div class="flex gap-3 pt-2">
-        <button
+      <div class="flex gap-4">
+        <Button
           type="button"
           onclick={close}
-          class="flex-1 px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-300 font-family-afacad rounded transition-colors"
           disabled={isSubmitting}
+          secondary
+          class="flex-1"
         >
           Cancel
-        </button>
-        <button
-          type="submit"
-          class="flex-1 px-4 py-2 bg-white hover:bg-gray-100 text-black font-family-afacad font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? 'Changing...' : 'Change Password'}
-        </button>
+        </Button>
+        <Button type="submit" disabled={isSubmitting} class="flex-1">
+          {#if isSubmitting}
+            <span class="flex items-center justify-center gap-2">
+              <svg
+                class="w-4 h-4 animate-spin"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                />
+              </svg>
+              Changing...
+            </span>
+          {:else}
+            Change Password
+          {/if}
+        </Button>
       </div>
     </form>
-  </Modal>
-{/if}
+  </div>
+</Modal>

@@ -50,6 +50,7 @@ export interface ModalDataTypeMap {
   insufficientCredits: Record<string, never>;
   redeemCredits: Record<string, never>;
   shareDialog: ShareDialogProps;
+  settingsModal: Record<string, never>;
 }
 
 export type ModalType = keyof ModalDataTypeMap;
