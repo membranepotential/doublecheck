@@ -10,12 +10,12 @@
 
   let { statement }: Props = $props();
 
-  // State for copy confirmation overlays
+  // State for copy confirmation
   let messageCopied = $state(false);
   let linkCopied = $state(false);
 
   // Generate dynamic message based on statement status
-  let shareMessage = $derived(() => {
+  let shareMessage = $derived.by(() => {
     if (!statement?.check?.factual || !statement?.claim) return '';
 
     const status =
@@ -33,7 +33,7 @@
   });
 
   // Generate share link
-  let shareLink = $derived(() => {
+  let shareLink = $derived.by(() => {
     if (!statement?._id) return '';
     const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
 
@@ -48,143 +48,93 @@
 
       if (type === 'message') {
         messageCopied = true;
-        setTimeout(() => (messageCopied = false), 1000);
+        setTimeout(() => (messageCopied = false), 2000);
       } else {
         linkCopied = true;
-        setTimeout(() => (linkCopied = false), 1000);
+        setTimeout(() => (linkCopied = false), 2000);
       }
     } catch (error) {
       console.error('Failed to copy to clipboard:', error);
     }
   }
+
+  function handleClose() {
+    modals.close();
+  }
 </script>
 
-<Modal
-  title="Share this check"
-  contentClass="bg-app-card border border-[#313131] rounded-lg relative max-w-sm"
-  padding="pt-[24px] pb-[32px] px-[8px]"
-  titleClass="font-semibold text-offwhite px-4 text-[28px] tracking-[-0.84px] leading-[1.1] font-family-platypi"
-  onClose={() => modals.close()}
->
-  <div class="flex flex-col gap-[10px] items-start w-full px-4">
-    <!-- Content -->
-    <div class="flex gap-[20px] items-start w-full">
-      <div
-        class="flex flex-[1_0_0] flex-col gap-[10px] items-start justify-center min-h-0"
+<Modal title="Share this check" onClose={handleClose}>
+  <div class="space-y-4">
+    <!-- Message Section -->
+    <div>
+      <label
+        for="share-message"
+        class="block text-sm text-app-primary font-family-afacad mb-1"
       >
-        <div
-          class="flex flex-col gap-[24px] items-start w-full overflow-hidden"
+        Message
+      </label>
+      <div class="relative">
+        <textarea
+          id="share-message"
+          readonly
+          value={shareMessage}
+          onclick={() => copyToClipboard(shareMessage, 'message')}
+          class="w-full bg-offwhite border border-darkgray text-black text-sm px-3 py-2 font-family-afacad rounded cursor-pointer resize-none"
+          rows="3"
+        ></textarea>
+        <button
+          onclick={() => copyToClipboard(shareMessage, 'message')}
+          class="absolute top-2 right-2 size-5 hover:opacity-80 transition-opacity"
+          aria-label="Copy message"
         >
-          <!-- Message Section -->
-          <div
-            class="flex flex-col gap-[8px] items-start w-full overflow-hidden"
-          >
-            <div
-              class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-pre-wrap overflow-hidden text-ellipsis leading-[14px] font-family-outfit"
-            >
-              MESSAGE
-            </div>
-            <div
-              class="bg-[#353535] flex gap-[4px] items-start p-[10px] rounded-[8px] max-w-[360px] overflow-hidden relative"
-            >
-              <div
-                class="flex flex-[1_0_0] gap-[2px] items-center min-h-0 overflow-hidden"
-              >
-                <div
-                  class="font-normal text-[#b2b2b2] text-[14px] leading-[20px] w-full whitespace-pre-wrap flex-[1_0_0] min-h-0 overlow-hidden text-ellipsis font-family-outfit"
-                >
-                  {shareMessage()}
-                </div>
-              </div>
-              <button
-                onclick={() => copyToClipboard(shareMessage(), 'message')}
-                class="size-[19px] hover:opacity-80 transition-opacity"
-                aria-label="Copy message"
-              >
-                <img
-                  src="/assets/copy-icon.svg"
-                  alt="Copy"
-                  class="block max-w-none size-full"
-                />
-              </button>
-
-              <!-- Copy Confirmation Overlay for Message -->
-              {#if messageCopied}
-                <div
-                  class="absolute inset-0 bg-[#353535] rounded-[8px] flex items-center justify-center animate-fade-in"
-                >
-                  <div
-                    class="font-medium text-confirmed text-[14px] font-family-outfit"
-                  >
-                    Copied to clipboard
-                  </div>
-                </div>
-              {/if}
-            </div>
-          </div>
-
-          <!-- Link Section -->
-          <div class="flex flex-col gap-[8px] items-start w-full">
-            <div
-              class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
-            >
-              LINK
-            </div>
-            <div
-              class="bg-[#353535] flex gap-[4px] items-start p-[10px] rounded-[8px] max-w-[360px] overflow-hidden w-full relative"
-            >
-              <div
-                class="flex flex-[1_0_0] gap-[2px] items-center min-h-0 w-full overflow-hidden"
-              >
-                <div
-                  class="font-normal text-[#b2b2b2] text-[16px] leading-[20px] whitespace-pre-wrap flex-[1_0_0] min-h-0 overflow-hidden text-ellipsis font-family-outfit"
-                >
-                  {shareLink()}
-                </div>
-              </div>
-              <button
-                onclick={() => copyToClipboard(shareLink(), 'link')}
-                class="size-[19px] hover:opacity-80 transition-opacity"
-                aria-label="Copy link"
-              >
-                <img
-                  src="/assets/copy-icon.svg"
-                  alt="Copy"
-                  class="block max-w-none size-full"
-                />
-              </button>
-
-              <!-- Copy Confirmation Overlay for Link -->
-              {#if linkCopied}
-                <div
-                  class="absolute inset-0 bg-[#353535] rounded-[8px] flex items-center justify-center animate-fade-in"
-                >
-                  <div
-                    class="font-medium text-confirmed text-[14px] font-family-outfit"
-                  >
-                    Copied to clipboard
-                  </div>
-                </div>
-              {/if}
-            </div>
-          </div>
-        </div>
+          <img
+            src="/assets/copy-icon.svg"
+            alt="Copy"
+            class="block max-w-none size-full"
+          />
+        </button>
       </div>
+      {#if messageCopied}
+        <div class="text-green-400 text-sm font-family-afacad mt-1">
+          Copied to clipboard!
+        </div>
+      {/if}
+    </div>
+
+    <!-- Link Section -->
+    <div>
+      <label
+        for="share-link"
+        class="block text-sm text-app-primary font-family-afacad mb-1"
+      >
+        Link
+      </label>
+      <div class="relative">
+        <textarea
+          id="share-link"
+          readonly
+          value={shareLink}
+          onclick={() => copyToClipboard(shareLink, 'link')}
+          class="w-full bg-offwhite border border-darkgray text-black text-sm px-3 py-2 font-family-afacad rounded cursor-pointer resize-none"
+          rows="2"
+        ></textarea>
+        <button
+          onclick={() => copyToClipboard(shareLink, 'link')}
+          class="absolute top-2 right-2 size-5 hover:opacity-80 transition-opacity"
+          aria-label="Copy link"
+        >
+          <img
+            src="/assets/copy-icon.svg"
+            alt="Copy"
+            class="block max-w-none size-full"
+          />
+        </button>
+      </div>
+      {#if linkCopied}
+        <div class="text-green-400 text-sm font-family-afacad mt-1">
+          Copied to clipboard!
+        </div>
+      {/if}
     </div>
   </div>
 </Modal>
-
-<style>
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  .animate-fade-in {
-    animation: fade-in 0.2s ease-in-out;
-  }
-</style>
