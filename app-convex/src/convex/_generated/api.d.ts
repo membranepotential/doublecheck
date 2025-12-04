@@ -11,6 +11,7 @@
 import type * as agents_check from "../agents/check.js";
 import type * as agents_generate from "../agents/generate.js";
 import type * as agents_sessionNamer from "../agents/sessionNamer.js";
+import type * as agents_statementEditor from "../agents/statementEditor.js";
 import type * as agents_statementExtractor from "../agents/statementExtractor.js";
 import type * as auth from "../auth.js";
 import type * as caption from "../caption.js";
@@ -39,6 +40,7 @@ declare const fullApi: ApiFromModules<{
   "agents/check": typeof agents_check;
   "agents/generate": typeof agents_generate;
   "agents/sessionNamer": typeof agents_sessionNamer;
+  "agents/statementEditor": typeof agents_statementEditor;
   "agents/statementExtractor": typeof agents_statementExtractor;
   auth: typeof auth;
   caption: typeof caption;

@@ -77,6 +77,7 @@ export const statementSchema = {
   topic: v.string(),
   claim: v.string(),
   before: v.optional(v.number()),
+  top: v.optional(v.boolean()),
   check: v.optional(v.object(factCheckSchema)),
 };
 

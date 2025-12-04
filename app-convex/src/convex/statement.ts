@@ -7,15 +7,16 @@ import {
   query,
   type MutationCtx,
 } from './_generated/server';
+
+import { scheduleEditing } from './agents/statementEditor';
 import { factCheckSchema } from './schema';
-import { scheduleFactCheck } from './agents/check';
 
 async function create(
   ctx: MutationCtx,
   session: Id<'sessions'>,
   { topic, claim, before }: { topic: string; claim: string; before: number },
 ) {
-  const statementId = await ctx.db.insert('statements', {
+  return await ctx.db.insert('statements', {
     session,
     topic,
     claim,
@@ -42,6 +43,9 @@ export const createMany = internalMutation({
         create(ctx, session, { topic, claim, before }),
       ),
     );
+
+    // Trigger the statement improver
+    await scheduleEditing(ctx, session);
   },
 });
 
