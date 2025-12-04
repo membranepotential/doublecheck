@@ -43,11 +43,15 @@
           <div class="text-center">
             <div class="flex items-center justify-center gap-2 mb-1">
               <div class="w-3 h-3 rounded-full bg-green-600"></div>
-              <div class="text-2xl font-family-geist font-semibold text-green-400">
+              <div
+                class="text-2xl font-family-geist font-semibold text-green-400"
+              >
                 {confirmedCount}
               </div>
             </div>
-            <div class="font-family-afacad text-gray-400 text-sm">Confirmed</div>
+            <div class="font-family-afacad text-gray-400 text-sm">
+              Confirmed
+            </div>
           </div>
         {/if}
 
@@ -56,7 +60,9 @@
           <div class="text-center">
             <div class="flex items-center justify-center gap-2 mb-1">
               <div class="w-3 h-3 rounded-full bg-red-600"></div>
-              <div class="text-2xl font-family-geist font-semibold text-red-400">
+              <div
+                class="text-2xl font-family-geist font-semibold text-red-400"
+              >
                 {refutedCount}
               </div>
             </div>
@@ -69,11 +75,15 @@
           <div class="text-center">
             <div class="flex items-center justify-center gap-2 mb-1">
               <div class="w-3 h-3 rounded-full bg-yellow-600"></div>
-              <div class="text-2xl font-family-geist font-semibold text-yellow-400">
+              <div
+                class="text-2xl font-family-geist font-semibold text-yellow-400"
+              >
                 {inconclusiveCount}
               </div>
             </div>
-            <div class="font-family-afacad text-gray-400 text-sm">Inconclusive</div>
+            <div class="font-family-afacad text-gray-400 text-sm">
+              Inconclusive
+            </div>
           </div>
         {/if}
 
@@ -82,11 +92,15 @@
           <div class="text-center">
             <div class="flex items-center justify-center gap-2 mb-1">
               <div class="w-3 h-3 rounded-full bg-gray-400 animate-pulse"></div>
-              <div class="text-2xl font-family-geist font-semibold text-gray-400">
+              <div
+                class="text-2xl font-family-geist font-semibold text-gray-400"
+              >
                 {processingChecks}
               </div>
             </div>
-            <div class="font-family-afacad text-gray-400 text-sm">Processing</div>
+            <div class="font-family-afacad text-gray-400 text-sm">
+              Processing
+            </div>
           </div>
         {/if}
       </div>

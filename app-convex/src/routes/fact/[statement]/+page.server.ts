@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ params }) => {
     }
 
     return { statement };
-  } catch (e) {
+  } catch {
     error(404, 'Statement not found');
   }
 };

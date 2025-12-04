@@ -1,79 +1,45 @@
 <script lang="ts">
+  import Header from '$lib/components/Header.svelte';
   import OpenGraphHead from '$lib/components/fact/OpenGraphHead.svelte';
-  import StatusBadge from '$lib/components/StatusBadge.svelte';
+  import FactHeaderActions from '$lib/components/fact/FactHeaderActions.svelte';
+  import StatementSection from '$lib/components/fact/StatementSection.svelte';
+  import SummarySection from '$lib/components/fact/SummarySection.svelte';
+  import SourcesList from '$lib/components/fact/SourcesList.svelte';
+  import PopularChecksSection from '$lib/components/fact/PopularChecksSection.svelte';
   import type { PageProps } from './$types';
 
   const { data }: PageProps = $props();
   const statement = $derived(data.statement);
 
-  // TODO: Create example statements
-
-  // TODO: Fix icons and layout
-
-  // Helper function to get source corroboration styling
-  function getSourceStyling(corroboration: string) {
-    switch (corroboration) {
-      case 'confirms':
-        return {
-          bgColor: 'bg-confirmed',
-          icon: '/assets/check-green.svg',
-        };
-      case 'refutes':
-        return {
-          bgColor: 'bg-refuted',
-          icon: '/assets/cross-red.svg',
-        };
-      case 'uncertain':
-        return {
-          bgColor: 'bg-uncertain',
-          icon: '?',
-        };
-      default:
-        return {
-          bgColor: 'bg-gray-500',
-          icon: '?',
-        };
-    }
-  }
-
-  // Helper function to extract domain from URL
-  function getDomain(url: string) {
-    try {
-      return new URL(url).hostname;
-    } catch {
-      return url;
-    }
-  }
-
   // Sample data for popular checks
   const popularChecks = [
     {
-      status: 'confirmed',
+      status: 'confirmed' as const,
       text: '"The FTC was given the authority to police mergers and monopolies."',
       icon: '/assets/check-circle-green.svg',
     },
     {
-      status: 'refuted',
+      status: 'refuted' as const,
       text: '"The Federal Trade Commission was created against the backdrop of the robber barons and the industrial trusts."',
       icon: '/assets/cross-circle-red.svg',
     },
     {
-      status: 'confirmed',
+      status: 'confirmed' as const,
       text: '"The Federal Trade Commission was created in 1914."',
       icon: '/assets/check-circle-green.svg',
     },
     {
-      status: 'confirmed',
+      status: 'confirmed' as const,
       text: '"The Federal Trade Commission was created against the backdrop of the robber barons and the industrial trusts."',
       icon: '/assets/check-circle-green.svg',
     },
     {
-      status: 'refuted',
+      status: 'refuted' as const,
       text: '"The FTC was given the authority to police mergers and monopolies."',
       icon: '/assets/cross-circle-red.svg',
     },
     {
-      status: 'confirmed',
+      status: 'confirmed' as const,
       text: '"The FTC was given the authority to police mergers and monopolies."',
       icon: '/assets/check-circle-green.svg',
     },
@@ -82,602 +48,37 @@
 
 <OpenGraphHead {statement} />
 
-<!-- Mobile Layout -->
-<div
-  class="lg:hidden bg-app-bg flex flex-col gap-[10px] items-start justify-end size-full"
->
-  <div
-    class="bg-app-bg flex flex-[1_0_0] flex-col gap-[10px] items-start min-h-0 p-[10px] max-w-[600px] mx-auto"
-  >
-    <div class="flex flex-col gap-[16px] items-start w-full">
-      <div
-        class="flex flex-col gap-[10px] h-[320px] items-start justify-between px-[16px] py-[10px] rounded-[4px] w-full"
-      >
-        <div class="flex items-center justify-between w-full">
-          <div class="h-[13.194px] w-[128.679px]">
-            <a href="/" aria-label="Return to home page">
-              <img
-                src="/assets/logo-mobile.svg"
-                alt="DoubleCheck logo"
-                class="block max-w-none size-full"
-              />
-            </a>
-          </div>
-          <div
-            class="bg-white flex gap-[2px] items-center justify-center px-[10px] py-0 rounded-[20px]"
-          >
-            <div class="flex">
-              <div class="flex-none rotate-[0.473deg]">
-                <a
-                  href="/"
-                  class="font-medium text-charcoal text-[16px] whitespace-nowrap leading-[14px] hover:opacity-80 transition-opacity font-family-outfit"
-                  aria-label="Return to home page"
-                >
-                  What is this?
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="flex gap-[10px] h-[217px] items-end w-full">
-          <div
-            class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
-          >
-            <div class="flex gap-[4px] h-[32px] items-center w-full">
-              <div class="flex gap-[2px] items-center">
-                <div
-                  class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
-                >
-                  STATEMENT CHECK
-                </div>
-              </div>
-            </div>
-            <div
-              class="font-semibold text-offwhite text-[28px] tracking-[-0.72px] w-full leading-[120%] whitespace-pre-wrap font-family-platypi"
-            >
-              "{statement?.claim || 'Loading statement...'}"
-            </div>
-            <div class="flex gap-[4px] items-center justify-between w-full">
-              <StatusBadge status={statement?.check?.factual || 'processing'} />
-            </div>
-          </div>
-        </div>
-      </div>
+<div class="flex flex-col min-h-screen w-full">
+  <!-- Shared Header -->
+  <Header>
+    <FactHeaderActions />
+  </Header>
 
-      {#if statement?.check?.conclusion}
-        <div class="flex flex-col gap-[10px] items-start px-[10px] py-0 w-full">
-          <div
-            class="bg-app-card flex flex-col gap-[10px] items-start px-[16px] py-[10px] rounded-[4px] w-full"
-          >
-            <div class="flex gap-[10px] items-start w-full">
-              <div
-                class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
-              >
-                <div class="flex gap-[17px] h-[26px] items-center w-full">
-                  <div class="flex gap-[2px] h-[14px] items-center">
-                    <div class="size-[16px]">
-                      <img
-                        src="/assets/summary-icon.svg"
-                        alt="Summary icon"
-                        class="block max-w-none size-full"
-                      />
-                    </div>
-                    <div
-                      class="font-normal text-gray text-[16px] whitespace-nowrap leading-[14px] font-family-afacad"
-                    >
-                      Summary
-                    </div>
-                  </div>
-                </div>
-                <div
-                  class="font-normal text-lightgray text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
-                >
-                  {statement.check.conclusion}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      {/if}
-
-      {#if statement?.check?.sources && statement.check.sources.length > 0}
-        <div class="flex gap-[16px] items-start px-[10px] py-0 w-full">
-          <div
-            class="flex flex-[1_0_0] flex-col gap-[16px] items-start min-h-0"
-          >
-            <div class="flex gap-[4px] h-[32px] items-center w-full">
-              <div class="flex gap-[8px] items-center">
-                <div class="h-[12.5px] w-[9px]">
-                  <img
-                    src="/assets/sources-icon.svg"
-                    alt="Sources vector"
-                    class="block max-w-none size-full"
-                  />
-                </div>
-                <div
-                  class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
-                >
-                  SOURCES ({statement.check.sources.length})
-                </div>
-              </div>
-            </div>
-            <div class="flex flex-col gap-[10px] items-start w-full">
-              {#each statement.check.sources as source, index (index)}
-                {@const sourceStyling = getSourceStyling(source.corroboration)}
-                <div
-                  class="flex flex-col gap-[16px] items-start justify-center w-full"
-                >
-                  <div
-                    class="bg-app-card flex flex-col gap-[10px] items-start overflow-clip px-[16px] py-[10px] rounded-[4px] w-full"
-                  >
-                    <div class="flex gap-[10px] items-start w-full">
-                      <div
-                        class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
-                      >
-                        <div class="flex items-start w-full">
-                          <div
-                            class="flex flex-[1_0_0] flex-col items-start min-h-0"
-                          >
-                            <div
-                              class="flex gap-[8px] h-[34px] items-center w-full"
-                            >
-                              <div
-                                class="{sourceStyling.bgColor} flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
-                              >
-                                <div class="mr-[-3px] size-[13px]">
-                                  <img
-                                    src={sourceStyling.icon}
-                                    alt="Status icon"
-                                    class="block max-w-none size-full"
-                                  />
-                                </div>
-                              </div>
-                              <div
-                                class="font-semibold text-white text-[18px] whitespace-nowrap leading-[1.5] font-family-outfit"
-                              >
-                                {getDomain(source.url)}
-                              </div>
-                              <div class="size-[14px]">
-                                <a
-                                  href={source.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  class="block hover:opacity-80 transition-opacity"
-                                  aria-label="Open source link"
-                                >
-                                  <!-- <img
-                                    src="/assets/external-link.svg"
-                                    alt="External link"
-                                    class="block max-w-none size-full"
-                                  /> -->
-                                </a>
-                              </div>
-                            </div>
-                            <div
-                              class="font-normal text-lightgray text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
-                            >
-                              {source.summary}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              {/each}
-            </div>
-          </div>
-        </div>
-      {/if}
-
-      <div
-        class="flex flex-col gap-[16px] items-start px-[10px] py-[40px] w-full"
-      >
-        <div class="flex flex-col gap-[16px] items-start w-full">
-          <div
-            class="flex flex-col gap-[16px] items-start justify-center w-full"
-          >
-            <div class="flex flex-col gap-[10px] items-start w-full">
-              <div
-                class="font-semibold text-offwhite text-[24px] text-center tracking-[-0.72px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
-              >
-                Other popular checks
-              </div>
-            </div>
-            <div
-              class="flex flex-col gap-[10px] items-start justify-center w-full"
-            >
-              {#each popularChecks.slice(0, 3) as check, index (index)}
-                <div
-                  class="bg-app-card flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
-                >
-                  <div class="flex gap-[10px] items-start w-full">
-                    <div
-                      class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
-                    >
-                      <div class="flex flex-col gap-[8px] items-start w-full">
-                        <div
-                          class="flex gap-[4px] h-[23px] items-center w-full"
-                        >
-                          <div class="flex gap-[2px] items-center">
-                            <div
-                              class="bg-transparent flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
-                            >
-                              <div class="mr-[-3px] size-[13px]">
-                                <img
-                                  src="/assets/check-circle-green.svg"
-                                  alt="Status icon"
-                                  class="block max-w-none size-full"
-                                />
-                              </div>
-                            </div>
-                            <div
-                              class="font-normal text-[#989898] text-[14px] w-[71px] leading-[20px] whitespace-pre-wrap font-family-outfit"
-                            >
-                              {check.status === 'confirmed'
-                                ? 'Confirmed'
-                                : 'Refuted'}
-                            </div>
-                          </div>
-                        </div>
-                        <div class="flex items-start w-full">
-                          <div
-                            class="flex flex-[1_0_0] flex-col items-start min-h-0"
-                          >
-                            <div
-                              class="font-semibold text-offwhite text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
-                            >
-                              {check.text}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              {/each}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Desktop Layout -->
-<div
-  class="hidden lg:flex bg-app-bg flex flex-col gap-[10px] items-center justify-center pl-[73px] pr-[160px] py-0 size-full"
->
-  <div
-    class="bg-app-bg flex flex-[1_0_0] flex-col gap-[10px] justify-center items-center min-h-0 p-[10px] w-full max-w-[1400px]"
-  >
+  <!-- Main Content -->
+  <main class="flex-1 px-[10px] lg:px-[73px] py-[10px] w-full mx-auto">
+    <!-- Statement + Summary (side-by-side on desktop) -->
     <div
-      class="flex flex-[1_0_0] flex-col gap-[16px] items-start min-h-0 w-full"
+      class="flex flex-col lg:flex-row gap-[16px] lg:gap-[40px] items-start lg:items-start min-h-[320px] lg:min-h-[50vh] my-0 lg:my-12"
     >
-      <div class="flex items-center justify-between px-0 py-[10px] w-full">
-        <div class="h-[17.777px] w-[173.379px]">
-          <a href="/" aria-label="Return to home page">
-            <img
-              src="/assets/logo-desktop.svg"
-              alt="DoubleCheck logo"
-              class="block max-w-none size-full"
-            />
-          </a>
-        </div>
-        <div class="flex flex-row items-center self-stretch">
-          <div class="flex gap-[8px] h-full items-center">
-            <div
-              class="bg-white flex gap-[2px] items-center justify-center py-1 px-[10px] py-0 rounded-[20px] size-full"
-            >
-              <div
-                class="flex h-[calc(1px*((var(--transform-inner-width)*0.008250601589679718)+(var(--transform-inner-height)*0.9999659657478333)))] items-center justify-center w-[calc(1px*((var(--transform-inner-height)*0.008250601589679718)+(var(--transform-inner-width)*0.9999659657478333)))]"
-              >
-                <div class="flex-none rotate-[0.473deg]">
-                  <a
-                    href="/"
-                    class="font-medium text-charcoal text-[16px] whitespace-nowrap leading-[14px] hover:opacity-80 transition-opacity font-family-outfit"
-                    aria-label="Return to home page"
-                  >
-                    What is this?
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <!-- Statement (left) -->
+      <div class="w-full lg:w-3/5 lg:flex-1 lg:pr-[24px]">
+        <StatementSection {statement} />
       </div>
 
-      <div
-        class="flex gap-[16px] h-[526px] min-h-[50vh] items-center my-12 justify-center w-full"
-      >
-        <div
-          class="flex flex-[1_0_0] flex-col gap-[20px] h-full items-start justify-center min-h-0 pl-0 pr-[40px] py-0"
-        >
-          <div
-            class="flex flex-[1_0_0] flex-col gap-[20px] items-start justify-center min-h-0 w-full"
-          >
-            <div class="flex gap-[4px] h-[23px] items-center w-full">
-              <div class="flex gap-[2px] items-center">
-                <div
-                  class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
-                >
-                  STATEMENT CHECK
-                </div>
-              </div>
-            </div>
-            <div
-              class="font-semibold text-offwhite text-[60px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
-            >
-              "{statement?.claim || 'Loading statement...'}"
-            </div>
-            <div class="flex gap-[4px] items-center justify-between w-full">
-              <StatusBadge status={statement?.check?.factual || 'processing'} />
-            </div>
-          </div>
-        </div>
-        {#if statement?.check?.conclusion}
-          <div
-            class=" flex flex-col gap-[10px] items-start px-[16px] py-[10px] rounded-[4px] min-w-[420px] max-w-[25vw]"
-          >
-            <div
-              class="font-normal flex text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
-            >
-              <div class="size-[16px]">
-                <img
-                  src="/assets/summary-icon-large.svg"
-                  alt="Summary icon"
-                  class="block max-w-none size-full mr-6"
-                />
-              </div>
-              <span class="ml-2">SUMMARY</span>
-            </div>
-
-            <div
-              class="flex bg-app-card gap-[10px] items-start w-full p-6 pt-3"
-            >
-              <div
-                class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
-              >
-                <div class="flex gap-[17px] my-2 items-center w-full">
-                  <!-- <div class="flex gap-[2px] items-center ">
-                    
-                    <div
-                      class="font-normal text-[#f8f8f8] text-[20px] ml-2 whitespace-nowrap leading-[150%] font-family-afacad"
-                    >
-                      Summary
-                    </div>
-                  </div> -->
-                </div>
-                <div
-                  class="font-light text-lightgray text-[18px] w-full leading-[1.8] whitespace-pre-wrap font-family-outfit"
-                >
-                  {statement.check.conclusion}
-                </div>
-              </div>
-            </div>
-          </div>
-        {/if}
-      </div>
-
-      {#if statement?.check?.sources && statement.check.sources.length > 0}
-        <div class="flex gap-[16px] my-16 items-start w-full">
-          <div
-            class="flex flex-[1_0_0] flex-col gap-[16px] items-start min-h-0"
-          >
-            <div class="flex gap-[4px] h-[32px] items-center w-full">
-              <div class="flex gap-[8px] items-center">
-                <div class="h-[12.5px] w-[9px]">
-                  <img
-                    src="/assets/sources-icon.svg"
-                    alt="Sources vector"
-                    class="block max-w-none size-full"
-                  />
-                </div>
-                <div
-                  class="font-normal text-gray text-[12px] tracking-[2.4px] whitespace-nowrap leading-[14px] font-family-outfit"
-                >
-                  SOURCES ({statement.check.sources.length})
-                </div>
-              </div>
-            </div>
-            <div class="flex gap-[10px] items-start w-full">
-              {#each statement.check.sources.slice(0, 5) as source, index (index)}
-                {@const sourceStyling = getSourceStyling(source.corroboration)}
-                <div
-                  class="flex flex-[1_0_0] flex-col gap-[16px] items-start justify-center min-h-0"
-                >
-                  <div
-                    class="bg-app-card flex flex-col gap-[10px] items-start overflow-clip px-[16px] py-[10px] rounded-[10px] w-full"
-                  >
-                    <div class="flex gap-[10px] items-start w-full px-2 py-2">
-                      <div
-                        class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
-                      >
-                        <div class="flex items-start w-full">
-                          <div
-                            class="flex flex-[1_0_0] flex-col items-start min-h-0"
-                          >
-                            <div
-                              class="flex gap-[8px] h-[40px] items-center w-full"
-                            >
-                              <div
-                                class="{sourceStyling.bgColor} flex items-center justify-center rounded-[2px] size-[28px]"
-                              >
-                                <div class=" h-[20px] w-[22px]">
-                                  <img
-                                    src={sourceStyling.icon}
-                                    alt="Status icon"
-                                    class="block max-w-none object-contain size-full"
-                                  />
-                                </div>
-                              </div>
-                              <div
-                                class="font-medium text-white text-[24px] mb-1 ml-1 whitespace-nowrap leading-[1.5] font-family-outfit"
-                              >
-                                {getDomain(source.url)}
-                              </div>
-                              <div class="size-[14px]">
-                                <a
-                                  href={source.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  class="block hover:opacity-80 transition-opacity"
-                                  aria-label="Open source link"
-                                >
-                                  <!-- <img
-                                    src="/assets/check-circle.svg"
-                                    alt="External link"
-                                    class="block max-w-none size-full"
-                                  /> -->
-                                </a>
-                              </div>
-                            </div>
-                            <div
-                              class="font-normal text-lightgray text-[16px] w-full leading-[1.5] whitespace-pre-wrap font-family-outfit"
-                            >
-                              {source.summary}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              {/each}
-            </div>
-          </div>
+      <!-- Summary (right) -->
+      {#if statement?.check?.conclusion}
+        <div class="w-full lg:w-2/5">
+          <SummarySection conclusion={statement.check.conclusion} />
         </div>
       {/if}
-
-      <div class="flex gap-[16px] items-start px-0 py-[40px] w-full">
-        <div class="flex flex-[1_0_0] flex-col gap-[16px] items-start min-h-0">
-          <div class="flex gap-[16px] items-center w-full">
-            <div class="flex flex-col gap-[10px] items-start w-[482px]">
-              <div
-                class="font-semibold text-offwhite text-[50px] tracking-[-1.5px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
-              >
-                Other popular checks
-              </div>
-            </div>
-            <div class="flex flex-[1_0_0] flex-row items-center self-stretch">
-              <div
-                class="flex flex-[1_0_0] flex-col gap-[10px] h-full items-start justify-center min-h-0"
-              >
-                {#each popularChecks.slice(0, 3) as check, index (index)}
-                  <div
-                    class="bg-app-card flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
-                  >
-                    <div class="flex gap-[10px] items-start w-full">
-                      <div
-                        class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
-                      >
-                        <div class="flex flex-col gap-[8px] items-start w-full">
-                          <div
-                            class="flex gap-[4px] h-[23px] items-center w-full"
-                          >
-                            <div class="flex gap-[2px] items-center">
-                              <div
-                                class="bg-transparent flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
-                              >
-                                <div class="mr-[-3px] size-[13px]">
-                                  <img
-                                    src="/assets/check-small.svg"
-                                    alt="Status icon"
-                                    class="block max-w-none size-full"
-                                  />
-                                </div>
-                              </div>
-                              <div
-                                class="font-normal text-[#989898] text-[14px] w-[71px] leading-[20px] whitespace-pre-wrap font-family-outfit"
-                              >
-                                {check.status === 'confirmed'
-                                  ? 'Confirmed'
-                                  : 'Refuted'}
-                              </div>
-                            </div>
-                          </div>
-                          <div class="flex items-start w-full">
-                            <div
-                              class="flex flex-[1_0_0] flex-col items-start min-h-0"
-                            >
-                              <div
-                                class="font-semibold text-offwhite text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
-                              >
-                                {check.text}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                {/each}
-              </div>
-              <div
-                class="flex flex-[1_0_0] flex-row items-center ml-2 self-stretch"
-              >
-                <div
-                  class="flex flex-[1_0_0] flex-col gap-[10px] h-full items-start min-h-0"
-                >
-                  {#each popularChecks.slice(3, 6) as check, index (index)}
-                    <div
-                      class="bg-app-card flex flex-col gap-[10px] items-start pb-[24px] pt-[18px] px-[16px] rounded-[4px] w-full"
-                    >
-                      <div class="flex gap-[10px] items-start w-full">
-                        <div
-                          class="flex flex-[1_0_0] flex-col items-start justify-center min-h-0"
-                        >
-                          <div
-                            class="flex flex-col gap-[8px] items-start w-full"
-                          >
-                            <div
-                              class="flex gap-[4px] h-[23px] items-center w-full"
-                            >
-                              <div class="flex gap-[2px] items-center">
-                                <div
-                                  class="bg-transparent flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
-                                >
-                                  <div class="mr-[-3px] size-[13px]">
-                                    <img
-                                      src={check.status === 'confirmed'
-                                        ? '/assets/check-small.svg'
-                                        : '/assets/cross-circle-red.svg'}
-                                      alt="Status icon"
-                                      class="block max-w-none size-full"
-                                    />
-                                  </div>
-                                </div>
-                                <div
-                                  class="font-normal text-[#989898] text-[14px] w-[71px] leading-[20px] whitespace-pre-wrap font-family-outfit"
-                                >
-                                  {check.status === 'confirmed'
-                                    ? 'Confirmed'
-                                    : 'Refuted'}
-                                </div>
-                              </div>
-                            </div>
-                            <div class="flex items-start w-full">
-                              <div
-                                class="flex flex-[1_0_0] flex-col items-start min-h-0"
-                              >
-                                <div
-                                  class="font-semibold text-offwhite text-[20px] tracking-[-0.6px] w-full leading-[1.1] whitespace-pre-wrap font-family-platypi"
-                                >
-                                  {check.text}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  {/each}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
-  </div>
+
+    <!-- Sources -->
+    {#if statement?.check?.sources && statement.check.sources.length > 0}
+      <SourcesList sources={statement.check.sources} />
+    {/if}
+
+    <!-- Popular Checks -->
+    <PopularChecksSection checks={popularChecks} />
+  </main>
 </div>
