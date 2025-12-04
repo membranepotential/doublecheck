@@ -151,12 +151,7 @@ describe('fact checking agent', () => {
           topic: 'Test',
           claim: 'Test claim.',
         });
-        return await scheduleFactCheck(
-          ctx,
-          session,
-          statementId,
-          'Test claim.',
-        );
+        return await scheduleFactCheck(ctx, statementId);
       });
 
       scheduleSucceeded = scheduleId !== undefined;
@@ -183,12 +178,7 @@ describe('fact checking agent', () => {
           topic: 'Test',
           claim: `Test claim ${i}.`,
         });
-        return await scheduleFactCheck(
-          ctx,
-          session,
-          statementId,
-          `Test claim ${i}.`,
-        );
+        return await scheduleFactCheck(ctx, statementId);
       });
       scheduleIds.push(scheduleId);
     }

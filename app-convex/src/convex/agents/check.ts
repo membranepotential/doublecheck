@@ -4,7 +4,7 @@ import { hasToolCall, tool } from 'ai';
 import { v } from 'convex/values';
 import { z } from 'zod';
 
-import { internal } from '../_generated/api';
+import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
 import {
   type ActionCtx,
@@ -69,16 +69,21 @@ const outputTool = tool({
 
 export const generate = internalAction({
   args: {
-    sessionId: v.id('sessions'),
     statementId: v.id('statements'),
-    prompt: v.string(),
   },
   returns: v.object({
     statementId: v.id('statements'),
     check: v.object(factCheckSchema),
   }),
-  handler: async (ctx, { sessionId, statementId, prompt }) => {
-    const response = await generateText(ctx, 'factCheck', sessionId, {
+  handler: async (ctx, { statementId }) => {
+    const statement = await ctx.runQuery(api.statement.get, {
+      statement: statementId,
+    });
+    if (!statement) {
+      throw new Error(`Statement not found: ${statementId}`);
+    }
+
+    const response = await generateText(ctx, 'factCheck', statement.session, {
       model: anthropic.chat('claude-haiku-4-5'),
       // model: anthropic.chat('claude-sonnet-4-5'),
       system,
@@ -86,7 +91,7 @@ export const generate = internalAction({
         output: outputTool,
         web_search: anthropic.tools.webSearch_20250305({ maxUses: 1 }),
       },
-      prompt,
+      prompt: statement.claim,
       stopWhen: hasToolCall('output'),
       maxOutputTokens: 4000,
       temperature: 1,
@@ -120,16 +125,12 @@ export const updateStatement = internalMutation({
 });
 
 export const run = internalAction({
-  args: {
-    sessionId: v.id('sessions'),
-    statementId: v.id('statements'),
-    claim: v.string(),
-  },
-  handler: async (ctx: ActionCtx, { sessionId, statementId, claim }) => {
+  args: { statementId: v.id('statements') },
+  handler: async (ctx: ActionCtx, { statementId }) => {
     await retrier.run(
       ctx,
       internal.agents.check.generate,
-      { sessionId, statementId, prompt: claim },
+      { statementId },
       { onComplete: internal.agents.check.updateStatement },
     );
   },
@@ -137,12 +138,15 @@ export const run = internalAction({
 
 export async function scheduleFactCheck(
   ctx: MutationCtx,
-  sessionId: Id<'sessions'>,
   statementId: Id<'statements'>,
-  claim: string,
 ) {
+  const statement = await ctx.db.get(statementId);
+  if (!statement) {
+    throw new Error(`Statement not found: ${statementId}`);
+  }
+
   const { ok, retryAfter } = await rateLimiter.limit(ctx, 'factCheck', {
-    key: sessionId,
+    key: statement.session,
     reserve: true,
   });
 
@@ -154,10 +158,6 @@ export async function scheduleFactCheck(
   return await ctx.scheduler.runAfter(
     retryAfter ?? 0,
     internal.agents.check.run,
-    {
-      sessionId,
-      statementId,
-      claim,
-    },
+    { statementId },
   );
 }

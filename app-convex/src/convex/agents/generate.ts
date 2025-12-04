@@ -1,4 +1,4 @@
-import { FlexibleSchema } from '@ai-sdk/provider-utils';
+import { type FlexibleSchema } from '@ai-sdk/provider-utils';
 import {
   generateObject as generateObjectBase,
   generateText as generateTextBase,

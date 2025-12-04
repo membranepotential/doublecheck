@@ -169,7 +169,7 @@ export const extract = internalAction({
       }
     }
 
-    await ctx.runMutation(internal.agents.statements.loopExtraction, {
+    await ctx.runMutation(internal.agents.statementExtractor.loopExtraction, {
       sessionId,
     });
   },
@@ -193,7 +193,7 @@ export const loopExtraction = internalMutation({
       // Run the next extraction
       const pid = await ctx.scheduler.runAt(
         extractor.nextAt,
-        internal.agents.statements.extract,
+        internal.agents.statementExtractor.extract,
         { sessionId },
       );
       ctx.db.patch(sessionId, {
@@ -219,7 +219,7 @@ export async function scheduleExtraction(
     // No extraction process is currently running, start one immediately
     const pid = await ctx.scheduler.runAfter(
       0,
-      internal.agents.statements.extract,
+      internal.agents.statementExtractor.extract,
       { sessionId },
     );
     await ctx.db.patch(sessionId, {

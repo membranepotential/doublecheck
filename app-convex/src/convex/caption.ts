@@ -10,7 +10,7 @@ import {
   query,
 } from './_generated/server';
 
-import { scheduleExtraction } from './agents/statements';
+import { scheduleExtraction } from './agents/statementExtractor';
 import { authComponent } from './auth';
 import { captionSchema } from './schema';
 import type { Caption } from './types';

@@ -4,7 +4,7 @@ import { internal } from '../../_generated/api';
 import type { Id } from '../../_generated/dataModel';
 import { test as baseTest } from '../convex.setup';
 
-import { scheduleExtraction } from '../../agents/statements';
+import { scheduleExtraction } from '../../agents/statementExtractor';
 
 type Caption = {
   session: Id<'sessions'>;
@@ -163,6 +163,8 @@ describe('statement extraction agent', () => {
 
     // Some should succeed, eventually rate limit should apply
     const results = await Promise.all(schedulePromises);
-    expect(results.filter((r) => r !== undefined).length).toBeGreaterThan(0);
+    expect(
+      results.filter((r: unknown) => r !== undefined).length,
+    ).toBeGreaterThan(0);
   });
 });

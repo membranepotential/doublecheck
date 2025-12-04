@@ -20,7 +20,9 @@
     count={sources?.length}
   />
 
-  <div class="grid grid-cols-1 lg:grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-[10px]">
+  <div
+    class="grid grid-cols-1 lg:grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-[10px]"
+  >
     {#each displaySources as source, idx (idx)}
       <SourceCard {source} />
     {/each}

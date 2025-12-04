@@ -21,7 +21,7 @@ async function create(
     claim,
     before,
   });
-  await scheduleFactCheck(ctx, session, statementId, claim);
+  await scheduleFactCheck(ctx, statementId);
   return statementId;
 }
 

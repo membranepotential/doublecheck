@@ -166,6 +166,7 @@ describe('transcription', () => {
       created_at: '2024-01-01T00:00:00Z',
       completed_at: '2024-01-01T00:00:00Z',
       kind: 'live',
+      post_session_metadata: {},
       result: {
         metadata: {
           audio_duration: 123,
