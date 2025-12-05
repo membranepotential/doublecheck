@@ -1399,6 +1399,16 @@ export declare const components: {
       >;
     };
   };
+  synchronous: {
+    lib: {
+      schedule: FunctionReference<
+        "mutation",
+        "internal",
+        { args?: any; func: string; key: string },
+        any
+      >;
+    };
+  };
   migrations: {
     lib: {
       cancel: FunctionReference<

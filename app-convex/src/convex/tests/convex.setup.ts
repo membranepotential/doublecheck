@@ -12,6 +12,7 @@ import { createAuth } from '../auth';
 import authSchema from '../betterAuth/schema';
 import schema from '../schema';
 import { transcriptionRuntimeByUser } from '../credit';
+import schemaSynchronous from '../synchronous/schema';
 
 process.env['SITE_URL'] = 'http://localhost:5173';
 process.env['ANTHROPIC_API_KEY'] = 'sk-1234';
@@ -43,6 +44,12 @@ export const test = baseTest.extend<ConvexTestContext>({
     registerRateLimiter(client, 'rateLimiter');
     registerRetrier(client, 'actionRetrier');
     registerAggregate(client, 'aggregateTranscriptionRuntime');
+    client.registerComponent(
+      'synchronous',
+      schemaSynchronous,
+      import.meta.glob('../synchronous/**/!(*.*.*)*.*s'),
+    );
+    registerRetrier(client, 'synchronous/actionRetrier');
 
     await use(client);
   },

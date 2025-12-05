@@ -4,16 +4,13 @@ import {
   type ModelMessage,
   type UserModelMessage,
 } from 'ai';
+import { createFunctionHandle } from 'convex/server';
 import { v } from 'convex/values';
 import { z } from 'zod';
 
-import { internal } from '../_generated/api';
+import { components, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import {
-  internalAction,
-  internalMutation,
-  type MutationCtx,
-} from '../_generated/server';
+import { internalAction, type MutationCtx } from '../_generated/server';
 import type { Caption, Statement } from '../types';
 import { generateObject } from './generate';
 
@@ -143,7 +140,7 @@ export const extract = internalAction({
     const messages = reconstructMessages(captions, statements);
 
     if (messages.length > 0) {
-      console.debug('Statement extraction', messages);
+      // console.debug('Statement extraction', messages);
 
       const response = await generateObject(
         ctx,
@@ -168,38 +165,6 @@ export const extract = internalAction({
         });
       }
     }
-
-    await ctx.runMutation(internal.agents.statementExtractor.loopExtraction, {
-      sessionId,
-    });
-  },
-});
-
-export const loopExtraction = internalMutation({
-  args: { sessionId: v.id('sessions') },
-  handler: async (ctx, { sessionId }) => {
-    const session = await ctx.db.get(sessionId);
-    if (!session) {
-      throw new Error('Session not found');
-    }
-    const extractor = session.extractor || {};
-
-    if (!extractor.nextAt) {
-      // No further extraction requested
-      ctx.db.patch(sessionId, {
-        extractor: { current: undefined, nextAt: undefined },
-      });
-    } else {
-      // Run the next extraction
-      const pid = await ctx.scheduler.runAt(
-        extractor.nextAt,
-        internal.agents.statementExtractor.extract,
-        { sessionId },
-      );
-      ctx.db.patch(sessionId, {
-        extractor: { current: pid, nextAt: undefined },
-      });
-    }
   },
 });
 
@@ -213,23 +178,11 @@ export async function scheduleExtraction(
     throw new Error('Session not found');
   }
 
-  const extractor = session.extractor || {};
-
-  if (!extractor.current) {
-    // No extraction process is currently running, start one immediately
-    const pid = await ctx.scheduler.runAfter(
-      0,
+  await ctx.runMutation(components.synchronous.lib.schedule, {
+    key: `statementExtraction/${sessionId}`,
+    func: await createFunctionHandle(
       internal.agents.statementExtractor.extract,
-      { sessionId },
-    );
-    await ctx.db.patch(sessionId, {
-      extractor: { current: pid, nextAt: undefined },
-    });
-    return;
-  } else {
-    // Extraction process is currently running, request extraction in the future
-    ctx.db.patch(sessionId, {
-      extractor: { current: extractor.current, nextAt: Date.now() },
-    });
-  }
+    ),
+    args: { sessionId },
+  });
 }
