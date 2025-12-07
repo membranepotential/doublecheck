@@ -14,8 +14,9 @@ import type { Caption } from '../types';
 import { generateText } from './generate';
 
 const system = `
-You summarize transcripts and give them titles.
+You summarize transcripts for a fact checking app and give them titles.
 Find an accurate, precise, concise, descriptive and short title for the given transcript.
+The transcript may contain errors or misinformation.
 The title must be less than 60 tokens long.
 Just output the raw title, do not prepend #.
 If there was an error, respond with ERROR.
