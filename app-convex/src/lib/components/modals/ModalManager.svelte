@@ -15,6 +15,7 @@
   import SessionWizardModal from './SessionWizardModal.svelte';
   import SettingsModal from './SettingsModal.svelte';
   import ShareDialog from './ShareDialog.svelte';
+  import ErrorMessage from './ErrorMessage.svelte';
 
   const state = $derived(modals.state);
 </script>
@@ -35,4 +36,6 @@
   <SettingsModal {...state.data} />
 {:else if state.type === 'shareDialog'}
   <ShareDialog {...state.data} />
+{:else if state.type === 'errorMessage'}
+  <ErrorMessage {...state.data} />
 {/if}

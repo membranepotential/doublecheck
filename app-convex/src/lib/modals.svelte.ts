@@ -1,24 +1,5 @@
 /**
  * Centralized modal controller using Svelte 5 runes and Promises
- *
- * Usage:
- * ```typescript
- * // Modals without data - return type is automatically inferred
- * const config = await modals.open('sessionWizard');
- * if (config) {
- *   // config is typed as SessionConfiguration
- *   config.audioSource // ✓ TypeScript knows this exists
- * }
- *
- * // Modals with data - data parameter is required and typed
- * const result = await modals.open('insufficientCredits', {
- *   availableCredits: 50,
- *   requiredCredits: 100
- * });
- * if (result?.action === 'redeem') {
- *   // result.action is typed as 'redeem'
- * }
- * ```
  */
 
 import type { SessionConfiguration } from './audio/sources';
@@ -51,6 +32,7 @@ export interface ModalDataTypeMap {
   redeemCredits: Record<string, never>;
   shareDialog: ShareDialogProps;
   settingsModal: Record<string, never>;
+  errorMessage: { message?: string };
 }
 
 export type ModalType = keyof ModalDataTypeMap;
