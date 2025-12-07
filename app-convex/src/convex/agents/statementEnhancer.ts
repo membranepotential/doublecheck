@@ -162,10 +162,13 @@ export const generate = internalAction({
         split: z.array(statementContentSchema).min(2).max(2),
       }),
       execute: async ({ statementId, split }) => {
-        await ctx.runMutation(internal.agents.statementEditor.splitStatement, {
-          statementId: statementId as Id<'statements'>,
-          split,
-        });
+        await ctx.runMutation(
+          internal.agents.statementEnhancer.splitStatement,
+          {
+            statementId: statementId as Id<'statements'>,
+            split,
+          },
+        );
         return 'Statement split successfully';
       },
     });
@@ -177,10 +180,13 @@ export const generate = internalAction({
         merged: statementContentSchema,
       }),
       execute: async ({ inputs, merged }) => {
-        await ctx.runMutation(internal.agents.statementEditor.mergeStatements, {
-          inputIds: inputs as Id<'statements'>[],
-          merged,
-        });
+        await ctx.runMutation(
+          internal.agents.statementEnhancer.mergeStatements,
+          {
+            inputIds: inputs as Id<'statements'>[],
+            merged,
+          },
+        );
         return 'Statements merged successfully';
       },
     });
@@ -193,7 +199,7 @@ export const generate = internalAction({
       }),
       execute: async ({ statementId, rewritten }) => {
         await ctx.runMutation(
-          internal.agents.statementEditor.rewriteStatement,
+          internal.agents.statementEnhancer.rewriteStatement,
           {
             statementId: statementId as Id<'statements'>,
             rewritten,
@@ -209,9 +215,12 @@ export const generate = internalAction({
         statementId: z.string().describe('Statement ID'),
       }),
       execute: async ({ statementId }) => {
-        await ctx.runMutation(internal.agents.statementEditor.removeStatement, {
-          statementId: statementId as Id<'statements'>,
-        });
+        await ctx.runMutation(
+          internal.agents.statementEnhancer.removeStatement,
+          {
+            statementId: statementId as Id<'statements'>,
+          },
+        );
         return 'Statement removed successfully';
       },
     });
@@ -224,7 +233,7 @@ export const generate = internalAction({
       }),
       execute: async ({ statementId }) => {
         await ctx.runMutation(
-          internal.agents.statementEditor.promoteTopStatement,
+          internal.agents.statementEnhancer.promoteTopStatement,
           { statementId: statementId as Id<'statements'> },
         );
         return 'Statement promoted to top successfully';
@@ -261,19 +270,19 @@ export const generate = internalAction({
       model: anthropic(modelId),
       system,
       tools,
-      temperature: 0.5,
+      temperature: 0,
       stopWhen: [stepCountIs(10), isDone],
-      onStepFinish: async (step) => {
-        // console.debug('Agent step finished:', step.content, step.toolCalls);
-
-        await usage(ctx, args.session, 'statementImprover', modelId, step);
-      },
+      // onStepFinish: async (step) => {
+      //   console.debug('Agent step finished:', step.content, step.toolCalls);
+      // },
     });
 
     // Run the agent with initial prompt
-    await agent.generate({
+    const response = await agent.generate({
       prompt: `Use the listStatements tool to inspect the current statements, then improve the statements`,
     });
+
+    await usage(ctx, args.session, 'statementEnhancer', modelId, response);
   },
 });
 
@@ -288,8 +297,10 @@ export async function scheduleEditing(
   }
 
   await ctx.runMutation(components.synchronous.lib.schedule, {
-    key: `statementEditor/${sessionId}`,
-    func: await createFunctionHandle(internal.agents.statementEditor.generate),
+    key: `statementEnhancer/${sessionId}`,
+    func: await createFunctionHandle(
+      internal.agents.statementEnhancer.generate,
+    ),
     args: { session: sessionId },
   });
 }

@@ -8,7 +8,7 @@ import {
   type MutationCtx,
 } from './_generated/server';
 
-import { scheduleEditing } from './agents/statementEditor';
+import { scheduleEditing } from './agents/statementEnhancer';
 import { factCheckSchema } from './schema';
 
 async function create(
