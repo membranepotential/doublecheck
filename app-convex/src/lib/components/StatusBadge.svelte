@@ -1,6 +1,6 @@
 <script lang="ts">
   interface Props {
-    status: 'confirmed' | 'refuted' | 'uncertain' | 'processing';
+    status: 'pending' | 'confirmed' | 'refuted' | 'uncertain';
   }
 
   let { status }: Props = $props();
@@ -46,7 +46,7 @@
     class="{statusBadge.bgColor} flex items-center justify-center pl-[4px] pr-[7px] py-[4px] rounded-[2px] size-[17px]"
   >
     <div class="size-[13px] mr-[-3px]">
-      {#if status === 'processing'}
+      {#if status === 'pending'}
         <div class="animate-spin text-white text-xs">
           {statusBadge.icon}
         </div>

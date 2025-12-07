@@ -11,4 +11,4 @@ export type Usage = Doc<'usage'>;
 
 export type FactCheck = NonNullable<Doc<'statements'>['check']>;
 
-export type { SessionView } from './session/view';
+export type { StatementView, SessionView } from './session/view';

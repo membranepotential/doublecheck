@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { Doc } from '$convex/_generated/dataModel.js';
+  import type { StatementView } from '$convex/types';
 
   import StatusBadge from '../StatusBadge.svelte';
 
   interface Props {
-    statement: Doc<'statements'>;
+    statement: StatementView;
   }
 
   let { statement }: Props = $props();
@@ -16,14 +16,15 @@
     <div class="flex flex-col flex-1 min-w-0">
       <!-- Status Badge -->
       <div class="flex gap-[8px] h-[21px] items-center mb-2">
-        <StatusBadge status={statement.check?.factual ?? 'processing'} />
+        {#if statement.state !== 'ignore'}
+          <StatusBadge status={statement.check?.factual ?? 'pending'} />
+        {/if}
       </div>
-
       <!-- Statement Text -->
       <div
         class="font-semibold text-offwhite text-[24px] tracking-[-0.72px] leading-[30px] font-family-platypi"
       >
-        "{statement?.claim ?? 'Loading...'}"
+        "{statement.claim}"
       </div>
     </div>
   </div>

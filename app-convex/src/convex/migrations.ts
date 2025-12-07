@@ -13,6 +13,7 @@ export const runAll = migrations.runner([
   internal.migrations.deleteTranscriptionsWithoutSession,
   internal.migrations.clearUrlFromCompletedTranscriptions,
   internal.migrations.backfillTranscriptionRuntimeAggregate,
+  internal.migrations.removeTopFromStatements,
 ]);
 
 export const deleteEmptySessions = migrations.define({
@@ -86,5 +87,12 @@ export const backfillTranscriptionRuntimeAggregate = migrations.define({
   table: 'transcriptions',
   migrateOne: async (ctx, transcription) => {
     await transcriptionRuntimeByUser.insertIfDoesNotExist(ctx, transcription);
+  },
+});
+
+export const removeTopFromStatements = migrations.define({
+  table: 'statements',
+  migrateOne: async () => {
+    return { top: undefined };
   },
 });

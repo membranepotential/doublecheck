@@ -42,12 +42,10 @@ Your objective is to ensure that each statement is
 
 You call tools to edit, merge or split statements as needed to achieve this objective.
 
-You also select the top central statements, i.e. assign the "top" label to statements.
 Central statements capture the main claims made by the speaker,
 are most relevant to the overall topic of the conversation,
 and should be prioritised for fact checking.
-After a statement is labelled as "top" it cannot be further edited or changed.
-Labelling a statement as "top" immediately starts the fact checking process for this statement.
+After fact checking has started for a statement it cannot be further edited or changed.
 
 IMPORTANT: After making changes, use the listStatements tool to inspect the current set of statements
 and identify further improvements. Use listStatements regularly throughout your workflow to track your progress.
@@ -65,9 +63,9 @@ async function getWritableStatement(
     throw new Error(`Statement ${statementId} not found`);
   }
 
-  if (statement.top) {
+  if (statement.check) {
     throw new Error(
-      `Statement ${statementId} is marked as top and cannot be modified`,
+      `Statement ${statementId} has started checking and cannot be modified`,
     );
   }
 
@@ -140,20 +138,17 @@ export const removeStatement = internalMutation({
   },
 });
 
-// Mutation: Promote a statement to "top"
-export const promoteTopStatement = internalMutation({
+// Mutation: Start the check immediately
+export const runFactCheck = internalMutation({
   args: { statementId: v.id('statements') },
   handler: async (ctx, { statementId }) => {
-    await ctx.db.patch(statementId, { top: true });
-
-    // Schedule fact check immediately
     await scheduleFactCheck(ctx, statementId);
   },
 });
 
 export const generate = internalAction({
   args: { session: v.id('sessions') },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { session }) => {
     // Define tools with execute handlers that call mutations
     const splitTool = tool({
       description: 'Split a statement into two separate statements.',
@@ -225,18 +220,17 @@ export const generate = internalAction({
       },
     });
 
-    const promoteTopTool = tool({
+    const factCheckTool = tool({
       description:
-        'Label a statement as "top" to mark it as highly relevant and interesting and prioritize it for fact checking.',
+        'Immediately start the fact checking process for a central, important, highly relevant statement.',
       inputSchema: z.object({
         statementId: z.string().describe('Statement ID'),
       }),
       execute: async ({ statementId }) => {
-        await ctx.runMutation(
-          internal.agents.statementEnhancer.promoteTopStatement,
-          { statementId: statementId as Id<'statements'> },
-        );
-        return 'Statement promoted to top successfully';
+        await ctx.runMutation(internal.agents.statementEnhancer.runFactCheck, {
+          statementId: statementId as Id<'statements'>,
+        });
+        return 'Fact check start successfully';
       },
     });
 
@@ -245,9 +239,7 @@ export const generate = internalAction({
         'List all current statements for the session to inspect their state and identify improvements.',
       inputSchema: z.object({}),
       execute: async () => {
-        return await ctx.runQuery(internal.statement.list, {
-          session: args.session,
-        });
+        return await ctx.runQuery(internal.statement.list, { session });
       },
     });
 
@@ -257,7 +249,7 @@ export const generate = internalAction({
       mergeStatements: mergeTool,
       rewriteStatement: rewriteTool,
       removeStatement: removeTool,
-      promoteTopStatement: promoteTopTool,
+      runFactCheck: factCheckTool,
     };
 
     const isDone: StopCondition<typeof tools> = ({ steps }) => {
@@ -282,7 +274,7 @@ export const generate = internalAction({
       prompt: `Use the listStatements tool to inspect the current statements, then improve the statements`,
     });
 
-    await usage(ctx, args.session, 'statementEnhancer', modelId, response);
+    await usage(ctx, session, 'statementEnhancer', modelId, response);
   },
 });
 

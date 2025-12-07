@@ -145,6 +145,10 @@ export async function scheduleFactCheck(
     throw new Error(`Statement not found: ${statementId}`);
   }
 
+  if (statement.checkStarted || statement.check) {
+    throw new Error('Fact check already started or completed');
+  }
+
   const { ok, retryAfter } = await rateLimiter.limit(ctx, 'factCheck', {
     key: statement.session,
     reserve: true,
@@ -154,6 +158,9 @@ export async function scheduleFactCheck(
     // This should never happen, since we allow infinite reservations
     throw new Error('Unexpected rate limit exceeded for factCheck');
   }
+
+  // Mark the check as started
+  await ctx.db.patch(statementId, { checkStarted: true });
 
   return await ctx.scheduler.runAfter(
     retryAfter ?? 0,

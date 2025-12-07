@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { Statement } from '$convex/types';
+  import type { StatementView } from '$convex/types';
   import SectionLabel from './SectionLabel.svelte';
   import StatusBadge from '$lib/components/StatusBadge.svelte';
 
   interface Props {
-    statement: Statement | undefined;
+    statement?: StatementView;
   }
 
   let { statement }: Props = $props();
@@ -19,5 +19,7 @@
     "{statement?.claim || 'Loading statement...'}"
   </div>
 
-  <StatusBadge status={statement?.check?.factual || 'processing'} />
+  {#if statement?.state !== 'ignore'}
+    <StatusBadge status={statement?.check?.factual || 'pending'} />
+  {/if}
 </div>

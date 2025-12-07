@@ -1,12 +1,12 @@
 <script lang="ts">
-  import type { Statement } from '$convex/types';
+  import type { StatementView } from '$convex/types';
   import { modals } from '$lib/modals.svelte';
   import StatusBadge from '../StatusBadge.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import TextFadeIn from './TextFadeIn.svelte';
 
   interface Props {
-    statement: Statement | null;
+    statement: StatementView | null;
     onClose: () => void;
   }
 
@@ -147,7 +147,10 @@
             ? 0
             : 20}px);"
         >
-          <StatusBadge status={statement.check?.factual ?? 'processing'} />
+          {#if statement.state !== 'ignore'}
+            <StatusBadge status={statement.check?.factual ?? 'pending'} />
+          {/if}
+
           <div
             class="font-family-outfit font-light text-lightgray text-[20px] lg:text-[18px] w-full leading-[1.8] whitespace-pre-wrap"
           >

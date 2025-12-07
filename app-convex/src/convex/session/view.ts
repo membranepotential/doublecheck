@@ -11,6 +11,19 @@ import {
   list as listTranscriptions,
 } from '../transcribe/utils';
 import { generateSessionName } from './sessionNameGenerator';
+import { Statement } from '../types';
+
+export const statementViewValidator = v
+  .object(statementSchema)
+  .pick('topic', 'claim', 'before', 'check')
+  .extend({
+    _id: v.id('statements'),
+    state: v.union(
+      v.literal('ignore'),
+      v.literal('pending'),
+      v.literal('completed'),
+    ),
+  });
 
 export const sessionViewValidator = v.object({
   _id: v.id('sessions'),
@@ -27,15 +40,24 @@ export const sessionViewValidator = v.object({
     elapsed: v.number(),
     runningSince: v.optional(v.number()),
   }),
-  statements: v.array(
-    v.object(statementSchema).extend({
-      _id: v.id('statements'),
-      _creationTime: v.number(),
-    }),
-  ),
+  statements: v.array(statementViewValidator),
 });
 
+export type StatementView = Infer<typeof statementViewValidator>;
 export type SessionView = Infer<typeof sessionViewValidator>;
+
+function transformStatement(statement: Statement): StatementView {
+  const { _id, topic, claim, before, checkStarted, check } = statement;
+  const state = check ? 'completed' : checkStarted ? 'pending' : 'ignore';
+  return {
+    _id,
+    topic,
+    claim,
+    before,
+    check,
+    state,
+  };
+}
 
 function getSessionState(
   sourceType: 'live' | 'recording',
@@ -62,6 +84,7 @@ async function extendSessionView(
     .withIndex('by_session', (q) => q.eq('session', session._id))
     .order('desc')
     .collect();
+  const statementViews = statements.map(transformStatement);
 
   const transcriptions = await listTranscriptions(ctx, session._id);
   const websocket = transcriptions?.[0]?.completedAt
@@ -88,7 +111,7 @@ async function extendSessionView(
     state,
     websocket,
     duration,
-    statements,
+    statements: statementViews,
   };
 }
 

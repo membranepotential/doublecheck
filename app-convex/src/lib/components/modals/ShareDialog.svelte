@@ -2,10 +2,10 @@
   import Modal from './Modal.svelte';
   import { modals } from '$lib/modals.svelte';
 
-  import type { Statement } from '$convex/types';
+  import type { StatementView } from '$convex/types';
 
   export interface Props {
-    statement: Statement;
+    statement: StatementView;
   }
 
   let { statement }: Props = $props();

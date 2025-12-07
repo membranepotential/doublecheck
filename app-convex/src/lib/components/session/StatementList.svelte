@@ -3,22 +3,22 @@
   import { quintOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
 
-  import type { Statement } from '$convex/types';
+  import type { StatementView } from '$convex/types';
   import ResultRow from '$lib/components/session/ResultRow.svelte';
   import StatementDetailPanel from '$lib/components/session/StatementDetailPanel.svelte';
   import StatementDetailSheet from '$lib/components/session/StatementDetailSheet.svelte';
 
   interface Props {
-    statements: Statement[];
+    statements: StatementView[];
   }
 
   let { statements }: Props = $props();
 
   // Statement detail view
-  let selectedStatement = $state<Statement | null>(null);
+  let selectedStatement = $state<StatementView | null>(null);
   let statementSheet = $state<StatementDetailSheet>();
 
-  function openStatementDetail(statement: Statement) {
+  function openStatementDetail(statement: StatementView) {
     selectedStatement = statement;
     statementSheet?.open();
   }
@@ -55,10 +55,9 @@
             in:fly={{ y: -20, duration: 400, easing: quintOut }}
           >
             <button
-              class="w-full text-left p-4 bg-app-card hover:bg-[#1f1f1f] border border-gray-700 hover:border-gray-600 rounded-lg transition-all cursor-pointer"
-              class:!border-app-primary={selectedStatement?._id ===
-                statement._id}
-              class:!bg-[#1f1f1f]={selectedStatement?._id === statement._id}
+              class="w-full text-left p-4 bg-app-card hover:bg-charcoal border border-app-border hover:border-gray-600 rounded-lg transition-all cursor-pointer"
+              class:!border-offwhite={selectedStatement?._id === statement._id}
+              class:!bg-charcoal={selectedStatement?._id === statement._id}
               onclick={() => openStatementDetail(statement)}
             >
               <ResultRow {statement} />
