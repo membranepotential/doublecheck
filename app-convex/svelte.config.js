@@ -19,10 +19,12 @@ const config = {
       directives: {
         'script-src': ['self'],
         'worker-src': ['self', 'blob:', 'data:'],
+        'script-src-elem': ['self', 'blob', 'data:'],
       },
       reportOnly: {
         'script-src': ['self'],
         'worker-src': ['self', 'blob:', 'data:'],
+        'script-src-elem': ['self', 'blob', 'data:'],
         'report-uri': ['/'],
       },
     },
