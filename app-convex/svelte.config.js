@@ -18,11 +18,11 @@ const config = {
     csp: {
       directives: {
         'script-src': ['self'],
-        'worker-src': ['self', 'blob:'],
+        'worker-src': ['self', 'blob:', 'data:'],
       },
       reportOnly: {
         'script-src': ['self'],
-        'worker-src': ['self', 'blob:'],
+        'worker-src': ['self', 'blob:', 'data:'],
         'report-uri': ['/'],
       },
     },
