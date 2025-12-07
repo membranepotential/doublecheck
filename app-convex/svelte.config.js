@@ -17,12 +17,12 @@ const config = {
     },
     csp: {
       directives: {
-        'script-src': ['self'],
+        'script-src': ['self', 'unsafe-eval'],
         'worker-src': ['self', 'blob:', 'data:'],
         'script-src-elem': ['self', 'blob', 'data:'],
       },
       reportOnly: {
-        'script-src': ['self'],
+        'script-src': ['self', 'unsafe-eval'],
         'worker-src': ['self', 'blob:', 'data:'],
         'script-src-elem': ['self', 'blob', 'data:'],
         'report-uri': ['/'],

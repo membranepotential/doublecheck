@@ -20,13 +20,21 @@ class DoubleCheckClient {
   private auth = useAuth();
   private isAuthenticated = $derived(this.auth.isAuthenticated);
 
+  private _currentUserResponse;
   private _currentUser: User | null;
   private _balanceQuery = useQuery(api.credit.balance, {});
 
   sessions: PaginatedCollection<SessionView> | null = $state(null);
 
   constructor(currentUser: () => User | null) {
-    this._currentUser = $derived.by(currentUser);
+    this._currentUserResponse = useQuery(
+      api.auth.getCurrentUser,
+      () => (this.auth.isAuthenticated ? {} : 'skip'),
+      () => ({
+        initialData: currentUser(),
+      }),
+    );
+    this._currentUser = $derived(this._currentUserResponse?.data || null);
 
     $effect(() => {
       if (this.isAuthenticated) {
@@ -58,8 +66,7 @@ class DoubleCheckClient {
 
   async logout() {
     await authClient.signOut();
-    await invalidate('auth:token');
-    await goto(resolve('/'));
+    await goto(resolve('/'), { invalidate: ['auth:token'] });
   }
 
   async sessionWizard() {

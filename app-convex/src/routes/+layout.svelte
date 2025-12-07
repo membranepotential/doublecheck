@@ -12,7 +12,7 @@
 
   let { data, children }: LayoutProps = $props();
 
-  createSvelteAuthClient({ authClient });
+  createSvelteAuthClient({ authClient, getServerState: () => data.authState });
   createDoubleCheckClient(() => data.currentUser);
 </script>
 
