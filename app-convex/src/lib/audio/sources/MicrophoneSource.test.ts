@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   EndedEvent,
   ErrorEvent,
@@ -7,16 +7,6 @@ import {
   StartedEvent,
 } from './AudioFrameSource';
 import { MicrophoneSource } from './MicrophoneSource';
-
-function waitForEvent(target: EventTarget, type: string): Promise<Event> {
-  return new Promise((resolve) => {
-    const handler = (event: Event) => {
-      target.removeEventListener(type, handler);
-      resolve(event);
-    };
-    target.addEventListener(type, handler);
-  });
-}
 
 describe('MicrophoneSource', () => {
   let microphoneSource: MicrophoneSource;

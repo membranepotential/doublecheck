@@ -9,6 +9,7 @@
   } from '$lib/audio/sources';
   import { sendWithBackpressure } from '$lib/audio/ws';
   import type AudioWaveform from '$lib/components/session/AudioWaveform.svelte';
+  import { modals } from '$lib/modals.svelte';
 
   interface Props {
     audioSource: AudioSourceSelection;
@@ -28,8 +29,6 @@
 
   let source = $state<AudioFrameSource | null>(null);
   let socket = $state<WebSocket | null>(null);
-
-  let error = $state<string | null>(null);
 
   function openSource() {
     try {
@@ -60,8 +59,10 @@
 
       // Listen to error events
       source.addEventListener('error', ({ message }) => {
-        error = message;
-        console.error('Audio source error:', error);
+        console.error('Audio source error:', message);
+        modals.open('errorMessage', {
+          message: 'Audio source error: ' + message,
+        });
       });
 
       // Listen to started events
@@ -76,9 +77,11 @@
         closeSocket();
       });
     } catch (err) {
-      error =
-        err instanceof Error ? err.message : 'Failed to initialize source';
-      console.error('Failed to initialize audio source:', err);
+      const message = err instanceof Error ? err.message : '';
+      console.error('Failed to initialize audio source:', message);
+      modals.open('errorMessage', {
+        message: 'Failed to initialize audio source: ' + message,
+      });
     }
   }
 
@@ -123,8 +126,10 @@
     };
 
     socket.onerror = (err) => {
-      error = 'WebSocket error';
       console.error('WebSocket error:', err);
+      modals.open('errorMessage', {
+        message: 'WebSocket error occurred. Please try again.',
+      });
     };
 
     socket.onclose = () => {
