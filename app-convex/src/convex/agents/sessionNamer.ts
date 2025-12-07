@@ -41,8 +41,8 @@ export async function generate(
     throw new Error('No title generated');
   }
 
-  if (title.trim().toUpperCase() === 'ERROR') {
-    throw new Error('Error generating title');
+  if (title.includes('ERROR')) {
+    throw new Error('Error generating title: ' + title);
   }
 
   return title.trim();
