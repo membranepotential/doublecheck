@@ -98,17 +98,17 @@ export const schedule = mutation({
 
     if (!thread || !thread.pid) {
       // No current thread, launch function immediately
-      console.debug(`Launching synchronous action immediately for key ${key}`);
+      // console.debug(`Launching synchronous action immediately for key ${key}`);
       await launch(ctx, key, func as FunctionHandle<'action'>, args);
     } else if (thread.pid && !thread.next) {
       // Currently running, schedule for after
-      console.debug(`Scheduling synchronous action for key ${key}`);
+      // console.debug(`Scheduling synchronous action for key ${key}`);
       const next = { handle: func, args };
       await ctx.db.patch(thread._id, { next });
     } else {
       // Run is already scheduled
       // If thread.pid exists and thread.next is already set, do nothing
-      console.debug(`Dropping synchronous action for key ${key}`);
+      // console.debug(`Dropping synchronous action for key ${key}`);
     }
   },
 });
