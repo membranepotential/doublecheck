@@ -11,7 +11,7 @@ class LevelProcessor extends AudioWorkletProcessor {
     super();
   }
 
-  process(inputs, outputs, parameters) {
+  process(inputs, outputs, _parameters) {
     const input = inputs[0];
 
     // Handle case where there's no input

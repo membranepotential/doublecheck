@@ -121,7 +121,7 @@ class ResampleProcessor extends AudioWorkletProcessor {
     }
   }
 
-  process(inputs, outputs, parameters) {
+  process(inputs, _outputs, _parameters) {
     // Skip processing if no input or resampler not ready
     if (
       !inputs[0] ||
