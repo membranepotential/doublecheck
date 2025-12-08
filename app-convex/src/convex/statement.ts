@@ -22,8 +22,6 @@ async function create(
     claim,
     before,
   });
-  await scheduleFactCheck(ctx, statementId);
-  return statementId;
 }
 
 export const createMany = internalMutation({
