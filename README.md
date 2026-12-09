@@ -1,5 +1,9 @@
 # DoubleCheck
 
+> **Decommissioned on 2026-12-09.** The app is no longer running: the Vercel frontend and both
+> Convex deployments are deleted, and the API keys are revoked. This repository is archived and
+> kept for reference only. The setup instructions below describe how the app used to run.
+
 DoubleCheck is a live fact-checking web app. It transcribes speech in real time,
 extracts verifiable claims from the transcript, checks each claim against web
 sources, and labels it as confirmed, refuted, or uncertain.
